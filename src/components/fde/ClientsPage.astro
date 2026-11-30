@@ -1,0 +1,43 @@
+---
+// /fde/clients: who Cloudjet (the company behind Lumi) has worked with, the
+// kinds of work an FDE takes on, and a way to book.
+import FdeShell from "./FdeShell.astro";
+import ClientWall from "./ClientWall.astro";
+import PublicIcon from "../PublicIcon.astro";
+import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
+import { fdeFormContent } from "../../data/fde-form";
+import { fdeClients, fdeClientsSource } from "../../data/fde-clients";
+
+interface Props { lang: FdeLocale }
+const { lang } = Astro.props;
+const k = fdeFormContent[lang].clients;
+const c = fdeContent[lang];
+const checked = new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${fdeClientsSource.checkedOn}T00:00:00Z`));
+---
+<FdeShell lang={lang} title={k.title} description={k.description} canonicalPath={fdeRoutes.clients[lang]} alternateEnPath={fdeRoutes.clients.en} alternateViPath={fdeRoutes.clients.vi} current="clients">
+  <div class="shell">
+    <nav class="fde-crumb" aria-label={lang === "vi" ? "Đường dẫn" : "Breadcrumb"}><a href={fdeRoutes.page[lang]}>FDE</a><span aria-hidden="true">/</span><span aria-current="page">{k.crumb}</span></nav>
+    <section class="fde-clients-intro" aria-labelledby="fde-clients-title">
+      <p class="fde-eyebrow">{k.eyebrow}</p>
+      <h1 id="fde-clients-title">{k.heading}</h1>
+      <p class="fde-hero-body">{k.lead}</p>
+    </section>
+    <section class="fde-clients-wall" aria-labelledby="fde-clients-count">
+      <h2 id="fde-clients-count" class="fde-count">{k.count(fdeClients.length)}</h2>
+      <ClientWall variant="grid" label={k.heading} />
+      <p class="fde-source">{k.source}: <a href={fdeClientsSource.href} rel="noopener">{fdeClientsSource.label}</a>, {k.checked} {checked}</p>
+    </section>
+  </div>
+  <section class="fde-section fde-band" aria-labelledby="fde-jobs">
+    <div class="shell">
+      <header class="fde-head"><p class="section-label">{k.jobsLabel}</p><h2 id="fde-jobs">{k.jobsTitle}</h2></header>
+      <ul class="fde-jobs">{k.jobs.map((job, index) => <li class="sheet"><span class="fde-n">0{index + 1}</span><h3>{job.t}</h3><p>{job.d}</p></li>)}</ul>
+      <p class="fde-promise"><span aria-hidden="true" class="fde-rail"></span>{k.proof}</p>
+    </div>
+  </section>
+  <section class="shell fde-section fde-clients-cta" aria-labelledby="fde-clients-cta">
+    <h2 id="fde-clients-cta">{k.ctaTitle}</h2>
+    <p>{c.book.body}</p>
+    <a class="button button-lg" href={`${fdeRoutes.page[lang]}#book`}>{k.cta}<PublicIcon name="arrow" /></a>
+  </section>
+</FdeShell>

@@ -1,0 +1,95 @@
+---
+// The triage-call booking form. Works without JavaScript (date + time fields,
+// posted to /fde/book, which renders the outcome). With JavaScript, open times
+// load from /api/fde/availability as day and time buttons, and the form
+// submits in place.
+import { fdeFormContent } from "../../data/fde-form";
+import type { FdeLocale } from "../../data/fde";
+import type { BookingInput, FieldErrors } from "../../lib/fde/booking";
+import { SLOT_TIMES } from "../../lib/fde/slots";
+import { company } from "../../data/company";
+
+interface Props { lang: FdeLocale; values?: Partial<BookingInput>; errors?: FieldErrors; date?: string; time?: string }
+const { lang, values = {}, errors = {}, date = "", time = "" } = Astro.props;
+const f = fdeFormContent[lang].form;
+const e = fdeFormContent[lang].errors;
+const vi = lang === "vi";
+const action = vi ? "/vi/fde/book" : "/fde/book";
+const message = (field: keyof FieldErrors): string | undefined => {
+  const code = errors[field];
+  if (!code) return undefined;
+  if (field === "email" && code === "invalid") return e.invalid;
+  if (field === "phone") return e.phone;
+  if (field === "consent") return e.consent;
+  if (field === "slot") return code === "required" ? e.slot : code === "taken" ? e.taken : e.unavailable;
+  return (e as Record<string, string>)[code] ?? e.required;
+};
+const formError = errors.form ? (e as Record<string, string>)[errors.form] ?? e.server : Object.keys(errors).length ? e.summary : "";
+const errorStrings = JSON.stringify({ ...e });
+const describe = (field: string, hint?: boolean) => [hint ? `bk-${field}-hint` : "", errors[field as keyof FieldErrors] ? `bk-${field}-error` : ""].filter(Boolean).join(" ") || undefined;
+---
+<form class="fde-form sheet" method="post" action={action} novalidate data-fde-form data-lang={lang} data-errors={errorStrings} data-texts={JSON.stringify({ chosen: f.chosen, loadFailed: f.loadFailed, open: f.open })}>
+  <h3 class="fde-form-title">{f.title}</h3>
+  <p class="fde-form-alert" role="alert" data-form-alert hidden={!formError}>{formError}</p>
+  <input type="hidden" name="locale" value={lang} />
+  <div class="fde-hp" aria-hidden="true"><label for="bk-website">{f.honeypot}</label><input id="bk-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+
+  <fieldset class="fde-fieldset" aria-describedby={errors.slot ? "bk-slot-error" : undefined}>
+    <legend>{f.step1} <span class="fde-tz">{f.tz}</span></legend>
+    <input type="hidden" name="slot" value={values.slot ?? ""} data-slot-input />
+    <div class="fde-picker" data-picker hidden>
+      <p class="fde-picker-status" data-picker-status aria-live="polite">{f.loading}</p>
+      <div class="fde-days" role="group" aria-label={f.date} data-days></div>
+      <div class="fde-times" role="group" aria-label={f.time} data-times></div>
+      <p class="fde-chosen" data-chosen aria-live="polite" hidden></p>
+    </div>
+    <div class="fde-manual" data-manual>
+      <div class="fde-field-row">
+        <div class="fde-field"><label for="bk-date">{f.date}</label><input id="bk-date" name="date" type="date" value={date} /></div>
+        <div class="fde-field"><label for="bk-time">{f.time}</label>
+          <select id="bk-time" name="time"><option value="">{f.chooseTime}</option>{SLOT_TIMES.map((item) => <option value={item} selected={item === time}>{item}</option>)}</select></div>
+      </div>
+      <p class="fde-hint">{f.noJsHint}</p>
+    </div>
+    <p class="fde-error" id="bk-slot-error" data-error-for="slot" hidden={!message("slot")}>{message("slot")}</p>
+    <p class="fde-hint" data-no-slots hidden>{f.noSlots} <a href={`mailto:${company.email}`}>{company.email}</a></p>
+  </fieldset>
+
+  <fieldset class="fde-fieldset">
+    <legend>{f.step2}</legend>
+    <div class="fde-field-row">
+      <div class="fde-field"><label for="bk-name">{f.name}</label><input id="bk-name" name="name" type="text" autocomplete="name" maxlength="80" required value={values.name ?? ""} aria-invalid={errors.name ? "true" : undefined} aria-describedby={describe("name")} /><p class="fde-error" id="bk-name-error" data-error-for="name" hidden={!message("name")}>{message("name")}</p></div>
+      <div class="fde-field"><label for="bk-email">{f.email}</label><input id="bk-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required value={values.email ?? ""} aria-invalid={errors.email ? "true" : undefined} aria-describedby={describe("email", true)} /><p class="fde-hint" id="bk-email-hint">{f.emailHint}</p><p class="fde-error" id="bk-email-error" data-error-for="email" hidden={!message("email")}>{message("email")}</p></div>
+    </div>
+    <div class="fde-field-row">
+      <div class="fde-field"><label for="bk-company">{f.company}</label><input id="bk-company" name="company" type="text" autocomplete="organization" maxlength="160" required value={values.company ?? ""} aria-invalid={errors.company ? "true" : undefined} aria-describedby={describe("company")} /><p class="fde-error" id="bk-company-error" data-error-for="company" hidden={!message("company")}>{message("company")}</p></div>
+      <div class="fde-field"><label for="bk-role">{f.role} <span class="fde-optional">({f.optional})</span></label><input id="bk-role" name="role" type="text" autocomplete="organization-title" maxlength="80" value={values.role ?? ""} /></div>
+    </div>
+    <div class="fde-field"><label for="bk-phone">{f.phone} <span class="fde-optional">({f.optional})</span></label><input id="bk-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" value={values.phone ?? ""} aria-invalid={errors.phone ? "true" : undefined} aria-describedby={describe("phone")} /><p class="fde-error" id="bk-phone-error" data-error-for="phone" hidden={!message("phone")}>{message("phone")}</p></div>
+  </fieldset>
+
+  <fieldset class="fde-fieldset">
+    <legend>{f.step3}</legend>
+    <div class="fde-field"><label for="bk-workflow">{f.workflow}</label><textarea id="bk-workflow" name="workflow" rows="4" maxlength="1000" required aria-invalid={errors.workflow ? "true" : undefined} aria-describedby={describe("workflow", true)}>{values.workflow ?? ""}</textarea><p class="fde-hint" id="bk-workflow-hint">{f.workflowHint}</p><p class="fde-error" id="bk-workflow-error" data-error-for="workflow" hidden={!message("workflow")}>{message("workflow")}</p></div>
+    <div class="fde-field-row">
+      <div class="fde-field"><label for="bk-volume">{f.volume} <span class="fde-optional">({f.optional})</span></label><select id="bk-volume" name="volume">{f.volumeOptions.map(([value, label]) => <option value={value} selected={value === (values.volume ?? "")}>{label}</option>)}</select></div>
+      <div class="fde-field"><label for="bk-systems">{f.systems} <span class="fde-optional">({f.optional})</span></label><input id="bk-systems" name="systems" type="text" maxlength="300" value={values.systems ?? ""} aria-describedby="bk-systems-hint" /><p class="fde-hint" id="bk-systems-hint">{f.systemsHint}</p></div>
+    </div>
+  </fieldset>
+
+  <div class="fde-consent">
+    <input id="bk-consent" name="consent" type="checkbox" value="yes" required aria-invalid={errors.consent ? "true" : undefined} aria-describedby={errors.consent ? "bk-consent-error" : undefined} />
+    <label for="bk-consent">{f.consent}</label>
+  </div>
+  <p class="fde-error" id="bk-consent-error" data-error-for="consent" hidden={!message("consent")}>{message("consent")}</p>
+
+  <div class="fde-submit">
+    <button class="button button-lg" type="submit" data-submit data-busy={f.submitting}>{f.submit}</button>
+    <p class="fde-hint">{f.after}</p>
+  </div>
+</form>
+
+<script>
+  import { initBookingForms } from "../../scripts/fde-client";
+  initBookingForms();
+</script>

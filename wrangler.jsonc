@@ -41,6 +41,15 @@
   "observability": {
     "enabled": true
   },
+  // Cloudflare Email Service (runlumi.app is onboarded for sending): FDE booking
+  // invitations, reminders and cancellations only, from hi@runlumi.app.
+  // Sending to any address needs the Workers Paid plan. See docs/fde/README.md.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["hi@runlumi.app"]
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

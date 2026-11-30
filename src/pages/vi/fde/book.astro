@@ -1,0 +1,12 @@
+---
+// POST target of the booking form (no-JS and in-page submission).
+export const prerender = false;
+import BookPage from "../../../components/fde/BookPage.astro";
+import { handleBook } from "../../../lib/fde/handlers";
+
+const outcome = await handleBook(Astro.request, "vi");
+if (outcome.kind === "response") return outcome.response;
+Astro.response.status = outcome.kind === "form" ? outcome.status : 201;
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+<BookPage lang="vi" outcome={outcome} />

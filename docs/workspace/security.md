@@ -148,13 +148,21 @@ the retry so a test can assert the denial itself.
 
 ## Email and the anti-phishing code
 
-- This app itself sends no email today, and `astro.config.mjs` configures no
-  EmDash email provider, so EmDash's own system emails (magic link, invite,
-  recovery) are not sent in production either. EmDash system emails skip
-  plugin hooks, so they could not carry the code without an EmDash change.
-- `src/lib/workspace/email.ts` is the only way this app composes email: the
-  recipient's code is the first line, text is plain, links stay on
-  runlumi.app, and no code means no email.
+- The app sends email to Workspace people through no channel today, and
+  `astro.config.mjs` configures no EmDash email provider, so EmDash's own
+  system emails (magic link, invite, recovery) are not sent in production
+  either. EmDash system emails skip plugin hooks, so they could not carry the
+  code without an EmDash change.
+- `src/lib/workspace/email.ts` is the only way this app composes email to a
+  Workspace person: the recipient's code is the first line, text is plain,
+  links stay on runlumi.app, and no code means no email.
+- One exception, outside the Workspace: people who book an FDE triage call on
+  /fde receive their invitation, reminders and cancellation from
+  hi@runlumi.app through the Cloudflare Email Service binding `EMAIL`
+  (`src/lib/fde/mail.ts`, docs/fde/README.md). Those are customers, not
+  Workspace users, so they have no anti-phishing code; the messages contain
+  only the booking they asked for. This transport is not used for Workspace
+  notifications.
 - Notification rules use it. Until an email provider is chosen (founder
   decision), email deliveries are recorded as `email_not_configured`.
 

@@ -27,6 +27,10 @@ interface Env {
   LARK_CRM_WEBHOOK_SECRET?: string;
   /** Optional, ≥32 characters: encrypts admin-added Slack/Discord/Teams webhook URLs at rest. Absent = those webhooks cannot be added or used. */
   WORKSPACE_WEBHOOK_KEY?: string;
+  /** Cloudflare Email Service binding: FDE booking invitations, reminders and cancellations from hi@runlumi.app. Absent (staging, local) = no email is sent. */
+  EMAIL?: SendEmail;
+  /** Optional https video-call link (e.g. a permanent Lark or Google Meet room) placed in FDE invitations. Absent = "link to follow". */
+  FDE_MEETING_URL?: string;
 }
 
 declare namespace App {

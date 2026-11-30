@@ -1,5 +1,5 @@
 // Worker entry: Astro serves requests; scheduled handlers run only their
-// explicitly assigned CRM/Lark, notification-rule or HRM reminder/report jobs.
+// explicitly assigned CRM/Lark, notification-rule, FDE booking or HRM reminder/report jobs.
 import { cleanupUploads } from "./lib/crm/direct-uploads";
 import server from "@astrojs/cloudflare/entrypoints/server";
 import { RETRY_CRON, isLarkCron, runScheduled } from "./lib/crm/lark/notify";
@@ -8,6 +8,7 @@ import { runHrmTrainingReminderSweep } from "./lib/hrm/training-reminders";
 import { runHrmReportScheduleSweep } from "./lib/hrm/report-snapshots";
 import { restoreMaintenanceEnabled } from "./lib/workspace/restore-maintenance";
 import { runNotificationRules } from "./lib/workspace/notify/dispatch";
+import { runFdeSweep, sweepDepsFromEnv } from "./lib/fde/reminders";
 
 export default {
   fetch: server.fetch,
@@ -23,6 +24,10 @@ export default {
       // Notification rules (Slack/Discord/Teams webhooks, internal email) ride the ten-minute pass.
       if(controller.cron===RETRY_CRON)ctx.waitUntil(runNotificationRules(env).catch((error: unknown) => {
         console.error("workspace_notifications_failed", error instanceof Error ? error.name : "unknown"); // !# policy: console
+      }));
+      // FDE triage calls: reminders and invitation retries (src/lib/fde/reminders.ts).
+      if(controller.cron===RETRY_CRON)ctx.waitUntil(runFdeSweep(sweepDepsFromEnv(env,new Date(controller.scheduledTime))).then(()=>undefined,(error: unknown) => {
+        console.error("fde_sweep_failed", error instanceof Error ? error.name : "unknown"); // !# policy: console
       }));
     }
     if(controller.cron===HRM_ASSET_REMINDER_CRON){

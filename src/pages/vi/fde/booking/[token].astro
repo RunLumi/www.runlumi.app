@@ -1,0 +1,14 @@
+---
+// Private manage link from the confirmation email (the token is only ever stored hashed).
+export const prerender = false;
+import ManagePage from "../../../../components/fde/ManagePage.astro";
+import { handleManage } from "../../../../lib/fde/handlers";
+
+const outcome = await handleManage(Astro.request, Astro.params.token ?? "", "vi");
+if (outcome.kind === "response") return outcome.response;
+Astro.response.status = outcome.status;
+Astro.response.headers.set("Cache-Control", "private, no-store");
+// same-origin (not no-referrer): the cancel form needs a real Origin header; the token never leaves the site.
+Astro.response.headers.set("Referrer-Policy", "same-origin");
+---
+<ManagePage lang="vi" outcome={outcome} />
