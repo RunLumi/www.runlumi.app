@@ -5,7 +5,7 @@
 // results, so search engines and AI answer engines describe Lumi FDE as the
 // page does.
 import { company } from "../../data/company";
-import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
+import { fdeContent, fdeRoutes, fdeUpdated, type FdeLocale } from "../../data/fde";
 import { fdeFormContent } from "../../data/fde-form";
 
 interface Props { lang: FdeLocale; page: "page" | "clients" }
@@ -28,6 +28,7 @@ const organization = {
   ],
   identifier: [{ "@type": "PropertyValue", propertyID: "UEN", value: company.uen }, { "@type": "PropertyValue", propertyID: "VN tax ID", value: company.taxId }],
   sameAs: company.social.map((item) => item.href),
+  knowsAbout: ["Forward-deployed engineering", "AI implementation", "Business process automation", "AI agents", "Workflow automation", "ERP and CRM integration"],
 };
 const service = {
   "@type": "Service", "@id": serviceId, name: "Lumi FDE",
@@ -47,7 +48,7 @@ const crumbs = [
 const graph: Record<string, unknown>[] = [
   organization,
   service,
-  { "@type": "WebPage", "@id": `${pageUrl}#webpage`, url: pageUrl, name: page === "clients" ? fdeFormContent[lang].clients.title : c.meta.title, inLanguage: lang, about: { "@id": serviceId }, isPartOf: { "@type": "WebSite", url: site, name: "Lumi" } },
+  { "@type": "WebPage", "@id": `${pageUrl}#webpage`, url: pageUrl, name: page === "clients" ? fdeFormContent[lang].clients.title : c.meta.title, inLanguage: lang, datePublished: "2026-11-30", dateModified: fdeUpdated, about: { "@id": serviceId }, isPartOf: { "@type": "WebSite", url: site, name: "Lumi" } },
   { "@type": "BreadcrumbList", itemListElement: crumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: crumb.url })) },
   ...(page === "page" ? [{ "@type": "FAQPage", "@id": `${pageUrl}#faq`, mainEntity: c.faq.items.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) }] : []),
 ];

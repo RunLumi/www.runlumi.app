@@ -1,6 +1,6 @@
 import { loadBlogPosts } from "../lib/blog-source";
 import { companyRoutes } from "../data/company";
-import { fdeRoutes } from "../data/fde";
+import { fdeRoutes, fdeUpdated } from "../data/fde";
 
 export const prerender = false;
 
@@ -17,7 +17,7 @@ export async function GET() {
   try {
     const [en, vi] = await Promise.all([loadBlogPosts("en"), loadBlogPosts("vi")]);
     const urls = [
-      ...fixed.map((path) => ({ path, updated: "", image: "" })),
+      ...fixed.map((path) => ({ path, updated: (Object.values(fdeRoutes) as { en: string; vi: string }[]).some((route) => route.en === path || route.vi === path) ? fdeUpdated : "", image: "" })),
       ...[...en, ...vi].map((post) => ({
         path: (post.lang === "vi" ? "/vi/blog/" : "/blog/") + post.slug,
         updated: post.updated || "",

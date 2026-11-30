@@ -44,7 +44,7 @@ const en = {
     already: "This call was already cancelled.", reschedule: "To change the time, cancel here and book a new slot.",
   },
   clients: {
-    title: "Clients | Lumi FDE",
+    title: "Clients | Lumi FDE, AI engineers in Vietnam",
     description: "Businesses in Vietnam that have worked with Cloudjet Solutions, the company behind Lumi, and the tasks where Lumi FDE engineers apply AI.",
     crumb: "Clients", eyebrow: "Cloudjet Solutions / Lumi FDE",
     heading: "Businesses that have worked with Cloudjet",
@@ -98,7 +98,7 @@ const vi: typeof en = {
     already: "Lịch này đã được hủy trước đó.", reschedule: "Muốn đổi giờ: hủy lịch ở đây rồi đặt giờ mới.",
   },
   clients: {
-    title: "Khách hàng | Lumi FDE",
+    title: "Khách hàng | Lumi FDE, kỹ sư triển khai AI",
     description: "Các doanh nghiệp tại Việt Nam đã làm việc với Cloudjet Solutions, công ty phát triển Lumi, và những việc kỹ sư Lumi FDE đưa AI vào.",
     crumb: "Khách hàng", eyebrow: "Cloudjet Solutions / Lumi FDE",
     heading: "Một số doanh nghiệp đã làm việc với Cloudjet",

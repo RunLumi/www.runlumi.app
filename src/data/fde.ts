@@ -7,6 +7,9 @@
 
 export type FdeLocale = "en" | "vi";
 
+/** Last substantive content update (ISO date): shown on the page, in JSON-LD and the sitemap. */
+export const fdeUpdated = "2026-11-30";
+
 export const fdeRoutes = {
   page: { en: "/fde", vi: "/vi/fde" },
   clients: { en: "/fde/clients", vi: "/vi/fde/clients" },
@@ -24,13 +27,13 @@ const en = {
   lang: "en" as FdeLocale,
   meta: {
     title: "Lumi FDE: AI engineers for businesses in Vietnam & SEA",
-    description: "Lumi FDE (forward-deployed engineering): Lumi engineers apply AI to one costly manual task in your business in Vietnam or Southeast Asia, on the software you already use, and measure the hours and cost saved. Free 30-minute call.",
+    description: "Lumi engineers apply AI to one costly manual task in your business, on the software you use, and measure the hours saved. Vietnam and SEA. Free call.",
   },
   nav: { playbook: "How we work", outcomes: "Outcomes", savings: "Savings", clients: "Clients", book: "Book a call", label: "FDE page" },
   hero: {
     eyebrow: "Lumi FDE · AI applied to real work",
     trend: "For business owners and operations leaders in Vietnam and Southeast Asia",
-    lines: ["Hand one repetitive task to AI.", "Our engineer builds it with you.", "Measured before you scale."],
+    lines: ["Hand one repetitive task to AI.", "Our engineer builds it with you.", "Measured before you scale."],
     body: "Our engineers put AI to work on one task your team repeats every day, on the software you already use, and measure the time and cost saved with you.",
     primary: "Book a free 30-minute call", secondary: "See how it works",
     note: "Free 30-minute call · not a sales pitch · bring one repetitive task",
@@ -89,8 +92,7 @@ const en = {
     reconciliation: { alt: "The packing corner of an online shop: parcels on shelves, a laptop and a checklist on a clipboard.", caption: "Matching parcels, orders and payouts by hand is a typical first task." },
     session: { alt: "Two people at a meeting table reviewing a hand-drawn process flow beside a laptop.", caption: "Mapping the task on paper comes before any AI." },
     pairing: { alt: "An engineer with code on his laptop points at a spreadsheet while an operations colleague holds an invoice, in a busy back office.", caption: "The engineer sits at the desk where the work happens." },
-    approval: { alt: "A manager's hand about to tap an approve button on a phone, at a warehouse office desk.", caption: "Exceptions reach a person, on any device." },
-  } as Record<"manual" | "reconciliation" | "session" | "pairing" | "approval", Shot>,
+  } as Record<"manual" | "reconciliation" | "session" | "pairing", Shot>,
   savings: {
     label: "Savings", title: "See what one task is worth.", body: "Enter your numbers. We check them together before any work starts.",
     cases: "Cases per month", before: "Minutes per case today", after: "Minutes per case with AI", cost: "Staff cost per hour (VND)", costHint: "Monthly salary ÷ working hours: about 176 for a 5-day week, 208 for 6 days.",
@@ -138,6 +140,7 @@ const en = {
     email: "Prefer email? Write to",
     identity: "Cloudjet Solutions (Lumi) · Singapore company 201708398E · Ho Chi Minh City office: F Central, 16A Lê Hồng Phong, District 10 · Tax ID 0312033924",
   },
+  updated: "Updated",
   disclaimer: "Examples, timelines and calculations on this page are illustrations. Results, prices and integrations are confirmed per project.",
 };
 
@@ -145,13 +148,13 @@ const vi: typeof en = {
   lang: "vi",
   meta: {
     title: "Lumi FDE – Kỹ sư triển khai AI cho doanh nghiệp Việt Nam",
-    description: "Lumi FDE (kỹ sư đồng hành triển khai AI): kỹ sư Lumi đưa AI vào một việc thủ công tốn kém của doanh nghiệp tại Việt Nam và Đông Nam Á, trên phần mềm đang dùng, và đo số giờ, chi phí tiết kiệm được. Trao đổi miễn phí 30 phút.",
+    description: "Kỹ sư Lumi đưa AI vào một việc thủ công tốn kém của doanh nghiệp, trên phần mềm đang dùng, và đo giờ tiết kiệm. Việt Nam, Đông Nam Á. Gọi miễn phí.",
   },
   nav: { playbook: "Cách chúng tôi làm", outcomes: "Hiệu quả", savings: "Tiết kiệm", clients: "Khách hàng", book: "Đặt lịch", label: "Trang FDE" },
   hero: {
     eyebrow: "Lumi FDE · Đưa AI vào việc thật",
     trend: "Dành cho chủ doanh nghiệp và quản lý vận hành tại Việt Nam và Đông Nam Á",
-    lines: ["Giao một việc lặp lại cho AI.", "Kỹ sư Lumi triển khai cùng đội ngũ.", "Đo giờ tiết kiệm rồi mới mở rộng."],
+    lines: ["Giao một việc lặp lại cho AI.", "Kỹ sư Lumi triển khai cùng đội ngũ.", "Đo giờ tiết kiệm rồi mới mở rộng."],
     body: "Kỹ sư của chúng tôi đưa AI vào một việc mà đội ngũ của anh/chị lặp lại mỗi ngày, ngay trên phần mềm đang dùng, và cùng anh/chị đo thời gian, chi phí tiết kiệm được.",
     primary: "Đặt lịch trao đổi miễn phí 30 phút", secondary: "Xem cách triển khai",
     note: "Miễn phí 30 phút · không phải buổi chào bán · mang theo một việc lặp lại",
@@ -164,7 +167,7 @@ const vi: typeof en = {
     sheetFoot: "Bắt đầu từ một việc. Chỉ mở rộng khi đã thấy hiệu quả.",
   },
   agent: {
-    label: "AI đang xử lý một yêu cầu", tag: "Minh họa", caseLine: "Yêu cầu A-1042 · email đến",
+    label: "AI xử lý một yêu cầu", tag: "Minh họa", caseLine: "Yêu cầu A-1042 · email đến",
     steps: [
       { t: "Đọc", d: "Khách xin dời ngày giao sang 12/12." },
       { t: "Trích xuất", d: "Thông tin lấy từ email", chips: ["Đơn A-1042", "Ngày mới 12/12", "Khách: Công ty Sen"] },
@@ -178,7 +181,7 @@ const vi: typeof en = {
     replay: "Xem lại",
   },
   evals: {
-    tag: "Minh họa", title: "Thử trên 100 yêu cầu thật trước khi đưa vào dùng",
+    tag: "Minh họa", title: "Thử trên 100 yêu cầu thật trước khi đưa vào dùng",
     ok: "Xử lý đúng", human: "Chuyển người duyệt", result: "96 đúng · 4 chuyển người · 0 sai",
     bar: "Ngưỡng đưa vào dùng đã thống nhất: ít nhất 95% đúng, còn lại chuyển người, không yêu cầu nào sai.",
   },
@@ -210,7 +213,6 @@ const vi: typeof en = {
     reconciliation: { alt: "Góc đóng gói của một shop online: kệ thùng hàng, laptop và danh sách kiểm tra trên bìa kẹp.", caption: "Đối chiếu kiện hàng, đơn và tiền về bằng tay là việc thường được chọn đầu tiên." },
     session: { alt: "Hai người bên bàn họp xem sơ đồ quy trình vẽ tay cạnh laptop.", caption: "Vẽ lại quy trình trên giấy, trước khi đụng tới AI." },
     pairing: { alt: "Kỹ sư mở mã nguồn trên laptop, chỉ vào bảng tính trong khi đồng nghiệp vận hành cầm hóa đơn, tại một văn phòng đông người.", caption: "Kỹ sư ngồi ngay tại bàn nơi công việc diễn ra." },
-    approval: { alt: "Tay người quản lý sắp bấm nút duyệt trên điện thoại, tại bàn làm việc trong kho hàng.", caption: "Ngoại lệ được chuyển tới người duyệt, trên mọi thiết bị." },
   },
   savings: {
     label: "Tiết kiệm", title: "Xem một việc đáng giá bao nhiêu.", body: "Nhập số liệu của anh/chị. Chúng ta kiểm tra lại cùng nhau trước khi bắt tay làm.",
@@ -252,13 +254,14 @@ const vi: typeof en = {
     ],
   },
   book: {
-    label: "Đặt lịch", title: "Chọn một việc đang ngốn nhiều thời gian của đội ngũ.",
+    label: "Đặt lịch", title: "Chọn một việc đang ngốn nhiều thời gian của đội ngũ.",
     body: "Trong 30 phút, chúng tôi cho anh/chị biết AI có giúp tiết kiệm được không, khoảng bao nhiêu, và thử nghiệm đầu tiên trông thế nào.",
     prep: { t: "Chuẩn bị", items: ["Việc đó, kèm 5–10 ví dụ thật (đã ẩn dữ liệu nhạy cảm)", "Ước tính số lượt mỗi tháng và số phút mỗi lượt", "Phần mềm đang dùng"] },
     after: { t: "Sau buổi trao đổi", items: ["Câu trả lời ban đầu: việc này có phù hợp với AI không?", "Ước tính sơ bộ số giờ và chi phí liên quan", "Nếu phù hợp: bước tiếp theo và cách đo thành công"] },
     email: "Muốn trao đổi qua email? Viết cho",
     identity: "Cloudjet Solutions (Lumi) · Công ty tại Singapore 201708398E · Văn phòng TP.HCM: Tòa nhà F Central, 16A Lê Hồng Phong, Quận 10 · MST 0312033924",
   },
+  updated: "Cập nhật",
   disclaimer: "Ví dụ, tiến độ và phép tính trên trang này đều là minh họa. Kết quả, giá và tích hợp được xác nhận theo từng dự án.",
 };
 

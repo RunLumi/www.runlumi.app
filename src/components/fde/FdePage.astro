@@ -10,7 +10,7 @@ import AgentRun from "./AgentRun.astro";
 import EvalsGrid from "./EvalsGrid.astro";
 import FdePhoto from "./FdePhoto.astro";
 import PublicIcon from "../PublicIcon.astro";
-import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
+import { fdeContent, fdeRoutes, fdeUpdated, type FdeLocale } from "../../data/fde";
 import { fdeClients } from "../../data/fde-clients";
 import { company } from "../../data/company";
 
@@ -32,27 +32,28 @@ const img = c.images;
   <FdeSchema lang={lang} page="page" slot="head" />
   <section class="shell fde-hero" aria-labelledby="fde-title">
     <div class="fde-hero-copy">
-      <a class="fde-trend" href="#outcomes"><span class="fde-trend-dot" aria-hidden="true"></span>{c.hero.trend}<PublicIcon name="arrow" size={16} /></a>
-      <h1 id="fde-title">{c.hero.lines.map((line, index) => <span class:list={[{ "fde-hero-quiet": index === 2 }]}>{line}</span>)}</h1>
+      <p class="fde-eyebrow fde-audience">{c.hero.trend}</p>
+      <h1 id="fde-title">{c.hero.lines.map((line, index) => <>{index > 0 && " "}<span class:list={[{ "fde-hero-quiet": index === 2 }]}>{line}</span></>)}</h1>
       <p class="fde-hero-body">{c.hero.body}</p>
       <div class="hero-actions">
         <a class="button button-lg" href="#book">{c.hero.primary}<PublicIcon name="arrow" /></a>
-        <a class="text-link" href="#how">{c.hero.secondary}</a>
+        <a class="text-link" href="#playbook">{c.hero.secondary}</a>
       </div>
       <p class="fde-hero-note">{c.hero.note}</p>
     </div>
     <AgentRun copy={c.agent} />
   </section>
 
-  <section class="shell fde-gains" aria-label={c.hero.sheetLabel}>
-    {c.hero.gains.map((gain, index) => <div><span class="fde-n">0{index + 1}</span><h2>{gain.t}</h2><p>{gain.d}</p></div>)}
+  <section class="shell fde-gains" aria-labelledby="fde-gains-title">
+    <h2 id="fde-gains-title" class="sr-only">{c.hero.sheetLabel}</h2>
+    {c.hero.gains.map((gain, index) => <div><span class="fde-n">0{index + 1}</span><h3>{gain.t}</h3><p>{gain.d}</p></div>)}
   </section>
 
   {fdeClients.length > 0 && (
     <section class="fde-strip" aria-labelledby="fde-strip-label">
       <div class="shell">
         <p class="fde-strip-label" id="fde-strip-label">{c.strip.label}</p>
-        <ClientWall variant="strip" label={c.strip.label} limit={16} />
+        <ClientWall variant="strip" label={c.strip.label} limit={12} />
         <a class="text-link fde-strip-more" href={fdeRoutes.clients[lang]}>{c.strip.more} ({fdeClients.length})<PublicIcon name="arrow" size={18} /></a>
       </div>
     </section>
@@ -81,7 +82,7 @@ const img = c.images;
           <label>{c.savings.cases}<input name="cases" type="number" inputmode="numeric" min="0" max="1000000" step="50" value={example.cases} /></label>
           <label>{c.savings.before}<input name="before" type="number" inputmode="decimal" min="0" max="600" step="0.5" value={example.before} /></label>
           <label>{c.savings.after}<input name="after" type="number" inputmode="decimal" min="0" max="600" step="0.5" value={example.after} /></label>
-          <label>{c.savings.cost}<input name="cost" type="number" inputmode="numeric" min="0" max="10000000" step="10000" value={example.cost} aria-describedby="fde-cost-hint" /><span class="fde-hint" id="fde-cost-hint">{c.savings.costHint}</span></label>
+          <label>{c.savings.cost}<input name="cost" type="text" inputmode="numeric" autocomplete="off" maxlength="12" value={new Intl.NumberFormat(locale).format(example.cost)} aria-describedby="fde-cost-hint" data-money-input /><span class="fde-hint" id="fde-cost-hint">{c.savings.costHint}</span></label>
         </div>
         <div class="fde-bars" aria-hidden="true">
           <p><span>{c.savings.today}</span><span class="fde-bar"><span class="fde-bar-fill" data-bar-before style="--w:1"></span></span><span data-bar-before-n>{example.before} {c.savings.perCase}</span></p>
@@ -144,7 +145,6 @@ const img = c.images;
   <section class="fde-section" id="faq" aria-labelledby="fde-faq">
     <div class="shell fde-split">
       <header class="fde-head"><p class="section-label">{c.faq.label}</p><h2 id="fde-faq">{c.faq.title}</h2>
-        <FdePhoto shot="approval" alt={img.approval.alt} caption={img.approval.caption} sizes="(max-width: 1100px) calc(100vw - 40px), 560px" class="fde-head-photo" />
       </header>
       <div class="fde-faq">{c.faq.items.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
     </div>
@@ -167,7 +167,7 @@ const img = c.images;
     </div>
   </section>
 
-  <p class="shell fde-disclaimer">{c.disclaimer}</p>
+  <p class="shell fde-disclaimer">{c.disclaimer} <span class="fde-updated">{c.updated}: <time datetime={fdeUpdated}>{new Intl.DateTimeFormat(vi ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${fdeUpdated}T00:00:00Z`))}</time></span></p>
   <a class="fde-sticky-cta button" href="#book" data-sticky-cta>{c.hero.primary}<PublicIcon name="arrow" /></a>
   <script>
     import { initAgentRun, initCalculators, initEvals, initStickyCta } from "../../scripts/fde-client";

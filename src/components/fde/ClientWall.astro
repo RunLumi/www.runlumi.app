@@ -7,13 +7,19 @@ import { fdeClients } from "../../data/fde-clients";
 interface Props { variant: "strip" | "grid"; label?: string; limit?: number }
 const { variant, label, limit } = Astro.props;
 const clients = limit ? fdeClients.slice(0, limit) : fdeClients;
+// Equal optical weight: wide wordmarks get less height, square marks more.
+const base = variant === "strip" ? 34 : 40;
+const box = (width: number, height: number) => {
+  const h = Math.round(Math.min(base * 1.25, Math.max(base * 0.55, base / Math.pow(width / height, 0.4))));
+  return { h, w: Math.round((h * width) / height) };
+};
 ---
 {clients.length > 0 && (
   <ul class:list={["fde-clients", `fde-clients-${variant}`]} aria-label={label}>
     {clients.map((client) => (
       <li class="fde-client">
         {client.logo
-          ? <img class:list={[{ "is-dark": client.logo.dark }]} src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} loading="lazy" decoding="async" />
+          ? <img class:list={[{ "is-dark": client.logo.dark }]} src={client.logo.src} alt={client.name} width={box(client.logo.width, client.logo.height).w} height={box(client.logo.width, client.logo.height).h} style={`height:${box(client.logo.width, client.logo.height).h}px`} loading="lazy" decoding="async" />
           : <span class="fde-client-name" translate="no">{client.name}</span>}
       </li>
     ))}
