@@ -10,23 +10,25 @@ import "../../styles/fde.css";
 interface Props {
   lang: FdeLocale; title: string; description: string; canonicalPath: string;
   alternateEnPath?: string | null; alternateViPath?: string | null; noIndex?: boolean; current?: "page" | "clients";
+  image?: string; imageAlt?: string;
 }
-const { lang, title, description, canonicalPath, alternateEnPath = null, alternateViPath = null, noIndex = false, current } = Astro.props;
+const { lang, title, description, canonicalPath, alternateEnPath = null, alternateViPath = null, noIndex = false, current, image, imageAlt } = Astro.props;
 const c = fdeContent[lang];
 const vi = lang === "vi";
 const page = fdeRoutes.page[lang];
 const onPage = current === "page";
 const anchor = (id: string) => (onPage ? `#${id}` : `${page}#${id}`);
 const links = [
-  { href: anchor("playbook"), label: c.nav.playbook },
   { href: anchor("outcomes"), label: c.nav.outcomes },
   { href: anchor("savings"), label: c.nav.savings },
+  { href: anchor("playbook"), label: c.nav.playbook },
   { href: fdeRoutes.clients[lang], label: c.nav.clients, current: current === "clients" },
 ];
 const other = vi ? "en" : "vi";
 const otherPath = (vi ? alternateEnPath : alternateViPath) ?? fdeRoutes.page[other];
 ---
-<BaseLayout lang={lang} title={title} description={description} canonicalPath={canonicalPath} alternateEnPath={alternateEnPath} alternateViPath={alternateViPath} noIndex={noIndex}>
+<BaseLayout lang={lang} title={title} description={description} canonicalPath={canonicalPath} alternateEnPath={alternateEnPath} alternateViPath={alternateViPath} noIndex={noIndex} deferAnalytics image={image} imageAlt={imageAlt}>
+  <slot name="head" slot="head" />
   <header class="site-header fde-header">
     <div class="shell header-inner glass">
       <a class="brand fde-brand" href={page} aria-label={vi ? "Lumi FDE, trang chính" : "Lumi FDE home"}>
@@ -34,7 +36,7 @@ const otherPath = (vi ? alternateEnPath : alternateViPath) ?? fdeRoutes.page[oth
       </a>
       <nav class="main-nav" aria-label={c.nav.label}>{links.map((link) => <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>)}</nav>
       <div class="header-actions">
-        <a class="language-link" href={otherPath} lang={other} aria-label={vi ? "Read in English" : "Đọc bằng tiếng Việt"}>{other.toUpperCase()}</a>
+        <a class="language-link" href={otherPath} lang={other} aria-label={vi ? "EN: Read in English" : "VI: Đọc bằng tiếng Việt"}>{other.toUpperCase()}</a>
         <a class="button button-sm" href={anchor("book")}>{c.nav.book}</a>
         <details class="mobile-menu">
           <summary aria-label={vi ? "Menu điều hướng" : "Navigation menu"}><PublicIcon name="menu" size={24} /></summary>

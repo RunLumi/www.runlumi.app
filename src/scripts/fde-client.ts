@@ -81,7 +81,6 @@ function setupPicker(form: HTMLFormElement): { refresh: () => Promise<void> } {
         const button = el("button", { type: "button", className: "fde-day" });
         button.dataset.date = date;
         add(button, el("span", { className: "fde-day-week" }, weekday), el("span", { className: "fde-day-date" }, day), el("span", { className: "fde-day-count" }, `${byDay.get(date)!.length} ${texts.open ?? ""}`.trim()));
-        button.setAttribute("aria-label", `${weekday} ${day}, ${byDay.get(date)!.length} ${texts.open ?? ""}`.trim());
         button.addEventListener("click", () => showDay(date));
         return button;
       }));

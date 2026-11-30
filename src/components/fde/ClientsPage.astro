@@ -2,6 +2,7 @@
 // /fde/clients: who Cloudjet (the company behind Lumi) has worked with, the
 // kinds of work an FDE takes on, and a way to book.
 import FdeShell from "./FdeShell.astro";
+import FdeSchema from "./FdeSchema.astro";
 import ClientWall from "./ClientWall.astro";
 import PublicIcon from "../PublicIcon.astro";
 import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
@@ -13,7 +14,8 @@ const { lang } = Astro.props;
 const k = fdeFormContent[lang].clients;
 const c = fdeContent[lang];
 ---
-<FdeShell lang={lang} title={k.title} description={k.description} canonicalPath={fdeRoutes.clients[lang]} alternateEnPath={fdeRoutes.clients.en} alternateViPath={fdeRoutes.clients.vi} current="clients">
+<FdeShell lang={lang} title={k.title} description={k.description} canonicalPath={fdeRoutes.clients[lang]} alternateEnPath={fdeRoutes.clients.en} alternateViPath={fdeRoutes.clients.vi} current="clients" image={`https://runlumi.app/fde/og-${lang}.jpg`} imageAlt={k.title}>
+  <FdeSchema lang={lang} page="clients" slot="head" />
   <div class="shell">
     <nav class="fde-crumb" aria-label={lang === "vi" ? "Đường dẫn" : "Breadcrumb"}><a href={fdeRoutes.page[lang]}>FDE</a><span aria-hidden="true">/</span><span aria-current="page">{k.crumb}</span></nav>
     <section class="fde-clients-intro" aria-labelledby="fde-clients-title">

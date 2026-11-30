@@ -18,7 +18,7 @@
 .fde-note a { color: var(--color-lumi-blue); text-decoration: underline; text-underline-offset: 3px; }
 /* Hero: the outcome on paper, an AI agent at work beside it. */
 .fde-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr); gap: var(--space-16); align-items: center; padding-block: 88px 72px; }
-.fde-hero h1 { margin-block: 20px 24px; font-size: clamp(40px, 4.3vw, 60px); line-height: 1.1; letter-spacing: -0.05em; font-weight: 560; }
+.fde-hero h1 { margin-block: 20px 24px; font-size: clamp(32px, 3.3vw, 48px); line-height: 1.14; letter-spacing: -0.04em; font-weight: 560; }
 :lang(vi) .fde-hero h1 { line-height: 1.16; letter-spacing: -0.035em; }
 .fde-hero h1 span { display: block; }
 .fde-hero-quiet { color: var(--color-soft-slate); }
@@ -407,3 +407,8 @@
 
 /* Light logo artwork shown as a dark single-colour mark. */
 .fde-client img.is-dark { filter: brightness(0); }
+
+/* Responsive pictures, company identity and calculator hint. */
+.fde-photo picture { display: block; }
+.fde-identity { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--color-soft-slate); }
+.fde-calc-inputs .fde-hint { font-size: 12px; font-weight: 400; }
