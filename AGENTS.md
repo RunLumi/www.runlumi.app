@@ -1,29 +1,36 @@
 # AGENTS.md
 
-## Mission
+## Mission and commercial direction (owner-confirmed 2026-11-30)
 
-Build runlumi.app into the clearest public expression of Lumi, whose core product is **RunLumi**: a local-first memory of the work on a person's computer (direction decided 2026-11-06; product source of truth is the `runlumi-core` repository: README.md, vision.md, features.md, docs/features).
+Build Lumi into the trusted forward-deployed AI engineering (FDE) partner for established, owner-led Vietnamese businesses that can pay for meaningful deployments but have **no dedicated internal IT team**. Vietnam first; Southeast Asia is a later expansion. Market leadership is an ambition, not a claim.
 
-Promise: your work, remembered; your AI, your choice; your data, your control. Every change should reinforce this system:
+**Lumi is your AI engineering team, without the cost and complexity of building one.** Work beside the people doing the job, integrate into existing software, prove a business outcome, and maintain what works. Sell outcomes, not developer hours, chatbots, generic consulting or a platform subscription.
 
-```text
-you, on your own computer
-  ↕
-RunLumi: Recall · Timeline · Timesheet review
-  ↕
-local memory on the device / capture you control (opt-in, allowlists, masks, pause)
-  ↕
-signals you allow (apps, screen, accessibility text, microphone, browser tab)
+Read [the FDE strategy](docs/fde/STRATEGY.md) before commercial, marketing, sales, hiring, product or FDE delivery decisions; [the FDE implementation contract](docs/fde/README.md) before changing its surfaces. This direction supersedes conflicting older commercial plans; preserve existing contractual obligations and technical safeguards. Do not revive a legacy sales motion merely because its files exist.
 
-separately, by deliberate and reviewable sharing only:
-Lumi AI Workspace · Lumi BI · Lumi Agents (products for companies)
-```
+### Customer selection — hard gates
 
-- Naming: the product is **RunLumi** in all user-facing copy. **RunLumi Core** names only the engine underneath (the `runlumi-core` repo and crate, the planned open-source core, MCP server and local API), e.g. "RunLumi is built on RunLumi Core". Do not present Core as a tier.
-- RunLumi is in early development. Describe the early build accurately, label direction as direction, and never claim availability, release dates, benchmarks, customers or an open-source release that has not happened.
-- The first paid job is recovering legitimate, unlogged billable time; the call to action is the design-partner pilot.
-- Do not name or compare with competitors (including Screenpipe) in public copy without a published comparative benchmark.
-- Personal memory and company products stay separate: never imply that RunLumi feeds Workspace, BI or Agents automatically, or that employers can see a person's history.
+- Established, financially healthy business with a meaningful budget and repetitive high-value work. The owner or CEO can approve a scoped deployment directly.
+- No dedicated internal IT department or software engineering team. Outsourced IT support, a part-time administrator or a business-side ERP superuser is acceptable. A mature in-house team that can own AI delivery is outside the first ICP.
+- Existing usable digital records (ERP, accounting, spreadsheets, email, Zalo), lawful access, an accountable workflow owner and staff participation. No IT team is an advantage; no digital foundation is not.
+- Disqualify prospects lacking sponsor, budget, usable data or a measurable business outcome. Do not sell basic helpdesk, digitization or ERP replacement disguised as FDE. Avoid banks, tech giants, microbusinesses and lengthy public procurement in the first motion.
+
+### Focus and execution
+
+- First beachhead hypothesis: industrial B2B distribution, especially technical equipment and materials. Test quote-to-order: RFQ → catalogue/specification match → stock, cost and margin checks → human-approved quote → follow-up/order → ERP/CRM.
+- Adjacent hypotheses: freight forwarding/logistics, MEP, export manufacturing, packaging and other owner-led B2B operators. Expand only after repeatable paid deployments. Revenue, margin, error reduction, service speed, inventory and working capital matter; hours saved alone may not justify fees.
+- Founder-led discovery and trusted ERP/accounting/industry partners before a large sales team. One measured workflow → paid assessment or fixed-scope sprint → ongoing operations only after proof. No free bespoke build, unapproved public pricing or speculative platform.
+- Prefer the smallest production slice, explicit baseline, real-case evaluation, least privilege, human approval for risky actions, audit, rollback, handover and named owners. Reuse only authorized non-confidential components; never pool raw customer data.
+- Measure paid pilots, time to verified value, sustained usage, net benefit, delivery contribution margin, renewal, referral and reusable leverage. A signed quote is not cash; a demo is not production; a lead is not a customer.
+- Before any initiative ask: which qualified buyer, which expensive workflow, why Lumi, how soon can value be verified, what real commitment follows? Defer initiatives without an answer or separate owner-approved obligation.
+
+### Product and brand boundaries
+
+RunLumi remains a separate local-first personal work-memory product in early development; its product source of truth is the `runlumi-core` repo. Preserve opt-in capture, local privacy, design-partner pilot and honest availability. The first proposed paid job is recovering legitimate unlogged billable time. RunLumi Core names only the engine. Workspace, BI and Agents are separate company capabilities; deploy them only when they fit a verified customer job. Never imply automatic sharing from personal memory to company products.
+
+The bilingual FDE page (`/fde`, `/vi/fde`) is the canonical enterprise offer. Make it easy to discover from public pages; the separate personal-product homepage and routes remain until the owner approves a migration. Use plain buyer language and real workflows. Do not claim #1, unverified competitors, results, logos, certifications, integrations or availability. This repository is public: keep named prospect/deal research, confidential customer data and pricing plans in authorized private systems.
+
+`AGENTS.md` is the single repository-wide agent contract. `CLAUDE.md` must be a Git symbolic link to `AGENTS.md`, never a copied instruction file. Follow the remaining technical, editorial, privacy, security and release contracts below.
 
 ## Ambition with evidence
 

@@ -1,5 +1,7 @@
 # Lumi AI Operating Stack and Roadmap, 2026–2028
 
+> Historical product/architecture exploration. For new commercial and GTM decisions, the owner-confirmed 2026-11-30 [FDE strategy](docs/fde/STRATEGY.md) and [AGENTS.md](AGENTS.md) control. The platform and multi-product roadmap below is not an approved current commercial roadmap; reuse capabilities only to solve validated customer workflows.
+
 ## English — Executive summary
 
 ### Recommendation
