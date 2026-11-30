@@ -6,9 +6,8 @@ import manual from "../../assets/fde/manual-work.jpg";
 import reconciliation from "../../assets/fde/reconciliation.jpg";
 import session from "../../assets/fde/working-session.jpg";
 import pairing from "../../assets/fde/engineer-pairing.jpg";
-import approval from "../../assets/fde/human-approval.jpg";
 
-const images = { manual, reconciliation, session, pairing, approval } as const;
+const images = { manual, reconciliation, session, pairing } as const;
 export type FdeShot = keyof typeof images;
 
 interface Props { shot: FdeShot; alt: string; caption: string; sizes: string; class?: string }

@@ -13,7 +13,9 @@ export const manifest = {
   main: "./src/worker.ts",
   compatibility_date: "2026-09-22",
   compatibility_flags: ["nodejs_compat", "global_fetch_strictly_public"],
-  assets: { binding: "ASSETS", directory: "./dist" },
+  // Astro uses trailingSlash: "never", so prerendered pages answer at /fde (200)
+  // and /fde/ redirects there; canonical, hreflang and sitemap URLs never redirect.
+  assets: { binding: "ASSETS", directory: "./dist", htmlHandling: "drop-trailing-slash" },
   observability: { enabled: true },
   production: {
     name: "runlumi",

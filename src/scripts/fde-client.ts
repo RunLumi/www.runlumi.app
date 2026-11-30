@@ -162,7 +162,11 @@ export function initBookingForms(): void {
 export function initCalculators(): void {
   document.querySelectorAll<HTMLElement>("[data-calc]").forEach((root) => {
     const locale = root.dataset.lang === "vi" ? "vi-VN" : "en-GB";
-    const read = (name: string) => Math.max(0, Number(root.querySelector<HTMLInputElement>(`[name="${name}"]`)?.value ?? 0) || 0);
+    const read = (name: string) => {
+      const field = root.querySelector<HTMLInputElement>(`[name="${name}"]`);
+      const raw = field?.dataset.moneyInput !== undefined ? (field?.value ?? "").replace(/\D/g, "") : (field?.value ?? "0");
+      return Math.max(0, Number(raw) || 0);
+    };
     const hoursOut = root.querySelector<HTMLElement>("[data-calc-hours]")!;
     const moneyOut = root.querySelector<HTMLElement>("[data-calc-money]")!;
     const yearOut = root.querySelector<HTMLElement>("[data-calc-year]")!;
@@ -188,6 +192,10 @@ export function initCalculators(): void {
       bar("after", after);
     };
     root.querySelectorAll("input").forEach((input) => input.addEventListener("input", update));
+    root.querySelectorAll<HTMLInputElement>("[data-money-input]").forEach((input) => input.addEventListener("blur", () => {
+      const digits = input.value.replace(/\D/g, "");
+      input.value = digits ? new Intl.NumberFormat(locale).format(Number(digits)) : "";
+    }));
     update();
   });
 }
@@ -216,30 +224,20 @@ function onceInView(node: Element, start: () => void): void {
   observer.observe(node);
 }
 
-/** Hero agent run: steps appear one by one, the timer counts to its total, then Replay. */
+/** Hero agent run: the steps appear in quick succession once in view, then Replay. */
 export function initAgentRun(): void {
   document.querySelectorAll<HTMLElement>("[data-agent]").forEach((root) => {
     if (reducedMotion()) return;
-    const timer = root.querySelector<HTMLElement>("[data-agent-timer]");
     const replay = root.querySelector<HTMLButtonElement>("[data-agent-replay]");
-    const total = Number(timer?.textContent ?? 0) || 0;
     const steps = root.querySelectorAll("[data-step]").length;
-    let frame = 0;
+    let timer = 0;
     const play = () => {
-      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
       root.classList.remove("is-playing");
       void root.offsetWidth; // restart the CSS animations
       root.classList.add("is-armed", "is-playing");
       if (replay) replay.hidden = true;
-      const started = performance.now();
-      const duration = steps * 650;
-      const tick = (now: number) => {
-        const progress = Math.min(1, (now - started) / duration);
-        if (timer) timer.textContent = String(Math.round(total * progress));
-        if (progress < 1) frame = requestAnimationFrame(tick);
-        else if (replay) replay.hidden = false;
-      };
-      frame = requestAnimationFrame(tick);
+      timer = window.setTimeout(() => { if (replay) replay.hidden = false; }, steps * 120 + 400);
     };
     root.classList.add("is-armed");
     replay?.addEventListener("click", play);
