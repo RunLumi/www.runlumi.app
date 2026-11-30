@@ -46,7 +46,7 @@ relationship.
 | Item | Where | Notes |
 | --- | --- | --- |
 | `EMAIL` | `wrangler.jsonc` `send_email` | Cloudflare Email Service; runlumi.app is onboarded. Sender locked to `hi@runlumi.app`. Sending to any address needs the Workers Paid plan. Not inherited by `env.staging`, so staging never emails. |
-| `FDE_MEETING_URL` | Worker variable (optional) | An https video room (for example a permanent Lark or Google Meet room) placed in the invitation and reminders. Without it, emails say the engineer will send the link before the call. |
+| `FDE_MEETING_URL` | `infra/workspace.manifest.mjs` production vars | The Google Meet room https://meet.google.com/ecr-cqom-fcj, placed in the invitation (calendar location) and reminders. Change it in the manifest and regenerate `wrangler.jsonc`. Without it, emails say the engineer will send the link before the call. |
 | Slot rules | `src/lib/fde/slots.ts` | Mon–Fri 09:00–11:30 and 14:00–16:30 Vietnam time, 30 minutes, 12 hours' notice, 21 days ahead, at most 4 calls a day. |
 | Closed days | `CLOSED_DATES` in `slots.ts` | Fixed holidays are built in (1/1, 30/4, 1/5, 1–2/9). **Add Tết, Hùng Kings' day and company days off each year.** |
 | Limits | `src/lib/fde/booking.ts` | 5 bookings per connection per Vietnam day (IPv6 counted per /64); 8 bookings per hour site-wide; 2 future bookings per email address; honeypot field. There is no email verification or CAPTCHA yet: if the form is abused, add Turnstile or hold bookings until the emailed link is confirmed. |

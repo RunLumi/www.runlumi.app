@@ -12,7 +12,9 @@
     "WORKSPACE_RESTORE_MODE": "false",
     // R-08 passkey and anti-phishing enforcement, on from round 2 (founder, 2026-10-30).
     // A person without a passkey creates one on the way in; see docs/workspace/security.md.
-    "WORKSPACE_PASSKEY_REQUIRED": "true"
+    "WORKSPACE_PASSKEY_REQUIRED": "true",
+    // Video room in FDE triage-call invitations and reminders (owner, 2026-11-30). See docs/fde/README.md.
+    "FDE_MEETING_URL": "https://meet.google.com/ecr-cqom-fcj"
   },
   "routes": [
     {
