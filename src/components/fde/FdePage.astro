@@ -5,8 +5,10 @@
 import FdeShell from "./FdeShell.astro";
 import BookingForm from "./BookingForm.astro";
 import ClientWall from "./ClientWall.astro";
+import AgentRun from "./AgentRun.astro";
+import EvalsGrid from "./EvalsGrid.astro";
 import PublicIcon from "../PublicIcon.astro";
-import { fdeContent, fdePlaybookSource, fdeRoutes, type FdeLocale } from "../../data/fde";
+import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
 import { fdeClients } from "../../data/fde-clients";
 import { company } from "../../data/company";
 
@@ -36,13 +38,11 @@ const img = c.images;
       </div>
       <p class="fde-hero-note">{c.hero.note}</p>
     </div>
-    <aside class="fde-hero-sheet sheet" aria-label={c.hero.sheetLabel}>
-      <p class="fde-sheet-label">{c.hero.sheetLabel}</p>
-      <ol class="fde-hero-steps">
-        {c.hero.gains.map((gain, index) => <li><span class="fde-n">0{index + 1}</span><div><h2>{gain.t}</h2><p>{gain.d}</p></div></li>)}
-      </ol>
-      <p class="fde-sheet-foot">{c.hero.sheetFoot}</p>
-    </aside>
+    <AgentRun copy={c.agent} />
+  </section>
+
+  <section class="shell fde-gains" aria-label={c.hero.sheetLabel}>
+    {c.hero.gains.map((gain, index) => <div><span class="fde-n">0{index + 1}</span><h2>{gain.t}</h2><p>{gain.d}</p></div>)}
   </section>
 
   {fdeClients.length > 0 && (
@@ -61,8 +61,10 @@ const img = c.images;
         <p class="section-label">{c.playbook.label}</p>
         <h2 id="fde-playbook">{c.playbook.title}</h2>
         <p>{c.playbook.body}</p>
-        <p class="fde-stat"><strong>{c.playbook.stat.n}</strong><span>{c.playbook.stat.d}</span></p>
-        <p class="fde-source"><a href={fdePlaybookSource} rel="noopener" target="_blank">{c.playbook.source}</a></p>
+        <figure class="fde-photo fde-head-photo">
+          <img src={img.pairing.src} alt={img.pairing.alt} width="1280" height="853" loading="lazy" decoding="async" />
+          <figcaption>{img.pairing.caption}</figcaption>
+        </figure>
       </header>
       <ol class="fde-principles-list">
         {c.playbook.principles.map((item, index) => <li><span class="fde-n">0{index + 1}</span><div><h3>{item.t}</h3><p>{item.d}</p></div></li>)}
@@ -72,7 +74,7 @@ const img = c.images;
 
   <figure class="fde-photo fde-photo-wide shell">
     <img src={img.manual.src} alt={img.manual.alt} width="1280" height="853" loading="lazy" decoding="async" />
-    <figcaption>{img.manual.caption} <span class="fde-photo-note">{img.note}</span></figcaption>
+    <figcaption>{img.manual.caption}</figcaption>
   </figure>
 
   <section class="fde-section fde-band" id="outcomes" aria-labelledby="fde-outcomes">
@@ -81,7 +83,7 @@ const img = c.images;
       <div class="fde-outcomes">
         <figure class="fde-photo">
           <img src={img.reconciliation.src} alt={img.reconciliation.alt} width="1280" height="853" loading="lazy" decoding="async" />
-          <figcaption>{img.reconciliation.caption} <span class="fde-photo-note">{img.note}</span></figcaption>
+          <figcaption>{img.reconciliation.caption}</figcaption>
         </figure>
         <ul class="fde-outcome-list">
           {c.outcomes.items.map((item) => <li class="sheet"><h3>{item.t}</h3><p>{item.d}</p><p class="fde-win">{item.win}</p></li>)}
@@ -94,12 +96,16 @@ const img = c.images;
   <section class="fde-section" id="savings" aria-labelledby="fde-savings">
     <div class="shell fde-split">
       <header class="fde-head"><p class="section-label">{c.savings.label}</p><h2 id="fde-savings">{c.savings.title}</h2><p>{c.savings.body}</p></header>
-      <div class="fde-calc sheet" data-calc data-lang={lang} data-unit={c.savings.unit} data-year={c.savings.year}>
+      <div class="fde-calc sheet" data-calc data-lang={lang} data-unit={c.savings.unit} data-year={c.savings.year} data-per-case={c.savings.perCase}>
         <div class="fde-calc-inputs">
           <label>{c.savings.cases}<input name="cases" type="number" inputmode="numeric" min="0" max="1000000" step="50" value={example.cases} /></label>
           <label>{c.savings.before}<input name="before" type="number" inputmode="decimal" min="0" max="600" step="0.5" value={example.before} /></label>
           <label>{c.savings.after}<input name="after" type="number" inputmode="decimal" min="0" max="600" step="0.5" value={example.after} /></label>
           <label>{c.savings.cost}<input name="cost" type="number" inputmode="numeric" min="0" max="10000000" step="10000" value={example.cost} /></label>
+        </div>
+        <div class="fde-bars" aria-hidden="true">
+          <p><span>{c.savings.today}</span><span class="fde-bar"><span class="fde-bar-fill" data-bar-before style="--w:1"></span></span><span data-bar-before-n>{example.before} {c.savings.perCase}</span></p>
+          <p><span>{c.savings.withAi}</span><span class="fde-bar"><span class="fde-bar-fill is-ai" data-bar-after style={`--w:${example.after / example.before}`}></span></span><span data-bar-after-n>{example.after} {c.savings.perCase}</span></p>
         </div>
         <div class="fde-calc-out" aria-live="polite">
           <div><p class="fde-calc-label">{c.savings.hours}</p><p class="fde-calc-hours"><span data-calc-hours>~{number.format(Math.round(hours))}</span> <span class="fde-calc-unit">{c.savings.unit}</span></p></div>
@@ -112,23 +118,47 @@ const img = c.images;
 
   <section class="fde-section fde-band" id="how" aria-labelledby="fde-how">
     <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.how.label}</p><h2 id="fde-how">{c.how.title}</h2></header>
-      <div class="fde-how">
-        <ol class="fde-weeks">{c.how.steps.map((step) => <li><p class="fde-week-n">{step.n}</p><h3>{step.t}</h3><p>{step.d}</p></li>)}</ol>
+      <header class="fde-head"><p class="section-label">{c.offers.label}</p><h2 id="fde-how">{c.offers.title}</h2></header>
+      <ol class="fde-offers">
+        {c.offers.items.map((offer, index) => (
+          <li class:list={["sheet", { "fde-offer-main": index === 1 }]}>
+            <p class="fde-offer-time">{offer.time}</p>
+            <h3>{offer.t}</h3>
+            <p>{offer.d}</p>
+            {offer.steps && <p class="fde-offer-steps">{offer.steps}</p>}
+            <p class="fde-win">{offer.get}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="fde-offers-foot">
+        <div><p class="fde-promise"><span aria-hidden="true" class="fde-rail"></span>{c.offers.promise}</p><p class="fde-note">{c.offers.note}</p></div>
         <figure class="fde-photo">
           <img src={img.session.src} alt={img.session.alt} width="1280" height="853" loading="lazy" decoding="async" />
-          <figcaption>{img.session.caption} <span class="fde-photo-note">{img.note}</span></figcaption>
+          <figcaption>{img.session.caption}</figcaption>
         </figure>
       </div>
-      <p class="fde-promise"><span aria-hidden="true" class="fde-rail"></span>{c.how.promise}</p>
-      <p class="fde-note">{c.how.note}</p>
     </div>
   </section>
 
   <section class="fde-section fde-navy" aria-labelledby="fde-trust">
     <div class="shell">
       <header class="fde-head"><p class="section-label">{c.trust.label}</p><h2 id="fde-trust">{c.trust.title}</h2></header>
-      <ul class="fde-controls">{c.trust.items.map((item, index) => <li><span class="fde-n">0{index + 1}</span><h3>{item.t}</h3><p>{item.d}</p></li>)}</ul>
+      <div class="fde-trust-grid">
+        <ul class="fde-controls">{c.trust.items.map((item, index) => <li><span class="fde-n">0{index + 1}</span><h3>{item.t}</h3><p>{item.d}</p></li>)}</ul>
+        <EvalsGrid copy={c.evals} />
+      </div>
+    </div>
+  </section>
+
+  <section class="fde-section" id="faq" aria-labelledby="fde-faq">
+    <div class="shell fde-split">
+      <header class="fde-head"><p class="section-label">{c.faq.label}</p><h2 id="fde-faq">{c.faq.title}</h2>
+        <figure class="fde-photo fde-head-photo">
+          <img src={img.approval.src} alt={img.approval.alt} width="1280" height="853" loading="lazy" decoding="async" />
+          <figcaption>{img.approval.caption}</figcaption>
+        </figure>
+      </header>
+      <div class="fde-faq">{c.faq.items.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
     </div>
   </section>
 
@@ -149,8 +179,12 @@ const img = c.images;
   </section>
 
   <p class="shell fde-disclaimer">{c.disclaimer}</p>
+  <a class="fde-sticky-cta button" href="#book" data-sticky-cta>{c.hero.primary}<PublicIcon name="arrow" /></a>
   <script>
-    import { initCalculators } from "../../scripts/fde-client";
+    import { initAgentRun, initCalculators, initEvals, initStickyCta } from "../../scripts/fde-client";
     initCalculators();
+    initStickyCta();
+    initAgentRun();
+    initEvals();
   </script>
 </FdeShell>

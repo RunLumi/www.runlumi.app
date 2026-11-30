@@ -1,0 +1,20 @@
+---
+// "Tested before launch": 100 dots, one per real past case, handled correctly
+// or routed to a person, against the go-live bar agreed with the customer.
+// Illustrative. Dots fill in once when the grid comes into view.
+import type { FdeCopy } from "../../data/fde";
+
+interface Props { copy: FdeCopy["evals"] }
+const { copy } = Astro.props;
+// Four cases routed to a person, spread through the run.
+const routed = new Set([17, 41, 66, 88]);
+---
+<figure class="fde-evals" data-evals>
+  <figcaption class="fde-evals-head"><span>{copy.title}</span><span class="fde-agent-tag">{copy.tag}</span></figcaption>
+  <div class="fde-evals-grid" aria-hidden="true">
+    {Array.from({ length: 100 }, (_, index) => <span class:list={["fde-eval", { "is-human": routed.has(index) }]} style={`--i:${index}`}></span>)}
+  </div>
+  <p class="fde-evals-result">{copy.result}</p>
+  <p class="fde-evals-legend"><span class="fde-eval-key"></span>{copy.ok}<span class="fde-eval-key is-human"></span>{copy.human}</p>
+  <p class="fde-evals-bar">{copy.bar}</p>
+</figure>

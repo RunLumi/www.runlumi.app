@@ -3,7 +3,7 @@ import type { FdeLocale } from "./fde";
 
 const en = {
   form: {
-    title: "Book a 30-minute triage call",
+    title: "Book a 30-minute call",
     step1: "1. Pick a time", tz: "Vietnam time (GMT+7)",
     loading: "Loading open times…", loadFailed: "Couldn't load open times. Choose a date and time below and we'll check it.",
     noSlots: "No open times in the next three weeks. Email us and we'll find one.",
@@ -11,7 +11,7 @@ const en = {
     noJsHint: "Weekdays, 09:00–11:30 and 14:00–16:30. If the time is taken we'll ask you to pick another.",
     chosen: "Selected", change: "Change", open: "open",
     step2: "2. About you",
-    name: "Your name", email: "Work email", company: "Company", role: "Role", phone: "Phone or Zalo", optional: "optional",
+    name: "Your name", email: "Work email", company: "Company", role: "Your role", phone: "Phone or Zalo", optional: "optional", more: "Add details (optional): role, phone, volume, software",
     emailHint: "The calendar invitation goes here.",
     step3: "3. The workflow",
     workflow: "Which task repeats and takes the most effort?", workflowHint: "Two or three sentences are enough. Leave out customer names and personal data.",
@@ -37,7 +37,7 @@ const en = {
     next: "Before the call", back: "Back to the FDE page", reminders: "We'll remind you the day before and an hour before.",
   },
   manage: {
-    title: "Your triage call", when: "When", company: "Company", status: "Status", confirmed: "Booked", cancelled: "Cancelled",
+    title: "Your call with Lumi", when: "When", company: "Company", status: "Status", confirmed: "Booked", cancelled: "Cancelled",
     cancel: "Cancel this call", cancelHint: "Cancelling releases the time and removes the event from your calendar.",
     cancelled_ok: "Your call is cancelled. We've emailed you a calendar cancellation.", rebook: "Book another time",
     not_found: "This link isn't valid. Check the link in your confirmation email.", past: "This call has already started or passed.",
@@ -48,10 +48,10 @@ const en = {
     description: "Businesses that have worked with Cloudjet Solutions, the company behind Lumi, and where Lumi engineers apply AI to save time and cost.",
     crumb: "Clients", eyebrow: "Cloudjet Solutions / Lumi FDE",
     heading: "Businesses that have worked with Cloudjet",
-    lead: "Cloudjet Solutions builds Lumi. The organisations below have worked with Cloudjet on business software. This is the list Cloudjet publishes; it is not a set of FDE results.",
-    count: (n: number) => `${n} organisations`, source: "Source", checked: "checked",
+    lead: "Cloudjet Solutions builds Lumi. The organisations below have worked with Cloudjet on business software.",
+    count: (n: number) => `${n} organisations`,
     proof: "We publish a result only when the client agrees and the numbers were measured together.",
-    ctaTitle: "Talk through one workflow in 30 minutes", cta: "Book a triage call",
+    ctaTitle: "Talk through one workflow in 30 minutes", cta: "Book a call",
   },
 };
 
@@ -65,7 +65,7 @@ const vi: typeof en = {
     noJsHint: "Thứ Hai đến thứ Sáu, 09:00–11:30 và 14:00–16:30. Nếu giờ đó đã có người đặt, chúng tôi sẽ nhờ bạn chọn giờ khác.",
     chosen: "Đã chọn", change: "Đổi", open: "giờ trống",
     step2: "2. Về bạn",
-    name: "Họ tên", email: "Email công việc", company: "Công ty", role: "Vai trò", phone: "Số điện thoại hoặc Zalo", optional: "không bắt buộc",
+    name: "Họ tên", email: "Email công việc", company: "Công ty", role: "Vai trò của bạn", phone: "Số điện thoại hoặc Zalo", optional: "không bắt buộc", more: "Thêm thông tin (không bắt buộc): vai trò, số điện thoại, khối lượng, phần mềm",
     emailHint: "Lời mời lịch sẽ gửi tới địa chỉ này.",
     step3: "3. Quy trình",
     workflow: "Việc nào đang lặp lại và tốn công nhất?", workflowHint: "Hai, ba câu là đủ. Không cần ghi tên khách hàng hay dữ liệu cá nhân.",
@@ -102,8 +102,8 @@ const vi: typeof en = {
     description: "Một số doanh nghiệp đã làm việc với Cloudjet Solutions, công ty phát triển Lumi, và những việc kỹ sư Lumi đưa AI vào để tiết kiệm thời gian, chi phí.",
     crumb: "Khách hàng", eyebrow: "Cloudjet Solutions / Lumi FDE",
     heading: "Một số doanh nghiệp đã làm việc với Cloudjet",
-    lead: "Cloudjet Solutions là công ty phát triển Lumi. Các doanh nghiệp, tổ chức dưới đây đã làm việc với Cloudjet về phần mềm doanh nghiệp. Đây là danh sách Cloudjet công bố, không phải kết quả của các dự án FDE.",
-    count: (n: number) => `${n} doanh nghiệp, tổ chức`, source: "Nguồn", checked: "kiểm tra ngày",
+    lead: "Cloudjet Solutions là công ty phát triển Lumi. Các doanh nghiệp, tổ chức dưới đây đã làm việc với Cloudjet về phần mềm doanh nghiệp.",
+    count: (n: number) => `${n} doanh nghiệp, tổ chức`,
     proof: "Chúng tôi chỉ công bố kết quả khi khách hàng đồng ý và số liệu được đo cùng nhau.",
     ctaTitle: "Trao đổi một quy trình trong 30 phút", cta: "Đặt lịch trao đổi",
   },

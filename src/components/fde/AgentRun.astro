@@ -1,0 +1,39 @@
+---
+// Hero illustration: one case moving through an AI agent step by step (read,
+// extract, tool call, confidence against the agreed bar, act, log), then an
+// exception routed to a person. Static and complete without JavaScript; with
+// it, the steps play once when the sheet comes into view (src/scripts/fde-client.ts).
+import type { FdeCopy } from "../../data/fde";
+
+interface Props { copy: FdeCopy["agent"] }
+const { copy } = Astro.props;
+---
+<figure class="fde-agent sheet" data-agent aria-label={copy.label}>
+  <figcaption class="fde-agent-head">
+    <span class="fde-agent-live" aria-hidden="true"></span>
+    <span class="fde-sheet-label">{copy.label}</span>
+    <span class="fde-agent-tag">{copy.tag}</span>
+  </figcaption>
+  <p class="fde-agent-case">{copy.caseLine}</p>
+  <ol class="fde-agent-steps">
+    {copy.steps.map((step, index) => (
+      <li class="fde-agent-step" style={`--i:${index}`} data-step>
+        <span class="fde-agent-dot" aria-hidden="true"></span>
+        <div>
+          <p class="fde-agent-t">{step.t}</p>
+          <p class="fde-agent-d">{step.d}</p>
+          {step.chips && <p class="fde-agent-chips">{step.chips.map((chip) => <span>{chip}</span>)}</p>}
+          {step.tool && <p class="fde-agent-tool"><code>{step.tool}()</code></p>}
+          {step.score !== undefined && (
+            <p class="fde-agent-score" aria-hidden="true"><span class="fde-agent-score-bar" style={`--score:${step.score / 100}`}></span><span class="fde-agent-score-bar-mark"></span></p>
+          )}
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="fde-agent-foot" data-step style={`--i:${copy.steps.length}`}>
+    <p class="fde-agent-done"><strong>{copy.done} <span data-agent-timer>41</span> {copy.seconds}</strong><span>{copy.manual}</span></p>
+    <p class="fde-agent-exception"><strong>{copy.exception.t}</strong> {copy.exception.d}</p>
+  </div>
+  <button class="fde-agent-replay" type="button" data-agent-replay hidden>{copy.replay}</button>
+</figure>

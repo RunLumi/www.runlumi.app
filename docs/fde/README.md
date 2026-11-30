@@ -6,17 +6,91 @@ organisations Cloudjet Solutions (the company behind Lumi) has worked with.
 The page sells one outcome: AI applied to a costly manual task, saving time
 and cost, measured before anyone scales it. Copy (`src/data/fde.ts`,
 `src/data/fde-form.ts`) comes from the "Lumi FDE / Kỹ thuật gắn với kết quả"
-customer deck (11.2026); the "2026 playbook" section adapts, in our own
-words and with a link, the principles in "The FDE Playbook for AI Startups"
-with Bob McGrew (Y Combinator Lightcone). The "100+ YC startups hiring FDEs"
-figure is the host's statement in that episode and is attributed as such.
+customer deck (11.2026). The "How we work" principles are written for
+customers; the industry background behind them is in "Market insight"
+below and is deliberately not on the page.
+
+## Conversion choices (2026-11-30)
+
+- **Ways to start:** AI assessment (1–2 weeks) → deployment sprint (4 weeks)
+  → run and scale (monthly). Each has a fixed scope and price agreed in
+  writing; no prices are published (the CRM's `lumi-solution` offer has no
+  list price). Publish prices only after the owner sets them.
+- **Objections answered on the page:** FAQ on cost of the call, replacing
+  software, data, AI mistakes and time to results; trust points include
+  testing on real cases before launch (evals) and no lock-in to one AI model.
+- **Less friction:** only time, name, email, company, the task and consent
+  are visible; role, phone, volume and software sit in an optional block. A
+  phone-only "Book" bar hides while the hero button or the form is on screen.
+- Market research on FDE acquisitions informed the positioning but is not
+  published: AGENTS.md forbids naming competitors without a published
+  benchmark.
+- **Customer-copy rule:** the page speaks only to the buyer's outcome. No
+  industry trends, startup statistics, investor or podcast references,
+  internal metaphors ("gravel road") or jargon ("triage call"); the one
+  acronym, FDE, is explained where it first matters. Provenance (where the
+  client list or images come from) lives in this file and the data files,
+  not on the page.
+
+## Animations
+
+Three illustrative animations show how the work is done, not decoration
+(DESIGN.md §13.1). Each illustrative workflow carries a small
+"Illustration / Minh họa" tag, plays once when it comes into view, uses
+transform and opacity only, and shows its final state with reduced motion
+or without JavaScript (`src/scripts/fde-client.ts`):
+
+- **Agent run (hero, `AgentRun.astro`):** one case moves through read →
+  extract → tool call → confidence against the agreed bar → act → log, then
+  an exception goes to a person. Case IDs and names ("Sen Trading", "Lan")
+  are fictional; "41 s vs about 6 min" is illustrative. A Replay button
+  appears after it finishes.
+- **Evals grid (trust section, `EvalsGrid.astro`):** 100 past cases tested
+  before launch against the go-live bar; illustrative split 96/4/0.
+- **Savings bars:** minutes per case today and with AI, driven by the
+  calculator inputs.
+
+## Market insight (internal, not for the page)
+
+Background for positioning and sales conversations. It stays out of the
+customer copy: a business owner cares about hours and cost saved, not about
+how US startups organise. Public sources only, because this repository is
+public. Keep confidential strategy (deal research, target accounts, pricing
+plans) in a private workspace, not here.
+
+- **Source:** "The FDE Playbook for AI Startups" with Bob McGrew (early
+  Palantir executive, former OpenAI Chief Research Officer), Y Combinator
+  Lightcone podcast:
+  https://www.ycombinator.com/library/Mt-the-fde-playbook-for-ai-startups-with-bob-mcgrew
+- **Trend:** in that episode the host says over 100 YC startups were hiring
+  for "forward deployed engineer" roles, up from about zero three years
+  earlier. FDE has become the dominant way AI-agent startups organise.
+- **What an FDE does:** sits with the customer and fills the gap between what
+  the product does and what the customer needs. Field work is a "gravel road";
+  the product team turns what repeats into a "paved road" for the next
+  customers. That second step is what keeps the model from becoming consulting.
+- **Principles we adopted:**
+  - pick one of leadership's top priorities, or the change won't last;
+  - a domain person who sees what's broken, paired with an engineer who
+    prototypes fast;
+  - demo on real data on a date set in advance, then roll out;
+  - sell an outcome, not an installation;
+  - measure the value of the outcome and the product leverage, so the cost
+    per outcome falls over time.
+- **Failure modes:**
+  - building what the sponsor asks for instead of what improves the business;
+  - copying one customer's solution straight into the product;
+  - IT and other approvers who must say yes, which needs top-level sponsorship.
+- **Why now:** McGrew's view is that AI capability is moving much faster than
+  adoption, and closing that gap is the opportunity.
 
 ## Images
 
-- `public/fde/*.jpg` are AI-generated illustrations (Codex image generation,
-  2026-11-30), labelled "AI-generated illustration" in every caption. They
-  show work scenes without faces, brands or readable data and must never be
-  presented as a real client, office or result. Replace them with real
+- `public/fde/*.jpg` are AI-generated images (Codex image generation,
+  2026-11-30). At the owner's request (2026-11-30) the page no longer labels
+  them; instead every caption describes an activity and never claims that a
+  photo shows a real client, office, result or the Lumi team. They show work
+  scenes without faces, brands or readable data. Replace them with real
   photographs (with permission) when available.
 - `public/clients/*` are the logos Cloudjet shows on
   https://cjs.vn/products/crm/, downloaded 2026-11-30 and resized; embedded
