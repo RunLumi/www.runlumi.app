@@ -2,7 +2,7 @@
 
 Bilingual Astro website for [runlumi.app](https://runlumi.app), deployed as an Astro SSR application on Cloudflare Workers.
 
-**Commercial direction (2026-11-30):** Lumi FDE serves established, owner-led Vietnamese businesses with a meaningful deployment budget and no dedicated internal IT team. Read [FDE strategy](docs/fde/STRATEGY.md) and [AGENTS.md](AGENTS.md) before commercial, product, hiring, sales or website work. `CLAUDE.md` is a symlink to the same agent contract. RunLumi remains a separate personal work-memory product.
+**Commercial direction (2026-11-30):** Lumi FDE serves established, owner-led Vietnamese businesses with a meaningful deployment budget but no internal team capable of independently delivering and operating AI. Read [FDE strategy](docs/fde/STRATEGY.md) and [AGENTS.md](AGENTS.md) before commercial, product, hiring, sales or website work. The [field playbook](docs/fde/FIELD-PLAYBOOK.md), [process discovery policy](docs/fde/PROCESS-DISCOVERY.md) and [research review](docs/fde/RESEARCH-2026-11-30.md) define validation, economics, and safe optional workflow observation. `CLAUDE.md` is a symlink to the same agent contract. RunLumi remains a separate personal work-memory product.
 
 For production architecture, routing, secrets, deploy procedure, and the
 currently handled failure modes, read [DEPLOYMENT.md](./DEPLOYMENT.md).

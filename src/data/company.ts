@@ -27,9 +27,9 @@ export const companyContent = {
     careers: "Careers", journal: "Journal", top: "Back to top",
     about: {
       title: "About Lumi | Cloudjet Solutions",
-      description: "Lumi is developed by Cloudjet Solutions. Lumi FDE deploys AI for businesses without a dedicated IT team; RunLumi is a separate local-first personal work-memory product.",
+      description: "Lumi is developed by Cloudjet Solutions. Lumi FDE deploys AI for businesses without an internal AI engineering team; RunLumi is a separate local-first personal work-memory product.",
       eyebrow: "Cloudjet Solutions / Lumi", heading: "About Lumi",
-      lead: "Cloudjet Solutions develops Lumi to solve real work problems. Our AI engineering service helps established businesses without a dedicated IT team deploy and measure AI in their existing workflows.",
+      lead: "Cloudjet Solutions develops Lumi to solve real work problems. Our AI engineering service helps established businesses without an internal AI engineering team deploy and measure AI in their existing workflows.",
       storyHeading: "Start where the work happens.",
       story: "Cloudjet Solutions builds and implements business software. With RunLumi, we start one step closer to the work: the individual computer, where context is created and too often lost. It is a local-first memory that the person owns, built in Vietnam and in early development.",
       detail: "Lumi AI Workspace, Lumi BI and Lumi Agents remain our products for companies. RunLumi does not connect to them automatically: moving anything from personal memory into a company system is a separate, reviewable step.",
@@ -74,9 +74,9 @@ export const companyContent = {
     careers: "Tuyển dụng", journal: "Góc nhìn", top: "Về đầu trang",
     about: {
       title: "Về Lumi | Cloudjet Solutions",
-      description: "Lumi được phát triển bởi Cloudjet Solutions. Lumi FDE triển khai AI cho doanh nghiệp chưa có phòng IT riêng; RunLumi là sản phẩm bộ nhớ công việc cá nhân chạy trên máy, tách biệt.",
+      description: "Lumi được phát triển bởi Cloudjet Solutions. Lumi FDE triển khai AI cho doanh nghiệp chưa có đội ngũ kỹ sư AI riêng; RunLumi là sản phẩm bộ nhớ công việc cá nhân chạy trên máy, tách biệt.",
       eyebrow: "Cloudjet Solutions / Lumi", heading: "Về Lumi",
-      lead: "Cloudjet Solutions phát triển Lumi để giải quyết những vấn đề công việc thực tế. Dịch vụ kỹ sư AI của chúng tôi giúp doanh nghiệp đã hoạt động ổn định nhưng chưa có phòng IT riêng triển khai và đo hiệu quả AI trong quy trình hiện có.",
+      lead: "Cloudjet Solutions phát triển Lumi để giải quyết những vấn đề công việc thực tế. Dịch vụ kỹ sư AI của chúng tôi giúp doanh nghiệp đã hoạt động ổn định nhưng chưa có đội ngũ kỹ sư AI riêng triển khai và đo hiệu quả AI trong quy trình hiện có.",
       storyHeading: "Bắt đầu từ nơi công việc diễn ra.",
       story: "Cloudjet Solutions xây dựng và triển khai phần mềm doanh nghiệp. Với RunLumi, chúng tôi bắt đầu gần công việc hơn một bước: chiếc máy tính của từng người, nơi ngữ cảnh được tạo ra và cũng rất dễ thất lạc. Đây là bộ nhớ chạy trên máy, thuộc về chính người dùng, được xây dựng tại Việt Nam và đang ở giai đoạn phát triển đầu.",
       detail: "Lumi AI Workspace, Lumi BI và Lumi Agents vẫn là các sản phẩm của chúng tôi dành cho doanh nghiệp. RunLumi không tự động kết nối với chúng: đưa bất cứ thứ gì từ bộ nhớ cá nhân vào hệ thống của công ty là một bước riêng, có thể xem lại.",

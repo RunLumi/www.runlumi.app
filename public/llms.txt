@@ -1,6 +1,6 @@
 # Lumi
 
-> Lumi FDE is an AI engineering service for established, owner-led Vietnamese businesses without a dedicated internal IT team. It starts with a measurable business workflow on existing software. Separately, RunLumi is a local-first memory of the work on your computer, built in Vietnam and in early development. It helps a person recall what they saw, resume interrupted work and draft timesheets they approve, with capture that is opt-in and data that stays on their device. Lumi AI Workspace, Lumi BI and Lumi Agents are separate products for companies.
+> Lumi FDE is an AI engineering service for established, owner-led Vietnamese businesses without independent internal AI delivery capability. It starts with a measurable business workflow on existing software. Separately, RunLumi is a local-first memory of the work on your computer, built in Vietnam and in early development. It helps a person recall what they saw, resume interrupted work and draft timesheets they approve, with capture that is opt-in and data that stays on their device. Lumi AI Workspace, Lumi BI and Lumi Agents are separate products for companies.
 
 ## Start here
 
