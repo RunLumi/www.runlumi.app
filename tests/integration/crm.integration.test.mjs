@@ -505,10 +505,12 @@ test("14. commission: proposal is admin-only simulation; approval shows each sel
       JOIN hrm_work_calendar_versions c ON c.id = a.calendar_version_id
       JOIN hrm_employments e ON e.id = a.employment_id
       WHERE e.status != 'ended' AND a.effective_from <= ${q(last)} AND (a.effective_to IS NULL OR a.effective_to >= ${q(first)})`)
-    .map((row) => ({ ...row, calendar: JSON.parse(row.schedule_json) }));
+    .map((row) => { let calendar = null; try { calendar = JSON.parse(row.schedule_json); } catch { /* unreadable: counts as scheduled */ } return { ...row, calendar }; });
   const covers = (from, to, date) => (!from || from <= date) && (!to || to >= date);
+  // A calendar the product cannot read (calendar_invalid) blocks the lock too, so it counts as scheduled.
+  const readable = (calendar) => Array.isArray(calendar?.weekdays) && Array.isArray(calendar?.holidays);
   const hasScheduledWork = (date) => assignments.some((row) => covers(row.effective_from, row.effective_to, date) && covers(row.started_on, row.ended_on, date)
-    && !row.calendar.holidays.includes(date) && (row.calendar.weekdays.find((weekday) => weekday.weekday === isoWeekday(date))?.shifts.length ?? 0) > 0);
+    && (!readable(row.calendar) || (!row.calendar.holidays.includes(date) && (row.calendar.weekdays.find((weekday) => weekday?.weekday === isoWeekday(date))?.shifts?.length ?? 0) > 0)));
   const day = [...monthDays.filter((date) => date <= today).reverse(), ...monthDays.filter((date) => date > today)]
     .find((date) => !periods.some((row) => covers(row.starts_on, row.ends_on, date)) && !pendingLeave.some((row) => covers(row.starts_on, row.ends_on, date)) && !hasScheduledWork(date));
   assert.ok(day, "a free day exists in the handoff month");
