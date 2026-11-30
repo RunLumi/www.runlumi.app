@@ -12,9 +12,13 @@ interface Props {
   imageAlt?: string;
   ogType?: "article" | "website";
   noIndex?: boolean;
+  /** Load Google Analytics after the page has rendered (pageviews are still recorded). */
+  deferAnalytics?: boolean;
+  imageWidth?: number;
+  imageHeight?: number;
 }
 
-const { lang, title, description, canonicalPath, alternateEnPath = "/", alternateViPath = "/vi", image, imageAlt, ogType = "website", noIndex = false } = Astro.props;
+const { lang, title, description, canonicalPath, alternateEnPath = "/", alternateViPath = "/vi", image, imageAlt, ogType = "website", noIndex = false, deferAnalytics = false, imageWidth = 1600, imageHeight = 900 } = Astro.props;
 const canonical = new URL(canonicalPath, Astro.site);
 const hasAlternates = Boolean(alternateEnPath && alternateViPath);
 ---
@@ -31,13 +35,28 @@ const hasAlternates = Boolean(alternateEnPath && alternateViPath);
     {noIndex && <meta name="robots" content="noindex, nofollow" />}
     {!noIndex && image && <meta name="robots" content="max-image-preview:large" />}
     <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V8Y0WNBFML"></script>
+    {!deferAnalytics && <script async src="https://www.googletagmanager.com/gtag/js?id=G-V8Y0WNBFML"></script>}
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag() { window.dataLayer.push(arguments); }
       gtag("js", new Date());
       gtag("config", "G-V8Y0WNBFML");
     </script>
+    {deferAnalytics && (
+      <script is:inline>
+        // Load the analytics library once the page is idle, so it never delays the first paint.
+        (function () {
+          var load = function () {
+            var tag = document.createElement("script");
+            tag.async = true;
+            tag.src = "https://www.googletagmanager.com/gtag/js?id=G-V8Y0WNBFML";
+            document.head.appendChild(tag);
+          };
+          var later = function () { "requestIdleCallback" in window ? requestIdleCallback(load, { timeout: 3000 }) : setTimeout(load, 1500); };
+          if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
+        })();
+      </script>
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
     {hasAlternates && <link rel="alternate" hreflang="en" href={new URL(alternateEnPath!, Astro.site)} />}
@@ -51,14 +70,15 @@ const hasAlternates = Boolean(alternateEnPath && alternateViPath);
     <meta property="og:url" content={canonical} />
     {image && <meta property="og:image" content={image} />}
     {image && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
-    {image && <meta property="og:image:width" content="1600" />}
-    {image && <meta property="og:image:height" content="900" />}
+    {image && <meta property="og:image:width" content={String(imageWidth)} />}
+    {image && <meta property="og:image:height" content={String(imageHeight)} />}
     <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {image && <meta name="twitter:image" content={image} />}
     {image && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">{lang === "vi" ? "Bỏ qua đến nội dung" : "Skip to content"}</a>
