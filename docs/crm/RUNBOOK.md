@@ -288,7 +288,8 @@ To check a release without changing anything, run `npm run build && RELEASE_DRY_
 
 - **Merging is releasing.** A merged pull request is live in a few minutes. Merge only reviewed, tested work.
 - **Migrations stay additive** (new tables, columns or indexes). A destructive change needs a manual, backed-up release first, so it cannot run unattended.
-- **Failed build:** if lint, a test, the build or preflight fails, nothing deploys and the previous version stays live. Fix the problem, then push again.
+- **Failed build:** if lint, a unit test, the build or preflight fails, nothing deploys and the previous version stays live. Fix the problem, then push again.
+- **Integration tests are not in this build.** `npm run test:integration` (workerd, isolated D1/R2) runs only in GitHub CI, and Cloudflare does not wait for it: on 2026-11-02 five direct pushes to `main` failed that step in GitHub CI, and production search returned errors until the fix landed. Unit tests run on `node:sqlite`, which accepted the search SQL that D1 rejected. Get green GitHub CI on the exact head before it reaches `main`, or run the touched integration scopes locally first.
 - **Bad release:** in the dashboard, go to **Deployments** and roll back to the previous version, or run `wrangler rollback`. To undo a migration's data effects, run `wrangler d1 time-travel restore lumi-jobs --bookmark=<restore point from the build log>`.
 - **Manual fallback:** `npm run deploy` performs the same release from a signed-in machine.
 
