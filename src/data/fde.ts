@@ -18,7 +18,6 @@ export const fdeRoutes = {
 interface Pair { t: string; d: string }
 interface Step { n: string; t: string; d: string }
 interface Outcome { t: string; d: string; win: string }
-interface Shot { alt: string; caption: string }
 interface Offer { t: string; time: string; d: string; get: string; steps?: string }
 interface Qa { q: string; a: string }
 interface AgentStep { t: string; d: string; chips?: string[]; tool?: string; score?: number }
@@ -46,17 +45,17 @@ const en = {
     sheetFoot: "Start with one task. Scale only what pays.",
   },
   agent: {
-    label: "AI handling one request", tag: "Illustration", caseLine: "Request A-1042 · incoming email",
+    label: "AI drafting one quote", tag: "Illustration", caseLine: "RFQ-1042 · incoming email",
     steps: [
-      { t: "Read", d: "The customer asks to move delivery to 12 December." },
-      { t: "Extract", d: "Fields pulled from the email", chips: ["Order A-1042", "New date 12/12", "Customer: Sen Trading"] },
-      { t: "Check", d: "Order found in the ERP · stock available · no fee", tool: "erp.find_order" },
-      { t: "Decide", d: "97% sure, above the 90% bar agreed with you", score: 97 },
-      { t: "Act", d: "ERP updated · reply sent to the customer", tool: "erp.update_order" },
+      { t: "Read", d: "A customer asks for 40 industrial pumps, needed within two weeks." },
+      { t: "Extract", d: "Requirements pulled from the email", chips: ["Model P-200", "Qty 40", "Need by 15/12"] },
+      { t: "Check", d: "Catalogue match · 52 in stock · supplier cost found", tool: "erp.find_item" },
+      { t: "Decide", d: "97% sure the specification matches, above the 90% bar agreed with you", score: 97 },
+      { t: "Draft", d: "Quote drafted with sources, waiting for your sales team to approve", tool: "quote.create_draft" },
       { t: "Log", d: "Every step saved for review" },
     ] as AgentStep[],
-    done: "Done in", seconds: "s", manual: "By hand: about 6 minutes",
-    exception: { t: "Request A-1043", d: "Amount doesn't match the invoice. Sent to Lan to approve." },
+    done: "Draft ready in", seconds: "s", manual: "By hand: about 25 minutes",
+    exception: { t: "RFQ-1043", d: "The discount takes margin below 15%. Sent to Lan to approve." },
     replay: "Replay",
   },
   evals: {
@@ -87,12 +86,18 @@ const en = {
       { t: "Cost per case keeps falling", d: "We track what each finished case costs, month after month." },
     ] as Pair[],
   },
-  images: {
-    manual: { alt: "A small-business desk covered in printed order lists, a highlighter, invoices and a laptop showing a spreadsheet.", caption: "Where the hours go: copying between files, chats and systems." },
-    reconciliation: { alt: "The packing corner of an online shop: parcels on shelves, a laptop and a checklist on a clipboard.", caption: "Matching parcels, orders and payouts by hand is a typical first task." },
-    session: { alt: "Two people at a meeting table reviewing a hand-drawn process flow beside a laptop.", caption: "Mapping the task on paper comes before any AI." },
-    pairing: { alt: "An engineer with code on his laptop points at a spreadsheet while an operations colleague holds an invoice, in a busy back office.", caption: "The engineer sits at the desk where the work happens." },
-  } as Record<"manual" | "reconciliation" | "session" | "pairing", Shot>,
+  handoff: {
+    label: "Where the time goes", tag: "Illustration", title: "One quote, five hand-offs.",
+    steps: [
+      { t: "Email", d: "The request arrives as a PDF" },
+      { t: "Excel", d: "Specs matched to the price list" },
+      { t: "ERP", d: "Stock and cost checked" },
+      { t: "Zalo", d: "Manager asked to approve the margin" },
+      { t: "Email", d: "Quote retyped and sent" },
+    ] as Pair[],
+    manual: "Today: every hand-off is copy, check and chase.",
+    ai: "With AI: a draft quote with its sources, waiting for one approval.",
+  },
   savings: {
     label: "Savings", title: "See what one task is worth.", body: "Enter your numbers. We check them together before any work starts.",
     cases: "Cases per month", before: "Minutes per case today", after: "Minutes per case with AI", cost: "Staff cost per hour (VND)", costHint: "Monthly salary ÷ working hours: about 176 for a 5-day week, 208 for 6 days.",
@@ -122,7 +127,7 @@ const en = {
   faq: {
     label: "Questions", title: "What people ask before they book.",
     items: [
-      { q: "What is FDE (forward-deployed engineering)?", a: "A Lumi engineer works inside your operations, beside the people who do a task, and builds AI into that task on the software you already use, then measures the result. Lumi offers FDE to businesses in Vietnam and Southeast Asia, from Ho Chi Minh City." },
+      { q: "What is FDE (forward-deployed engineering)?", a: "A Lumi engineer works inside your operations, beside the people who do a task, and builds AI into that task on the software you already use, then measures the result. Lumi offers FDE to established businesses in Vietnam, from Ho Chi Minh City." },
       { q: "Do we need our own IT team?", a: "No. Lumi is designed for established businesses whose owner or CEO can approve a deployment and whose staff use existing software or digital records, but who have no dedicated IT team. We work with the process owner and any existing software provider." },
       { q: "What does the first call cost?", a: "Nothing. In 30 minutes we decide together whether a next step makes sense for your business." },
       { q: "What does it cost after the call?", a: "Each step has a fixed scope and price, quoted in writing before work starts. After each step you decide whether to continue." },
@@ -155,7 +160,7 @@ const vi: typeof en = {
   hero: {
     eyebrow: "Lumi FDE · Đưa AI vào việc thật",
     trend: "Dành cho chủ doanh nghiệp tại Việt Nam chưa có phòng IT riêng",
-    lines: ["Đội ngũ kỹ sư AI của doanh nghiệp.", "Không cần tự xây phòng IT.", "Bắt đầu từ một quy trình quan trọng."],
+    lines: ["Đội ngũ kỹ sư AI của doanh nghiệp.", "Không cần tự xây phòng IT.", "Bắt đầu từ một quy trình quan trọng."],
     body: "Kỹ sư Lumi làm việc cùng đội ngũ của anh/chị, cải thiện một quy trình tốn kém ngay trên phần mềm đang dùng. Đo kết quả thực tế trước, rồi duy trì và mở rộng phần có hiệu quả.",
     primary: "Đặt lịch trao đổi miễn phí 30 phút", secondary: "Xem cách triển khai",
     note: "Miễn phí 30 phút · không phải buổi chào bán · mang theo một việc lặp lại",
@@ -168,17 +173,17 @@ const vi: typeof en = {
     sheetFoot: "Bắt đầu từ một việc. Chỉ mở rộng khi đã thấy hiệu quả.",
   },
   agent: {
-    label: "AI xử lý một yêu cầu", tag: "Minh họa", caseLine: "Yêu cầu A-1042 · email đến",
+    label: "AI lập một báo giá nháp", tag: "Minh họa", caseLine: "RFQ-1042 · email đến",
     steps: [
-      { t: "Đọc", d: "Khách xin dời ngày giao sang 12/12." },
-      { t: "Trích xuất", d: "Thông tin lấy từ email", chips: ["Đơn A-1042", "Ngày mới 12/12", "Khách: Công ty Sen"] },
-      { t: "Kiểm tra", d: "Tìm thấy đơn trong ERP · còn hàng · không phát sinh phí", tool: "erp.find_order" },
-      { t: "Quyết định", d: "Chắc chắn 97%, cao hơn mức 90% đã thống nhất với anh/chị", score: 97 },
-      { t: "Thực hiện", d: "Đã cập nhật ERP · đã trả lời khách", tool: "erp.update_order" },
+      { t: "Đọc", d: "Khách hỏi giá 40 máy bơm công nghiệp, cần giao trong hai tuần." },
+      { t: "Trích xuất", d: "Yêu cầu lấy từ email", chips: ["Mẫu P-200", "SL 40", "Cần trước 15/12"] },
+      { t: "Kiểm tra", d: "Khớp danh mục · còn 52 · có giá vốn nhà cung cấp", tool: "erp.find_item" },
+      { t: "Quyết định", d: "Chắc chắn 97% khớp thông số, cao hơn mức 90% đã thống nhất với anh/chị", score: 97 },
+      { t: "Lập nháp", d: "Báo giá nháp kèm nguồn dữ liệu, chờ đội bán hàng duyệt", tool: "quote.create_draft" },
       { t: "Ghi nhận", d: "Mọi bước được lưu để kiểm tra lại" },
     ],
-    done: "Xong trong", seconds: "giây", manual: "Làm tay: khoảng 6 phút",
-    exception: { t: "Yêu cầu A-1043", d: "Số tiền lệch hóa đơn. Đã chuyển chị Lan duyệt." },
+    done: "Báo giá nháp xong trong", seconds: "giây", manual: "Làm tay: khoảng 25 phút",
+    exception: { t: "RFQ-1043", d: "Chiết khấu làm biên lợi nhuận dưới 15%. Đã chuyển chị Lan duyệt." },
     replay: "Xem lại",
   },
   evals: {
@@ -209,11 +214,17 @@ const vi: typeof en = {
       { t: "Chi phí mỗi lượt giảm dần", d: "Theo dõi chi phí cho mỗi lượt việc hoàn thành, qua từng tháng." },
     ],
   },
-  images: {
-    manual: { alt: "Bàn làm việc của một doanh nghiệp nhỏ với danh sách đơn hàng in sẵn, bút dạ quang, hóa đơn và laptop mở bảng tính.", caption: "Thời gian trôi đi ở đâu: chép qua lại giữa file, tin nhắn và hệ thống." },
-    reconciliation: { alt: "Góc đóng gói của một shop online: kệ thùng hàng, laptop và danh sách kiểm tra trên bìa kẹp.", caption: "Đối chiếu kiện hàng, đơn và tiền về bằng tay là việc thường được chọn đầu tiên." },
-    session: { alt: "Hai người bên bàn họp xem sơ đồ quy trình vẽ tay cạnh laptop.", caption: "Vẽ lại quy trình trên giấy, trước khi đụng tới AI." },
-    pairing: { alt: "Kỹ sư mở mã nguồn trên laptop, chỉ vào bảng tính trong khi đồng nghiệp vận hành cầm hóa đơn, tại một văn phòng đông người.", caption: "Kỹ sư ngồi ngay tại bàn nơi công việc diễn ra." },
+  handoff: {
+    label: "Thời gian trôi đi đâu", tag: "Minh họa", title: "Một báo giá, năm lần chuyển tay.",
+    steps: [
+      { t: "Email", d: "Yêu cầu báo giá đến dạng PDF" },
+      { t: "Excel", d: "Đối chiếu thông số với bảng giá" },
+      { t: "ERP", d: "Kiểm tra tồn kho và giá vốn" },
+      { t: "Zalo", d: "Xin quản lý duyệt biên lợi nhuận" },
+      { t: "Email", d: "Gõ lại báo giá rồi gửi" },
+    ],
+    manual: "Hiện nay: mỗi lần chuyển tay là một lần chép, soát và nhắc.",
+    ai: "Có AI: báo giá nháp kèm nguồn dữ liệu, chỉ chờ một lần duyệt.",
   },
   savings: {
     label: "Tiết kiệm", title: "Xem một việc đáng giá bao nhiêu.", body: "Nhập số liệu của anh/chị. Chúng ta kiểm tra lại cùng nhau trước khi bắt tay làm.",
@@ -244,7 +255,7 @@ const vi: typeof en = {
   faq: {
     label: "Câu hỏi thường gặp", title: "Những điều khách hỏi trước khi đặt lịch.",
     items: [
-      { q: "FDE là gì?", a: "FDE (forward-deployed engineering) là mô hình kỹ sư đồng hành triển khai: kỹ sư Lumi làm việc ngay trong vận hành của doanh nghiệp, cạnh người đang làm một việc, đưa AI vào chính việc đó trên phần mềm đang dùng, rồi đo kết quả. Lumi cung cấp FDE cho doanh nghiệp tại Việt Nam và Đông Nam Á, từ TP. Hồ Chí Minh." },
+      { q: "FDE là gì?", a: "FDE (forward-deployed engineering) là mô hình kỹ sư đồng hành triển khai: kỹ sư Lumi làm việc ngay trong vận hành của doanh nghiệp, cạnh người đang làm một việc, đưa AI vào chính việc đó trên phần mềm đang dùng, rồi đo kết quả. Lumi cung cấp FDE cho doanh nghiệp đang vận hành tại Việt Nam, từ TP. Hồ Chí Minh." },
       { q: "Doanh nghiệp có cần phòng IT riêng không?", a: "Không. Lumi dành cho doanh nghiệp đã hoạt động ổn định, chủ doanh nghiệp hoặc CEO có thể quyết định triển khai, đội ngũ đang dùng phần mềm hoặc dữ liệu số nhưng chưa có phòng IT riêng. Chúng tôi làm cùng người phụ trách quy trình và nhà cung cấp phần mềm hiện có nếu cần." },
       { q: "Buổi trao đổi đầu tiên tốn phí không?", a: "Không. Trong 30 phút, chúng ta cùng xem có nên làm bước tiếp theo cho doanh nghiệp của anh/chị hay không." },
       { q: "Sau buổi trao đổi, chi phí thế nào?", a: "Mỗi bước có phạm vi và giá cố định, báo bằng văn bản trước khi bắt đầu. Sau mỗi bước, anh/chị quyết định có làm tiếp hay không." },

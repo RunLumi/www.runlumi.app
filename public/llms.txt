@@ -23,7 +23,7 @@
 ## Lumi FDE (forward-deployed AI engineering)
 
 - [Lumi FDE](https://runlumi.app/fde) · [Vietnamese](https://runlumi.app/vi/fde): Lumi engineers work inside a business's operations, beside the people who do one costly repetitive task (for example reconciliation, request intake into an ERP or CRM, recurring reports, chasing exceptions), build AI into that task on the software already in use, and measure business value before anything scales, including quotation speed, errors, margin and cost where applicable. People approve exceptions; AI is tested on real past cases before launch.
-- Where: businesses in Vietnam and Southeast Asia, served from Ho Chi Minh City (legal entity: Cloudjet Solutions Pte. Ltd., Singapore).
+- Where: established businesses in Vietnam without a dedicated IT team, served from Ho Chi Minh City (legal entity: Cloudjet Solutions Pte. Ltd., Singapore).
 - How to start: a free 30-minute call booked on the page; then an AI assessment (1–2 weeks), a deployment sprint (4 weeks) and monthly run-and-scale, each with a fixed scope and price agreed in writing.
 - [Clients](https://runlumi.app/fde/clients): organisations that have worked with Cloudjet Solutions, the company behind Lumi.
 

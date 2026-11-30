@@ -17,8 +17,8 @@ const pageUrl = `${site}${fdeRoutes[page][lang]}`;
 const fdeUrl = `${site}${fdeRoutes.page[lang]}`;
 const orgId = `${site}/#organization`;
 const serviceId = `${site}/fde#service`;
-// Where the service is offered: Vietnam, Singapore (the legal entity) and Southeast Asia.
-const areaServed = [{ "@type": "Country", name: "Vietnam" }, { "@type": "Country", name: "Singapore" }, { "@type": "Place", name: "Southeast Asia" }];
+// Where the service is offered: Vietnam first (docs/fde/STRATEGY.md); Southeast Asia is a later expansion.
+const areaServed = [{ "@type": "Country", name: "Vietnam" }];
 const organization = {
   "@type": "Organization", "@id": orgId, name: "Lumi", legalName: "Cloudjet Solutions Pte. Ltd.", url: site,
   logo: `${site}/brand/lumi-fulltext.svg`, email: company.email,

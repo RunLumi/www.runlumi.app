@@ -28,5 +28,8 @@ export default defineConfig({
     persistState: process.env.LUMI_PERSIST_TO ? { path: process.env.LUMI_PERSIST_TO } : true
   }),
   trailingSlash: "never",
+  // Inline page CSS so the first paint never waits for a stylesheet request
+  // (FDE Lighthouse: the h1 LCP was held by render-blocking CSS on mobile).
+  build: { inlineStylesheets: "always" },
   vite: { define: { __APP_VERSION__: JSON.stringify(appVersion()) } }
 });
