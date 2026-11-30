@@ -489,8 +489,14 @@ test("14. commission: proposal is admin-only simulation; approval shows each sel
   // A free single day inside the handoff month keeps the run within one calendar
   // month. Locking checks every employee's scheduled work and pending leave, so
   // the day must have no period, no work-calendar assignment and no pending leave.
+  // Past days are tried first (latest first); later days in the month are the
+  // fallback, because on the 1st (Vietnam time) the earlier suites' assignments
+  // from today onwards leave no earlier day. Payroll matches the period's dates,
+  // not today, so a later day keeps the same chain.
   const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
-  const day = Array.from({ length: Number(today.slice(8, 10)) }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`).reverse()
+  const daysInMonth = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
+  const monthDays = Array.from({ length: daysInMonth }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`);
+  const day = [...monthDays.filter((date) => date <= today).reverse(), ...monthDays.filter((date) => date > today)]
     .find((date) => jobs(`SELECT
       (SELECT COUNT(*) FROM hrm_time_periods WHERE starts_on <= ${q(date)} AND ends_on >= ${q(date)})
       + (SELECT COUNT(*) FROM hrm_work_assignments WHERE effective_from <= ${q(date)} AND (effective_to IS NULL OR effective_to >= ${q(date)}))
