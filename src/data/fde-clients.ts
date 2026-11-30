@@ -20,10 +20,10 @@ export interface FdeClient {
 // list them; logos copied from each company's own website header that day.
 const ownerConfirmed = { kind: "owner_confirmed", ref: "Owner instruction in the Lumi build session, 2026-11-30", checkedOn: "2026-11-30" } as const;
 const recent: FdeClient[] = [
-  { name: "BAGA", logo: { src: "/clients/baga.png", width: 232, height: 96, dark: true }, basis: ownerConfirmed },
+  { name: "BAGA", logo: { src: "/clients/baga.webp", width: 204, height: 84, dark: true }, basis: ownerConfirmed },
   { name: "HotPrint", logo: { src: "/clients/hotprint.png", width: 334, height: 67 }, basis: ownerConfirmed },
-  { name: "VICHEM", logo: { src: "/clients/vichem.png", width: 349, height: 96 }, basis: ownerConfirmed },
-  { name: "PrintUp", logo: { src: "/clients/printup.png", width: 209, height: 76 }, basis: ownerConfirmed },
+  { name: "VICHEM", logo: { src: "/clients/vichem.webp", width: 261, height: 72 }, basis: ownerConfirmed },
+  { name: "PrintUp", logo: { src: "/clients/printup.webp", width: 209, height: 76 }, basis: ownerConfirmed },
 ];
 
 const cloudjet = { kind: "published", ref: "https://cjs.vn/products/crm/ (\"Một số doanh nghiệp đã làm việc với Cloudjet\")", checkedOn: "2026-11-30" } as const;
@@ -31,11 +31,11 @@ const cloudjet = { kind: "published", ref: "https://cjs.vn/products/crm/ (\"Mộ
 // Logo files: public/clients/, copied from the same cjs.vn page (2026-11-30),
 // trimmed of empty margins; `width`/`height` are the files' pixel sizes.
 const logos: Record<string, [file: string, width: number, height: number]> = {
-  "Vmax": ["vmax.webp", 191, 48], "DXG Group": ["dxg.png", 80, 38], "Levi's": ["levis.webp", 115, 48], "Dat Hoa": ["dathoa.webp", 90, 13],
-  "Vinh Phat": ["vinhphat.webp", 36, 36], "EVN HCMC": ["evnhcm.png", 82, 58], "PV Trans": ["pvtransqn.webp", 32, 48], "Ashico": ["ashico.webp", 66, 48],
-  "Đại học Y Dược": ["daihocyduoc.png", 96, 96], "Acet": ["acet.webp", 66, 43], "Golden Gate": ["goldengate.webp", 40, 48], "MobiFone": ["mobifone.png", 434, 96],
+  "Vmax": ["vmax.webp", 191, 48], "DXG Group": ["dxg.webp", 80, 38], "Levi's": ["levis.webp", 115, 48], "Dat Hoa": ["dathoa.webp", 90, 13],
+  "Vinh Phat": ["vinhphat.webp", 36, 36], "EVN HCMC": ["evnhcm.webp", 82, 58], "PV Trans": ["pvtransqn.webp", 32, 48], "Ashico": ["ashico.webp", 66, 48],
+  "Đại học Y Dược": ["daihocyduoc.webp", 96, 96], "Acet": ["acet.webp", 66, 43], "Golden Gate": ["goldengate.webp", 40, 48], "MobiFone": ["mobifone.webp", 299, 66],
   "Cao Minh": ["caominh.webp", 145, 48], "Handspan": ["handspan.webp", 182, 48], "IDP": ["idp.webp", 31, 47], "Yakult": ["yakult.svg", 213, 61],
-  "Genco3": ["genco3.webp", 78, 48], "Biti's": ["bitis.png", 72, 38], "Domino": ["domino.webp", 48, 48],
+  "Genco3": ["genco3.webp", 78, 48], "Biti's": ["bitis.webp", 72, 38], "Domino": ["domino.webp", 48, 48],
 };
 
 export const fdeClients: readonly FdeClient[] = [

@@ -29,6 +29,9 @@ const otherPath = (vi ? alternateEnPath : alternateViPath) ?? fdeRoutes.page[oth
 ---
 <BaseLayout lang={lang} title={title} description={description} canonicalPath={canonicalPath} alternateEnPath={alternateEnPath} alternateViPath={alternateViPath} noIndex={noIndex} deferAnalytics image={image} imageAlt={imageAlt}>
   <slot name="head" slot="head" />
+  {/* English FDE pages also set Vietnamese names and addresses (booking, company identity), so the
+      Vietnamese subset is fetched in parallel with the Latin one instead of after layout. */}
+  {lang === "en" && <link slot="head" rel="preload" href="/fonts/geist-vietnamese.woff2" as="font" type="font/woff2" crossorigin />}
   <header class="site-header fde-header">
     <div class="shell header-inner glass">
       <a class="brand fde-brand" href={page} aria-label={vi ? "Lumi FDE, trang chính" : "Lumi FDE home"}>
