@@ -18,9 +18,9 @@ const page = fdeRoutes.page[lang];
 const onPage = current === "page";
 const anchor = (id: string) => (onPage ? `#${id}` : `${page}#${id}`);
 const links = [
-  { href: anchor("how"), label: c.nav.how },
-  { href: anchor("example"), label: c.nav.example },
-  { href: anchor("pilot"), label: c.nav.pilot },
+  { href: anchor("playbook"), label: c.nav.playbook },
+  { href: anchor("outcomes"), label: c.nav.outcomes },
+  { href: anchor("savings"), label: c.nav.savings },
   { href: fdeRoutes.clients[lang], label: c.nav.clients, current: current === "clients" },
 ];
 const other = vi ? "en" : "vi";

@@ -6,8 +6,7 @@
 // behind Lumi) publishes on its own site as businesses that have worked with
 // Cloudjet. They are not FDE engagements or results, and the page says so.
 //
-// Names are shown as type, not logos. To add a logo, put an approved file
-// under /public/clients/ and set `logo` (tests check the file exists).
+// Logos are the ones Cloudjet shows on that page; a test checks each file exists.
 
 export interface FdeClient {
   name: string;
@@ -18,9 +17,18 @@ export interface FdeClient {
 
 const cloudjet = { kind: "published", ref: "https://cjs.vn/products/crm/ (\"Một số doanh nghiệp đã làm việc với Cloudjet\")", checkedOn: "2026-11-30" } as const;
 
-export const fdeClients: readonly FdeClient[] = [
-  "Vmax", "DXG Group", "Levi's", "Dat Hoa", "Vinh Phat", "EVN HCMC", "PV Trans", "Ashico", "Đại học Y Dược", "Acet",
-  "Golden Gate", "MobiFone", "Cao Minh", "Handspan", "IDP", "Yakult", "Genco3", "Biti's", "Domino",
-].map((name) => ({ name, basis: cloudjet }));
+// Logo files: public/clients/, copied from the same cjs.vn page (2026-11-30)
+// and resized for 48px display; `width`/`height` are the 48px-tall box.
+const logos: Record<string, [file: string, width: number]> = {
+  "Vmax": ["vmax.webp", 191], "DXG Group": ["dxg.png", 102], "Levi's": ["levis.webp", 115], "Dat Hoa": ["dathoa.webp", 103],
+  "Vinh Phat": ["vinhphat.webp", 48], "EVN HCMC": ["evnhcm.png", 102], "PV Trans": ["pvtransqn.webp", 32], "Ashico": ["ashico.webp", 66],
+  "Đại học Y Dược": ["daihocyduoc.png", 48], "Acet": ["acet.webp", 66], "Golden Gate": ["goldengate.webp", 47], "MobiFone": ["mobifone.png", 217],
+  "Cao Minh": ["caominh.webp", 145], "Handspan": ["handspan.webp", 182], "IDP": ["idp.webp", 32], "Yakult": ["yakult.svg", 169],
+  "Genco3": ["genco3.webp", 78], "Biti's": ["bitis.png", 102], "Domino": ["domino.webp", 48],
+};
+
+export const fdeClients: readonly FdeClient[] = Object.entries(logos).map(([name, [file, width]]) => ({
+  name, logo: { src: `/clients/${file}`, width, height: 48 }, basis: cloudjet,
+}));
 
 export const fdeClientsSource = { label: "cjs.vn", href: "https://cjs.vn/products/crm/", checkedOn: "2026-11-30" } as const;

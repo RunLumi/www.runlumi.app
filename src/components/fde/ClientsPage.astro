@@ -30,8 +30,9 @@ const checked = new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { day
   </div>
   <section class="fde-section fde-band" aria-labelledby="fde-jobs">
     <div class="shell">
-      <header class="fde-head"><p class="section-label">{k.jobsLabel}</p><h2 id="fde-jobs">{k.jobsTitle}</h2></header>
-      <ul class="fde-jobs">{k.jobs.map((job, index) => <li class="sheet"><span class="fde-n">0{index + 1}</span><h3>{job.t}</h3><p>{job.d}</p></li>)}</ul>
+      <header class="fde-head"><p class="section-label">{c.outcomes.label}</p><h2 id="fde-jobs">{c.outcomes.title}</h2><p>{c.outcomes.body}</p></header>
+      <ul class="fde-outcome-list fde-outcome-grid">{c.outcomes.items.map((item) => <li class="sheet"><h3>{item.t}</h3><p>{item.d}</p><p class="fde-win">{item.win}</p></li>)}</ul>
+      <p class="fde-caveat">{c.outcomes.caveat}</p>
       <p class="fde-promise"><span aria-hidden="true" class="fde-rail"></span>{k.proof}</p>
     </div>
   </section>
