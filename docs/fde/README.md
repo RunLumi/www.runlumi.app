@@ -11,6 +11,22 @@ words and with a link, the principles in "The FDE Playbook for AI Startups"
 with Bob McGrew (Y Combinator Lightcone). The "100+ YC startups hiring FDEs"
 figure is the host's statement in that episode and is attributed as such.
 
+## Conversion choices (2026-11-30)
+
+- **Ways to start:** AI assessment (1–2 weeks) → deployment sprint (4 weeks)
+  → run and scale (monthly). Each has a fixed scope and price agreed in
+  writing; no prices are published (the CRM's `lumi-solution` offer has no
+  list price). Publish prices only after the owner sets them.
+- **Objections answered on the page:** FAQ on cost of the call, replacing
+  software, data, AI mistakes and time to results; trust points include
+  testing on real cases before launch (evals) and no lock-in to one AI model.
+- **Less friction:** only time, name, email, company, the task and consent
+  are visible; role, phone, volume and software sit in an optional block. A
+  phone-only "Book" bar hides while the hero button or the form is on screen.
+- Market research on FDE acquisitions informed the positioning but is not
+  published: AGENTS.md forbids naming competitors without a published
+  benchmark.
+
 ## Images
 
 - `public/fde/*.jpg` are AI-generated illustrations (Codex image generation,

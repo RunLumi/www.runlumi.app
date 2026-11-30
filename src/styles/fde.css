@@ -9,7 +9,7 @@
   color: var(--color-lumi-blue); padding: 2px 6px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-xs);
 }
 .fde-header .main-nav [aria-current="page"] { color: var(--color-lumi-blue); text-decoration: underline; text-underline-offset: 8px; }
-.fde-eyebrow, .fde-sheet-label, .fde-week-n {
+.fde-eyebrow, .fde-sheet-label {
   margin: 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--color-lumi-blue);
 }
@@ -77,14 +77,6 @@
 .fde-calc-label { font-size: 14px; font-weight: 600; color: var(--color-civic-navy); }
 .fde-calc-hours { margin-block: 4px 8px; font-size: clamp(48px, 6vw, 72px); line-height: 1; font-weight: 600; letter-spacing: -0.05em; color: var(--color-civic-navy); font-variant-numeric: tabular-nums; }
 .fde-calc-unit { font-size: 22px; letter-spacing: 0; color: var(--color-soft-slate); }
-/* Four-week timeline. */
-.fde-weeks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
-.fde-weeks li { position: relative; padding: 28px 24px 0 0; border-top: 2px solid var(--color-border-strong); }
-.fde-weeks li::before { content: ""; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--color-paper-white); border: 2px solid var(--color-lumi-blue); }
-.fde-weeks li:last-child { border-top-color: var(--color-lumi-blue); }
-.fde-weeks li:last-child::before { background: var(--color-lumi-blue); }
-.fde-weeks h3 { margin-block: 6px 8px; }
-.fde-weeks p:last-child { color: var(--color-soft-slate); }
 /* The one Civic Navy inversion: controls. */
 .fde-navy { background: var(--color-civic-navy); color: color-mix(in oklch, white 82%, transparent); }
 .fde-navy h2, .fde-navy h3 { color: white; }
@@ -188,16 +180,14 @@
   .fde-controls { grid-template-columns: repeat(2, 1fr); }
   .fde-controls li:nth-child(3) { padding-left: 0; border-left: 0; }
   .fde-controls li { padding-bottom: 24px; }
-  .fde-weeks { grid-template-columns: repeat(2, 1fr); row-gap: 32px; }
   .fde-strip .shell { grid-template-columns: 1fr; gap: 14px; }
 }
 @media (max-width: 600px) {
   .fde-hero { padding-block: 48px 40px; }
   .fde-section { padding-block: var(--space-16); }
   .fde-head { margin-bottom: var(--space-8); }
-  .fde-controls, .fde-weeks, .fde-field-row, .fde-calc-inputs, .fde-book-lists { grid-template-columns: 1fr; }
+  .fde-controls, .fde-field-row, .fde-calc-inputs, .fde-book-lists { grid-template-columns: 1fr; }
   .fde-controls li, .fde-controls li + li { padding: 20px 0; border-left: 0; border-bottom: 1px solid color-mix(in oklch, white 14%, transparent); }
-  .fde-weeks li { padding-right: 0; }
   .fde-form, .fde-calc, .fde-result { padding: 20px; }
   .fde-hero-sheet { padding: 22px 20px 20px; }
   .fde-clients-grid { grid-template-columns: repeat(2, 1fr); }
@@ -267,16 +257,14 @@
 .fde-calc-year { font-size: 14px; font-weight: 600; color: var(--color-civic-navy); }
 
 /* Four weeks, beside the working-session photograph. */
-.fde-how { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 40px; align-items: center; }
-.fde-how .fde-weeks { grid-template-columns: repeat(2, 1fr); row-gap: 36px; }
 
 @media (max-width: 1100px) {
-  .fde-playbook, .fde-outcomes, .fde-how { grid-template-columns: 1fr; gap: var(--space-10); }
+  .fde-playbook, .fde-outcomes { grid-template-columns: 1fr; gap: var(--space-10); }
   .fde-playbook .fde-head { position: static; }
   .fde-outcome-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 600px) {
-  .fde-outcome-list, .fde-outcome-grid, .fde-calc-out, .fde-calc-inputs, .fde-how .fde-weeks { grid-template-columns: 1fr !important; }
+  .fde-outcome-list, .fde-outcome-grid, .fde-calc-out, .fde-calc-inputs { grid-template-columns: 1fr !important; }
   .fde-photo-wide img { aspect-ratio: 3 / 2; }
   .fde-photo-wide { padding-bottom: var(--space-12); }
   .fde-clients-strip { gap: 14px 24px; }
@@ -287,3 +275,49 @@
   .fde-trend, .fde-clients-strip img { transition: none; }
   .fde-trend:hover { transform: none; }
 }
+
+/* Ways to start: three steps, the sprint emphasised. */
+.fde-offers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+.fde-offers li { position: relative; padding: 26px 24px 22px; display: grid; align-content: start; gap: 8px; }
+.fde-offers li p { color: var(--color-soft-slate); font-size: 15px; }
+.fde-offer-time { font-family: var(--font-mono); font-size: 12px !important; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-lumi-blue) !important; }
+.fde-offers h3 { font-size: 21px; }
+.fde-offer-steps { font-family: var(--font-mono); font-size: 12px !important; color: var(--color-civic-navy) !important; padding: 8px 10px; background: var(--color-lumi-blue-soft); border-radius: var(--radius-sm); }
+.fde-offers .fde-win { margin-top: 4px; font-size: 14px; font-weight: 650; color: var(--color-success-green) !important; }
+.fde-offers .fde-win::before { content: "→ "; }
+.fde-offer-main { border-color: color-mix(in oklch, var(--color-lumi-blue) 45%, var(--color-border)); box-shadow: var(--shadow-card-hover); }
+.fde-offer-main::before { content: ""; position: absolute; inset: -1px -1px auto -1px; height: 3px; border-radius: 8px 8px 0 0; background: var(--color-lumi-blue); }
+.fde-offers-foot { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: center; margin-top: var(--space-12); }
+.fde-offers-foot .fde-promise { margin-top: 0; }
+.fde-offers-foot .fde-note { margin-top: 12px; }
+
+/* FAQ. */
+.fde-faq { border-top: 2px solid var(--color-civic-navy); }
+.fde-faq details { border-bottom: 1px solid var(--color-border); }
+.fde-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding-block: 12px; cursor: pointer; list-style: none; font-size: 18px; font-weight: 600; color: var(--color-civic-navy); }
+.fde-faq summary::-webkit-details-marker { display: none; }
+.fde-faq summary::after { content: "+"; flex: 0 0 auto; font-size: 22px; font-weight: 400; color: var(--color-lumi-blue); }
+.fde-faq details[open] summary::after { content: "−"; }
+.fde-faq details p { padding-bottom: 18px; max-width: 640px; color: var(--color-soft-slate); }
+
+/* Optional booking details. */
+.fde-more { border: 1px dashed var(--color-border-strong); border-radius: var(--radius-md); padding: 0 16px; }
+.fde-more summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; font-size: 14px; font-weight: 550; color: var(--color-lumi-blue); }
+.fde-more[open] { padding-bottom: 16px; }
+.fde-more[open] > .fde-field-row, .fde-more[open] > .fde-field { margin-top: 8px; }
+
+/* Phone-only booking bar. */
+.fde-sticky-cta { display: none; }
+@media (max-width: 600px) {
+  .fde-sticky-cta {
+    display: flex; position: fixed; z-index: 45; left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom));
+    min-height: 52px; box-shadow: var(--shadow-raised); transition: transform var(--motion-normal) var(--ease-out), opacity var(--motion-normal);
+  }
+  .fde-sticky-cta.is-hidden { transform: translateY(140%); opacity: 0; pointer-events: none; }
+  .fde-disclaimer { padding-bottom: 96px; }
+}
+@media (max-width: 1100px) {
+  .fde-offers { grid-template-columns: 1fr; }
+  .fde-offers-foot { grid-template-columns: 1fr; gap: var(--space-8); }
+}
+@media (prefers-reduced-motion: reduce) { .fde-sticky-cta { transition: none; } }

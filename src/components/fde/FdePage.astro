@@ -112,16 +112,25 @@ const img = c.images;
 
   <section class="fde-section fde-band" id="how" aria-labelledby="fde-how">
     <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.how.label}</p><h2 id="fde-how">{c.how.title}</h2></header>
-      <div class="fde-how">
-        <ol class="fde-weeks">{c.how.steps.map((step) => <li><p class="fde-week-n">{step.n}</p><h3>{step.t}</h3><p>{step.d}</p></li>)}</ol>
+      <header class="fde-head"><p class="section-label">{c.offers.label}</p><h2 id="fde-how">{c.offers.title}</h2></header>
+      <ol class="fde-offers">
+        {c.offers.items.map((offer, index) => (
+          <li class:list={["sheet", { "fde-offer-main": index === 1 }]}>
+            <p class="fde-offer-time">{offer.time}</p>
+            <h3>{offer.t}</h3>
+            <p>{offer.d}</p>
+            {offer.steps && <p class="fde-offer-steps">{offer.steps}</p>}
+            <p class="fde-win">{offer.get}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="fde-offers-foot">
+        <div><p class="fde-promise"><span aria-hidden="true" class="fde-rail"></span>{c.offers.promise}</p><p class="fde-note">{c.offers.note}</p></div>
         <figure class="fde-photo">
           <img src={img.session.src} alt={img.session.alt} width="1280" height="853" loading="lazy" decoding="async" />
           <figcaption>{img.session.caption} <span class="fde-photo-note">{img.note}</span></figcaption>
         </figure>
       </div>
-      <p class="fde-promise"><span aria-hidden="true" class="fde-rail"></span>{c.how.promise}</p>
-      <p class="fde-note">{c.how.note}</p>
     </div>
   </section>
 
@@ -129,6 +138,13 @@ const img = c.images;
     <div class="shell">
       <header class="fde-head"><p class="section-label">{c.trust.label}</p><h2 id="fde-trust">{c.trust.title}</h2></header>
       <ul class="fde-controls">{c.trust.items.map((item, index) => <li><span class="fde-n">0{index + 1}</span><h3>{item.t}</h3><p>{item.d}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="fde-section" id="faq" aria-labelledby="fde-faq">
+    <div class="shell fde-split">
+      <header class="fde-head"><p class="section-label">{c.faq.label}</p><h2 id="fde-faq">{c.faq.title}</h2></header>
+      <div class="fde-faq">{c.faq.items.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
     </div>
   </section>
 
@@ -149,8 +165,10 @@ const img = c.images;
   </section>
 
   <p class="shell fde-disclaimer">{c.disclaimer}</p>
+  <a class="fde-sticky-cta button" href="#book" data-sticky-cta>{c.hero.primary}<PublicIcon name="arrow" /></a>
   <script>
-    import { initCalculators } from "../../scripts/fde-client";
+    import { initCalculators, initStickyCta } from "../../scripts/fde-client";
     initCalculators();
+    initStickyCta();
   </script>
 </FdeShell>

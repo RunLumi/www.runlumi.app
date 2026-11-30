@@ -107,6 +107,8 @@ function showErrors(form: HTMLFormElement, errors: Record<string, string>, copy:
     const node = form.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
     if (node) { node.textContent = message; node.hidden = false; }
     const input = form.querySelector<HTMLElement>(`[name="${field}"]:not([type="hidden"])`);
+    const fold = input?.closest("details");
+    if (fold) fold.setAttribute("open", "");
     if (input) { input.setAttribute("aria-invalid", "true"); first ??= input; }
     if (field === "slot") first ??= form.querySelector<HTMLElement>(".fde-day, .fde-time, #bk-date");
   }
@@ -180,4 +182,17 @@ export function initCalculators(): void {
     root.querySelectorAll("input").forEach((input) => input.addEventListener("input", update));
     update();
   });
+}
+
+/** Phone-only "Book" bar: hidden while the hero button or the form is on screen. */
+export function initStickyCta(): void {
+  const bar = document.querySelector<HTMLElement>("[data-sticky-cta]");
+  const targets = [document.querySelector(".fde-hero .button"), document.getElementById("book")].filter((node): node is HTMLElement => !!node);
+  if (!bar || !targets.length || !("IntersectionObserver" in window)) return;
+  const visible = new Set<Element>();
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) { if (entry.isIntersecting) visible.add(entry.target); else visible.delete(entry.target); }
+    bar.classList.toggle("is-hidden", visible.size > 0);
+  });
+  targets.forEach((target) => observer.observe(target));
 }

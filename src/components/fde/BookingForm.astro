@@ -61,21 +61,27 @@ const describe = (field: string, hint?: boolean) => [hint ? `bk-${field}-hint` :
       <div class="fde-field"><label for="bk-name">{f.name}</label><input id="bk-name" name="name" type="text" autocomplete="name" maxlength="80" required value={values.name ?? ""} aria-invalid={errors.name ? "true" : undefined} aria-describedby={describe("name")} /><p class="fde-error" id="bk-name-error" data-error-for="name" hidden={!message("name")}>{message("name")}</p></div>
       <div class="fde-field"><label for="bk-email">{f.email}</label><input id="bk-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required value={values.email ?? ""} aria-invalid={errors.email ? "true" : undefined} aria-describedby={describe("email", true)} /><p class="fde-hint" id="bk-email-hint">{f.emailHint}</p><p class="fde-error" id="bk-email-error" data-error-for="email" hidden={!message("email")}>{message("email")}</p></div>
     </div>
-    <div class="fde-field-row">
+    <div class="fde-field">
       <div class="fde-field"><label for="bk-company">{f.company}</label><input id="bk-company" name="company" type="text" autocomplete="organization" maxlength="160" required value={values.company ?? ""} aria-invalid={errors.company ? "true" : undefined} aria-describedby={describe("company")} /><p class="fde-error" id="bk-company-error" data-error-for="company" hidden={!message("company")}>{message("company")}</p></div>
-      <div class="fde-field"><label for="bk-role">{f.role} <span class="fde-optional">({f.optional})</span></label><input id="bk-role" name="role" type="text" autocomplete="organization-title" maxlength="80" value={values.role ?? ""} /></div>
     </div>
-    <div class="fde-field"><label for="bk-phone">{f.phone} <span class="fde-optional">({f.optional})</span></label><input id="bk-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" value={values.phone ?? ""} aria-invalid={errors.phone ? "true" : undefined} aria-describedby={describe("phone")} /><p class="fde-error" id="bk-phone-error" data-error-for="phone" hidden={!message("phone")}>{message("phone")}</p></div>
   </fieldset>
 
   <fieldset class="fde-fieldset">
     <legend>{f.step3}</legend>
     <div class="fde-field"><label for="bk-workflow">{f.workflow}</label><textarea id="bk-workflow" name="workflow" rows="4" maxlength="1000" required aria-invalid={errors.workflow ? "true" : undefined} aria-describedby={describe("workflow", true)}>{values.workflow ?? ""}</textarea><p class="fde-hint" id="bk-workflow-hint">{f.workflowHint}</p><p class="fde-error" id="bk-workflow-error" data-error-for="workflow" hidden={!message("workflow")}>{message("workflow")}</p></div>
-    <div class="fde-field-row">
-      <div class="fde-field"><label for="bk-volume">{f.volume} <span class="fde-optional">({f.optional})</span></label><select id="bk-volume" name="volume">{f.volumeOptions.map(([value, label]) => <option value={value} selected={value === (values.volume ?? "")}>{label}</option>)}</select></div>
-      <div class="fde-field"><label for="bk-systems">{f.systems} <span class="fde-optional">({f.optional})</span></label><input id="bk-systems" name="systems" type="text" maxlength="300" value={values.systems ?? ""} aria-describedby="bk-systems-hint" /><p class="fde-hint" id="bk-systems-hint">{f.systemsHint}</p></div>
-    </div>
   </fieldset>
+
+  <details class="fde-more" open={!!(errors.phone || values.role || values.phone || values.volume || values.systems)}>
+    <summary>{f.more}</summary>
+    <div class="fde-field-row">
+      <div class="fde-field"><label for="bk-role">{f.role}</label><input id="bk-role" name="role" type="text" autocomplete="organization-title" maxlength="80" value={values.role ?? ""} /></div>
+      <div class="fde-field"><label for="bk-phone">{f.phone}</label><input id="bk-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" value={values.phone ?? ""} aria-invalid={errors.phone ? "true" : undefined} aria-describedby={describe("phone")} /><p class="fde-error" id="bk-phone-error" data-error-for="phone" hidden={!message("phone")}>{message("phone")}</p></div>
+    </div>
+    <div class="fde-field-row">
+      <div class="fde-field"><label for="bk-volume">{f.volume}</label><select id="bk-volume" name="volume">{f.volumeOptions.map(([value, label]) => <option value={value} selected={value === (values.volume ?? "")}>{label}</option>)}</select></div>
+      <div class="fde-field"><label for="bk-systems">{f.systems}</label><input id="bk-systems" name="systems" type="text" maxlength="300" value={values.systems ?? ""} aria-describedby="bk-systems-hint" /><p class="fde-hint" id="bk-systems-hint">{f.systemsHint}</p></div>
+    </div>
+  </details>
 
   <div class="fde-consent">
     <input id="bk-consent" name="consent" type="checkbox" value="yes" required aria-invalid={errors.consent ? "true" : undefined} aria-describedby={errors.consent ? "bk-consent-error" : undefined} />

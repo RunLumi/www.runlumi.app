@@ -18,6 +18,8 @@ interface Pair { t: string; d: string }
 interface Step { n: string; t: string; d: string }
 interface Outcome { t: string; d: string; win: string }
 interface Shot { src: string; alt: string; caption: string }
+interface Offer { t: string; time: string; d: string; get: string; steps?: string }
+interface Qa { q: string; a: string }
 
 const en = {
   lang: "en" as FdeLocale,
@@ -32,7 +34,7 @@ const en = {
     lines: ["Less manual work.", "Lower cost per task.", "Proven before you scale."],
     body: "Our engineers put AI to work on one task your team repeats every day, on the software you already use, and measure the time and cost saved with you.",
     primary: "Book a 30-minute call", secondary: "Who we have worked with",
-    note: "30 minutes · no product demo · bring one repetitive task",
+    note: "Free 30-minute call · no product demo · bring one repetitive task",
     sheetLabel: "What you get",
     gains: [
       { t: "More done per person", d: "AI takes the repeat steps. Your team handles the exceptions." },
@@ -79,25 +81,34 @@ const en = {
     badge: "Illustration",
     caveat: "Illustrative arithmetic, not a customer result or a promise. It leaves out the cost of AI, review and running the system; we add those on the call.",
   },
-  how: {
-    label: "How it works", title: "Four weeks from first call to a measured result.",
-    steps: [
-      { n: "Week 1", t: "Measure", d: "We sit with the people doing the task and record today's time, volume and errors." },
-      { n: "Week 2", t: "Build", d: "An engineer connects AI to the software you already use. No new system to learn." },
-      { n: "Week 3", t: "Run", d: "It works on real cases. A person approves anything risky." },
-      { n: "Week 4", t: "Decide", d: "Compare before and after, then scale it, adjust it or stop." },
-    ] as Step[],
-    promise: "If it doesn't clearly save time or cost, we say so and stop.",
-    note: "Four weeks is a typical plan; your data and complexity set the real one.",
+  offers: {
+    label: "Ways to start", title: "Start small. Scale only what's proven.",
+    items: [
+      { t: "AI assessment", time: "1–2 weeks", d: "We map one task with your team, measure today's time, cost and errors, and tell you what AI can realistically save.", get: "A go or no-go report, with the numbers" },
+      { t: "Deployment sprint", time: "4 weeks", d: "An engineer builds it on the software you already use and runs it on real cases, with a person approving anything risky.", get: "Before-and-after results on your own data", steps: "Week 1 measure · 2 build · 3 run · 4 decide" },
+      { t: "Run and scale", time: "Monthly", d: "We keep it accurate as your work changes, then take on the next task, reusing what we have built.", get: "Monitoring, fixes and new tasks on one plan" },
+    ] as Offer[],
+    promise: "If a step doesn't clearly save time or cost, we say so and stop.",
+    note: "Each step has a fixed scope and price, agreed in writing before work starts.",
   },
   trust: {
     label: "Safe by design", title: "Your data, your control, no lock-in.",
     items: [
       { t: "Least access", d: "AI sees only the data the task needs." },
       { t: "People approve", d: "Exceptions and important decisions stay with your team." },
-      { t: "Uses what you have", d: "We connect your current software instead of replacing it." },
-      { t: "You own the result", d: "Workflow, tests and guide handed over. Scope and data rights in writing." },
+      { t: "Tested before it goes live", d: "We test AI on your real cases and agree the accuracy bar with you before launch." },
+      { t: "No lock-in", d: "Your software stays. We pick the AI model per task, and hand over the workflow, tests and guide as agreed in writing." },
     ] as Pair[],
+  },
+  faq: {
+    label: "Questions", title: "What people ask before they book.",
+    items: [
+      { q: "What does the first call cost?", a: "Nothing. In 30 minutes we decide together whether a next step makes sense for your business." },
+      { q: "Do we have to replace our software?", a: "No. We connect what you already use: email, spreadsheets, chat, your ERP or CRM. If a system can't be connected, we tell you on the call." },
+      { q: "Is our data safe?", a: "AI sees only the data the task needs. Where data is stored, which AI services may process it and who has access are written into the agreement before we start." },
+      { q: "What if the AI gets something wrong?", a: "Anything risky goes to a person for approval, and we measure accuracy on your real cases before and after launch." },
+      { q: "How soon will we see results?", a: "A sprint shows before-and-after numbers in about four weeks. If the value isn't there, we stop early." },
+    ] as Qa[],
   },
   book: {
     label: "Book a call", title: "Bring one task that eats your team's time.",
@@ -122,7 +133,7 @@ const vi: typeof en = {
     lines: ["Bớt việc thủ công.", "Giảm chi phí mỗi việc.", "Đo được rồi mới mở rộng."],
     body: "Kỹ sư của chúng tôi đưa AI vào một việc đội của bạn lặp lại mỗi ngày, trên phần mềm đang dùng, và cùng bạn đo thời gian, chi phí tiết kiệm được.",
     primary: "Đặt lịch trao đổi 30 phút", secondary: "Khách hàng đã làm việc cùng",
-    note: "30 phút · không cần demo · mang theo một việc lặp lại",
+    note: "Miễn phí 30 phút · không cần demo · mang theo một việc lặp lại",
     sheetLabel: "Bạn nhận được",
     gains: [
       { t: "Mỗi người làm được nhiều hơn", d: "AI lo các bước lặp lại. Đội của bạn xử lý ngoại lệ." },
@@ -169,24 +180,33 @@ const vi: typeof en = {
     badge: "Minh họa",
     caveat: "Phép tính minh họa, không phải kết quả khách hàng hay cam kết. Chưa trừ chi phí AI, kiểm tra và vận hành; những khoản này chúng ta tính cùng nhau trong buổi trao đổi.",
   },
-  how: {
-    label: "Cách làm", title: "Bốn tuần từ buổi đầu tới kết quả đo được.",
-    steps: [
-      { n: "Tuần 1", t: "Đo", d: "Làm cùng người đang làm việc đó, ghi lại thời gian, khối lượng và lỗi hiện tại." },
-      { n: "Tuần 2", t: "Xây", d: "Kỹ sư kết nối AI với phần mềm bạn đang dùng. Không thêm hệ thống mới phải học." },
-      { n: "Tuần 3", t: "Chạy", d: "Chạy trên ca thật. Việc rủi ro luôn có người duyệt." },
-      { n: "Tuần 4", t: "Quyết định", d: "So trước và sau, rồi mở rộng, điều chỉnh hoặc dừng." },
+  offers: {
+    label: "Cách bắt đầu", title: "Bắt đầu nhỏ. Chỉ mở rộng phần đã chứng minh.",
+    items: [
+      { t: "Đánh giá AI", time: "1–2 tuần", d: "Cùng đội của bạn vẽ lại một việc, đo thời gian, chi phí và lỗi hiện tại, rồi nói rõ AI có thể tiết kiệm được bao nhiêu.", get: "Báo cáo nên làm hay không, kèm số liệu" },
+      { t: "Triển khai thử", time: "4 tuần", d: "Kỹ sư xây trên phần mềm bạn đang dùng và chạy trên ca thật; việc rủi ro luôn có người duyệt.", get: "Kết quả trước và sau trên chính dữ liệu của bạn", steps: "Tuần 1 đo · 2 xây · 3 chạy · 4 quyết định" },
+      { t: "Vận hành và mở rộng", time: "Hằng tháng", d: "Giữ hệ thống chính xác khi công việc thay đổi, rồi làm tiếp việc thứ hai, tận dụng những gì đã xây.", get: "Theo dõi, sửa lỗi và thêm việc mới trong một kế hoạch" },
     ],
-    promise: "Nếu không tiết kiệm rõ thời gian hay chi phí, chúng tôi nói thẳng và dừng.",
-    note: "Bốn tuần là kế hoạch thường gặp; dữ liệu và độ phức tạp quyết định thời gian thực tế.",
+    promise: "Nếu một bước không tiết kiệm rõ thời gian hay chi phí, chúng tôi nói thẳng và dừng.",
+    note: "Mỗi bước có phạm vi và chi phí cố định, chốt bằng văn bản trước khi bắt đầu.",
   },
   trust: {
     label: "An toàn từ đầu", title: "Dữ liệu của bạn, quyền của bạn, không bị phụ thuộc.",
     items: [
       { t: "Quyền vừa đủ", d: "AI chỉ thấy dữ liệu mà việc đó cần." },
       { t: "Người duyệt", d: "Ngoại lệ và quyết định quan trọng vẫn do đội của bạn." },
-      { t: "Dùng thứ đang có", d: "Kết nối phần mềm hiện tại thay vì thay thế." },
-      { t: "Bạn sở hữu kết quả", d: "Bàn giao quy trình, kịch bản thử và hướng dẫn. Phạm vi và quyền dữ liệu ghi rõ bằng văn bản." },
+      { t: "Kiểm thử trước khi dùng thật", d: "Thử AI trên ca thật của bạn và cùng thống nhất ngưỡng chính xác trước khi đưa vào dùng." },
+      { t: "Không bị phụ thuộc", d: "Giữ nguyên phần mềm đang dùng. Chọn mô hình AI theo từng việc, bàn giao quy trình, bộ kiểm thử và hướng dẫn như đã thỏa thuận bằng văn bản." },
+    ],
+  },
+  faq: {
+    label: "Câu hỏi thường gặp", title: "Những điều khách hỏi trước khi đặt lịch.",
+    items: [
+      { q: "Buổi trao đổi đầu tiên tốn phí không?", a: "Không. Trong 30 phút, chúng ta cùng xem có nên làm bước tiếp theo cho doanh nghiệp của bạn hay không." },
+      { q: "Có phải thay phần mềm đang dùng không?", a: "Không. Chúng tôi kết nối với thứ bạn đang dùng: email, bảng tính, chat, ERP hoặc CRM. Hệ thống nào không kết nối được, chúng tôi nói rõ ngay trong buổi trao đổi." },
+      { q: "Dữ liệu của chúng tôi có an toàn không?", a: "AI chỉ thấy dữ liệu mà việc đó cần. Dữ liệu lưu ở đâu, dịch vụ AI nào được xử lý và ai có quyền truy cập đều ghi rõ trong thỏa thuận trước khi bắt đầu." },
+      { q: "Nếu AI làm sai thì sao?", a: "Việc rủi ro luôn chuyển cho người duyệt, và độ chính xác được đo trên ca thật của bạn trước và sau khi đưa vào dùng." },
+      { q: "Bao lâu thì thấy kết quả?", a: "Một đợt triển khai thử cho số liệu trước và sau trong khoảng bốn tuần. Nếu không thấy giá trị, chúng tôi dừng sớm." },
     ],
   },
   book: {
