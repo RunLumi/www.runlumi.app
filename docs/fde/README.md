@@ -3,8 +3,24 @@
 `/fde` and `/vi/fde` explain Lumi's forward-deployed engineering (FDE) service
 and let a business book a 30-minute triage call. `/fde/clients` lists the
 organisations Cloudjet Solutions (the company behind Lumi) has worked with.
-Copy comes from the "Lumi FDE / Kỹ thuật gắn với kết quả" customer deck
-(11.2026): `src/data/fde.ts`, `src/data/fde-form.ts`.
+The page sells one outcome: AI applied to a costly manual task, saving time
+and cost, measured before anyone scales it. Copy (`src/data/fde.ts`,
+`src/data/fde-form.ts`) comes from the "Lumi FDE / Kỹ thuật gắn với kết quả"
+customer deck (11.2026); the "2026 playbook" section adapts, in our own
+words and with a link, the principles in "The FDE Playbook for AI Startups"
+with Bob McGrew (Y Combinator Lightcone). The "100+ YC startups hiring FDEs"
+figure is the host's statement in that episode and is attributed as such.
+
+## Images
+
+- `public/fde/*.jpg` are AI-generated illustrations (Codex image generation,
+  2026-11-30), labelled "AI-generated illustration" in every caption. They
+  show work scenes without faces, brands or readable data and must never be
+  presented as a real client, office or result. Replace them with real
+  photographs (with permission) when available.
+- `public/clients/*` are the logos Cloudjet shows on
+  https://cjs.vn/products/crm/, downloaded 2026-11-30 and resized; embedded
+  bitmaps were extracted from the SVG wrappers to keep the page light.
 
 ## What happens when someone books
 
@@ -46,7 +62,7 @@ relationship.
 | Item | Where | Notes |
 | --- | --- | --- |
 | `EMAIL` | `wrangler.jsonc` `send_email` | Cloudflare Email Service; runlumi.app is onboarded. Sender locked to `hi@runlumi.app`. Sending to any address needs the Workers Paid plan. Not inherited by `env.staging`, so staging never emails. |
-| `FDE_MEETING_URL` | Worker variable (optional) | An https video room (for example a permanent Lark or Google Meet room) placed in the invitation and reminders. Without it, emails say the engineer will send the link before the call. |
+| `FDE_MEETING_URL` | `infra/workspace.manifest.mjs` production vars | The Google Meet room https://meet.google.com/ecr-cqom-fcj, placed in the invitation (calendar location) and reminders. Change it in the manifest and regenerate `wrangler.jsonc`. Without it, emails say the engineer will send the link before the call. |
 | Slot rules | `src/lib/fde/slots.ts` | Mon–Fri 09:00–11:30 and 14:00–16:30 Vietnam time, 30 minutes, 12 hours' notice, 21 days ahead, at most 4 calls a day. |
 | Closed days | `CLOSED_DATES` in `slots.ts` | Fixed holidays are built in (1/1, 30/4, 1/5, 1–2/9). **Add Tết, Hùng Kings' day and company days off each year.** |
 | Limits | `src/lib/fde/booking.ts` | 5 bookings per connection per Vietnam day (IPv6 counted per /64); 8 bookings per hour site-wide; 2 future bookings per email address; honeypot field. There is no email verification or CAPTCHA yet: if the form is abused, add Turnstile or hold bookings until the emailed link is confirmed. |

@@ -1,11 +1,12 @@
 ---
-// /fde and /vi/fde: what a forward-deployed engineer does, one illustrated
-// workflow, how a trial runs, and the booking form for a 30-minute triage call.
+// /fde and /vi/fde: AI applied to one costly manual task, the 2026
+// forward-deployed playbook behind it, what it is worth, how four weeks run,
+// and the booking form for a 30-minute triage call.
 import FdeShell from "./FdeShell.astro";
 import BookingForm from "./BookingForm.astro";
 import ClientWall from "./ClientWall.astro";
 import PublicIcon from "../PublicIcon.astro";
-import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
+import { fdeContent, fdePlaybookSource, fdeRoutes, type FdeLocale } from "../../data/fde";
 import { fdeClients } from "../../data/fde-clients";
 import { company } from "../../data/company";
 
@@ -13,14 +14,20 @@ interface Props { lang: FdeLocale }
 const { lang } = Astro.props;
 const c = fdeContent[lang];
 const vi = lang === "vi";
-const number = new Intl.NumberFormat(vi ? "vi-VN" : "en-GB", { maximumFractionDigits: 1 });
-const example = { cases: 1000, before: 6, after: 2 };
-const exampleHours = (example.cases * (example.before - example.after)) / 60;
+const locale = vi ? "vi-VN" : "en-GB";
+const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+const money = new Intl.NumberFormat(locale, { style: "currency", currency: "VND", maximumFractionDigits: 0 });
+// The calculator's starting example (illustrative): 1,000 cases, 6 → 2 minutes, 100,000 VND an hour.
+const example = { cases: 1000, before: 6, after: 2, cost: 100000 };
+const hours = (example.cases * (example.before - example.after)) / 60;
+const saved = Math.round((hours * example.cost) / 1000) * 1000;
+const yearly = Math.round((hours * example.cost * 12) / 1000) * 1000;
+const img = c.images;
 ---
 <FdeShell lang={lang} title={c.meta.title} description={c.meta.description} canonicalPath={fdeRoutes.page[lang]} alternateEnPath={fdeRoutes.page.en} alternateViPath={fdeRoutes.page.vi} current="page">
   <section class="shell fde-hero" aria-labelledby="fde-title">
     <div class="fde-hero-copy">
-      <p class="fde-eyebrow">{c.hero.eyebrow}</p>
+      <a class="fde-trend" href="#playbook"><span class="fde-trend-dot" aria-hidden="true"></span>{c.hero.trend}<PublicIcon name="arrow" size={16} /></a>
       <h1 id="fde-title">{c.hero.lines.map((line, index) => <span class:list={[{ "fde-hero-quiet": index === 2 }]}>{line}</span>)}</h1>
       <p class="fde-hero-body">{c.hero.body}</p>
       <div class="hero-actions">
@@ -32,7 +39,7 @@ const exampleHours = (example.cases * (example.before - example.after)) / 60;
     <aside class="fde-hero-sheet sheet" aria-label={c.hero.sheetLabel}>
       <p class="fde-sheet-label">{c.hero.sheetLabel}</p>
       <ol class="fde-hero-steps">
-        {c.hero.steps.map((step) => <li><span class="fde-n">{step.n}</span><div><h2>{step.t}</h2><p>{step.d}</p></div></li>)}
+        {c.hero.gains.map((gain, index) => <li><span class="fde-n">0{index + 1}</span><div><h2>{gain.t}</h2><p>{gain.d}</p></div></li>)}
       </ol>
       <p class="fde-sheet-foot">{c.hero.sheetFoot}</p>
     </aside>
@@ -48,119 +55,80 @@ const exampleHours = (example.cases * (example.before - example.after)) / 60;
     </section>
   )}
 
-  <section class="fde-section" aria-labelledby="fde-problem">
+  <section class="fde-section" id="playbook" aria-labelledby="fde-playbook">
+    <div class="shell fde-playbook">
+      <header class="fde-head">
+        <p class="section-label">{c.playbook.label}</p>
+        <h2 id="fde-playbook">{c.playbook.title}</h2>
+        <p>{c.playbook.body}</p>
+        <p class="fde-stat"><strong>{c.playbook.stat.n}</strong><span>{c.playbook.stat.d}</span></p>
+        <p class="fde-source"><a href={fdePlaybookSource} rel="noopener" target="_blank">{c.playbook.source}</a></p>
+      </header>
+      <ol class="fde-principles-list">
+        {c.playbook.principles.map((item, index) => <li><span class="fde-n">0{index + 1}</span><div><h3>{item.t}</h3><p>{item.d}</p></div></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <figure class="fde-photo fde-photo-wide shell">
+    <img src={img.manual.src} alt={img.manual.alt} width="1280" height="853" loading="lazy" decoding="async" />
+    <figcaption>{img.manual.caption} <span class="fde-photo-note">{img.note}</span></figcaption>
+  </figure>
+
+  <section class="fde-section fde-band" id="outcomes" aria-labelledby="fde-outcomes">
     <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.problem.label}</p><h2 id="fde-problem">{c.problem.title}</h2><p>{c.problem.body}</p></header>
-      <figure class="fde-handoff">
-        <ol class="fde-systems">{c.problem.systems.map((item) => <li class="sheet"><h3>{item.t}</h3><p>{item.d}</p></li>)}</ol>
-        <div class="fde-loop" aria-label={c.problem.loop.join(" → ")}>
-          {c.problem.loop.map((step, index) => <><span class="fde-loop-step">{step}</span>{index < c.problem.loop.length - 1 && <span class="fde-loop-arrow" aria-hidden="true">→</span>}</>)}
+      <header class="fde-head"><p class="section-label">{c.outcomes.label}</p><h2 id="fde-outcomes">{c.outcomes.title}</h2><p>{c.outcomes.body}</p></header>
+      <div class="fde-outcomes">
+        <figure class="fde-photo">
+          <img src={img.reconciliation.src} alt={img.reconciliation.alt} width="1280" height="853" loading="lazy" decoding="async" />
+          <figcaption>{img.reconciliation.caption} <span class="fde-photo-note">{img.note}</span></figcaption>
+        </figure>
+        <ul class="fde-outcome-list">
+          {c.outcomes.items.map((item) => <li class="sheet"><h3>{item.t}</h3><p>{item.d}</p><p class="fde-win">{item.win}</p></li>)}
+        </ul>
+      </div>
+      <p class="fde-caveat">{c.outcomes.caveat}</p>
+    </div>
+  </section>
+
+  <section class="fde-section" id="savings" aria-labelledby="fde-savings">
+    <div class="shell fde-split">
+      <header class="fde-head"><p class="section-label">{c.savings.label}</p><h2 id="fde-savings">{c.savings.title}</h2><p>{c.savings.body}</p></header>
+      <div class="fde-calc sheet" data-calc data-lang={lang} data-unit={c.savings.unit} data-year={c.savings.year}>
+        <div class="fde-calc-inputs">
+          <label>{c.savings.cases}<input name="cases" type="number" inputmode="numeric" min="0" max="1000000" step="50" value={example.cases} /></label>
+          <label>{c.savings.before}<input name="before" type="number" inputmode="decimal" min="0" max="600" step="0.5" value={example.before} /></label>
+          <label>{c.savings.after}<input name="after" type="number" inputmode="decimal" min="0" max="600" step="0.5" value={example.after} /></label>
+          <label>{c.savings.cost}<input name="cost" type="number" inputmode="numeric" min="0" max="10000000" step="10000" value={example.cost} /></label>
         </div>
-        <figcaption>{c.problem.caption}</figcaption>
-      </figure>
-      <div class="fde-punch"><p class="fde-punch-line">{c.problem.punch}</p><p>{c.problem.aside}</p></div>
+        <div class="fde-calc-out" aria-live="polite">
+          <div><p class="fde-calc-label">{c.savings.hours}</p><p class="fde-calc-hours"><span data-calc-hours>~{number.format(Math.round(hours))}</span> <span class="fde-calc-unit">{c.savings.unit}</span></p></div>
+          <div><p class="fde-calc-label">{c.savings.money}</p><p class="fde-calc-money" data-calc-money>{money.format(saved)}</p><p class="fde-calc-year" data-calc-year>{money.format(yearly)} {c.savings.year}</p></div>
+        </div>
+        <p class="fde-caveat"><span class="fde-badge">{c.savings.badge}</span>{c.savings.caveat}</p>
+      </div>
     </div>
   </section>
 
   <section class="fde-section fde-band" id="how" aria-labelledby="fde-how">
     <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.how.label}</p><h2 id="fde-how">{c.how.title}</h2><p>{c.how.body}</p></header>
-      <ol class="fde-three">{c.how.steps.map((step) => <li><span class="fde-n">{step.n}</span><h3>{step.t}</h3><p>{step.d}</p></li>)}</ol>
+      <header class="fde-head"><p class="section-label">{c.how.label}</p><h2 id="fde-how">{c.how.title}</h2></header>
+      <div class="fde-how">
+        <ol class="fde-weeks">{c.how.steps.map((step) => <li><p class="fde-week-n">{step.n}</p><h3>{step.t}</h3><p>{step.d}</p></li>)}</ol>
+        <figure class="fde-photo">
+          <img src={img.session.src} alt={img.session.alt} width="1280" height="853" loading="lazy" decoding="async" />
+          <figcaption>{img.session.caption} <span class="fde-photo-note">{img.note}</span></figcaption>
+        </figure>
+      </div>
       <p class="fde-promise"><span aria-hidden="true" class="fde-rail"></span>{c.how.promise}</p>
-    </div>
-  </section>
-
-  <section class="fde-section" aria-labelledby="fde-what">
-    <div class="shell fde-split">
-      <header class="fde-head"><p class="section-label">{c.fde.label}</p><h2 id="fde-what">{c.fde.title}</h2><p>{c.fde.body}</p>
-        <dl class="fde-roles">{c.fde.roles.map((role) => <div><dt>{role.t}</dt><dd>{role.d}</dd></div>)}</dl>
-        <p class="fde-note">{c.fde.note}</p>
-      </header>
-      <ol class="fde-timeline">{c.fde.steps.map((step) => <li><span class="fde-n">{step.n}</span><div><h3>{step.t}</h3><p>{step.d}</p></div></li>)}</ol>
-    </div>
-  </section>
-
-  <section class="fde-section fde-band" id="example" aria-labelledby="fde-example">
-    <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.example.label}</p><h2 id="fde-example">{c.example.title}</h2><p>{c.example.body}</p></header>
-      <div class="fde-compare">
-        <div class="fde-compare-col sheet"><h3>{c.example.before.t}</h3><ol>{c.example.before.items.map((item) => <li>{item}</li>)}</ol></div>
-        <div class="fde-compare-arrow" aria-hidden="true"><PublicIcon name="arrow" size={28} /></div>
-        <div class="fde-compare-col fde-compare-after sheet"><h3>{c.example.after.t}</h3><ol>{c.example.after.items.map((item) => <li>{item}</li>)}</ol></div>
-      </div>
-      <p class="fde-caveat"><span class="fde-badge">{c.example.badge}</span>{c.example.caveat}</p>
-    </div>
-  </section>
-
-  <section class="fde-section" aria-labelledby="fde-connect">
-    <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.connect.label}</p><h2 id="fde-connect">{c.connect.title}</h2><p>{c.connect.body}</p></header>
-      <figure class="fde-flow">
-        <ul class="fde-flow-col">{c.connect.inputs.map((item) => <li class="sheet"><span>{item.t}</span><strong>{item.d}</strong></li>)}</ul>
-        <div class="fde-flow-core"><p class="fde-sheet-label">{c.connect.core.t}</p><p class="fde-flow-line">{c.connect.core.flow}</p><p>{c.connect.core.d}</p></div>
-        <ul class="fde-flow-col">{c.connect.outputs.map((item) => <li class="sheet"><span>{item.t}</span><strong>{item.d}</strong></li>)}</ul>
-        <figcaption><ul class="fde-principles">{c.connect.principles.map((item) => <li>{item}</li>)}</ul></figcaption>
-      </figure>
-      <p class="fde-caveat">{c.connect.caveat}</p>
-    </div>
-  </section>
-
-  <section class="fde-section fde-band" aria-labelledby="fde-econ">
-    <div class="shell fde-split">
-      <header class="fde-head"><p class="section-label">{c.economics.label}</p><h2 id="fde-econ">{c.economics.title}</h2><p>{c.economics.body}</p>
-        <dl class="fde-measures">{c.economics.measures.map((item) => <div><dt>{item.t}</dt><dd>{item.d}</dd></div>)}</dl>
-      </header>
-      <div class="fde-calc sheet" data-calc data-lang={lang} data-unit={c.economics.unit}>
-        <div class="fde-calc-inputs">
-          <label>{c.economics.cases}<input name="cases" type="number" inputmode="numeric" min="0" max="1000000" step="50" value={example.cases} /></label>
-          <label>{c.economics.before}<input name="before" type="number" inputmode="decimal" min="0" max="600" step="0.5" value={example.before} /></label>
-          <label>{c.economics.after}<input name="after" type="number" inputmode="decimal" min="0" max="600" step="0.5" value={example.after} /></label>
-        </div>
-        <div class="fde-calc-out">
-          <p class="fde-calc-label">{c.economics.result}</p>
-          <p class="fde-calc-hours" aria-live="polite"><span data-calc-hours>~{number.format(Math.round(exampleHours))}</span> <span class="fde-calc-unit">{c.economics.unit}</span></p>
-          <p class="fde-calc-formula" data-calc-formula>{number.format(example.cases)} × ({example.before} − {example.after}) ÷ 60 ≈ {number.format(exampleHours)} {c.economics.unit}</p>
-        </div>
-        <p class="fde-caveat"><span class="fde-badge">{c.example.badge}</span>{c.economics.caveat}</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="fde-section" id="pilot" aria-labelledby="fde-pilot">
-    <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.pilot.label}</p><h2 id="fde-pilot">{c.pilot.title}</h2><p>{c.pilot.body}</p></header>
-      <ol class="fde-weeks">{c.pilot.weeks.map((week) => <li><p class="fde-week-n">{week.n}</p><h3>{week.t}</h3><p>{week.d}</p></li>)}</ol>
-      <p class="fde-promise"><span aria-hidden="true" class="fde-rail"></span>{c.pilot.foot}</p>
+      <p class="fde-note">{c.how.note}</p>
     </div>
   </section>
 
   <section class="fde-section fde-navy" aria-labelledby="fde-trust">
     <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.trust.label}</p><h2 id="fde-trust">{c.trust.title}</h2><p>{c.trust.body}</p></header>
+      <header class="fde-head"><p class="section-label">{c.trust.label}</p><h2 id="fde-trust">{c.trust.title}</h2></header>
       <ul class="fde-controls">{c.trust.items.map((item, index) => <li><span class="fde-n">0{index + 1}</span><h3>{item.t}</h3><p>{item.d}</p></li>)}</ul>
-      <p class="fde-note">{c.trust.foot}</p>
-    </div>
-  </section>
-
-  <section class="fde-section" aria-labelledby="fde-fit">
-    <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.fit.label}</p><h2 id="fde-fit">{c.fit.title}</h2><p>{c.fit.body}</p></header>
-      <div class="fde-fit">
-        <div class="fde-fit-col fde-fit-yes"><h3>{c.fit.yes.t}</h3><ul>{c.fit.yes.items.map((item) => <li>{item}</li>)}</ul></div>
-        <div class="fde-fit-col fde-fit-no"><h3>{c.fit.no.t}</h3><ul>{c.fit.no.items.map((item) => <li>{item}</li>)}</ul></div>
-      </div>
-      <p class="fde-promise"><span aria-hidden="true" class="fde-rail"></span>{c.fit.foot}</p>
-    </div>
-  </section>
-
-  <section class="fde-section fde-band" aria-labelledby="fde-handover">
-    <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.handover.label}</p><h2 id="fde-handover">{c.handover.title}</h2><p>{c.handover.body}</p></header>
-      <div class="fde-handover">
-        <div class="sheet"><h3>{c.handover.deliver.t}</h3><ol>{c.handover.deliver.items.map((item) => <li>{item}</li>)}</ol></div>
-        <div class="sheet"><h3>{c.handover.agree.t}</h3><ol>{c.handover.agree.items.map((item) => <li>{item}</li>)}</ol></div>
-      </div>
-      <p class="fde-note">{c.handover.foot}</p>
     </div>
   </section>
 
@@ -174,7 +142,6 @@ const exampleHours = (example.cases * (example.before - example.after)) / 60;
           <div><h3>{c.book.prep.t}</h3><ol>{c.book.prep.items.map((item) => <li>{item}</li>)}</ol></div>
           <div><h3>{c.book.after.t}</h3><ul class="fde-arrows">{c.book.after.items.map((item) => <li>{item}</li>)}</ul></div>
         </div>
-        <details class="fde-questions"><summary>{c.book.questions.t}</summary><ol>{c.book.questions.items.map((item) => <li>{item}</li>)}</ol></details>
         <p class="fde-note">{c.book.email} <a href={`mailto:${company.email}`}>{company.email}</a></p>
       </div>
       <BookingForm lang={lang} />
