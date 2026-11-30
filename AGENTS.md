@@ -127,6 +127,14 @@ the Cloudflare dashboard after merging. `npm run deploy` remains the manual fall
 GitHub Actions validates pull requests but does not publish production. See
 docs/crm/RUNBOOK.md §12.
 
+The production build does not run the workerd/D1 integration suite; only GitHub
+CI runs `npm run test:integration`, and Cloudflare does not wait for it. Before
+anything reaches `main` (merge or direct push), that exact head needs green GitHub
+CI, or the integration scopes the change touches must pass locally and be reported.
+Unit tests use `node:sqlite`, which accepts SQL that D1 rejects. Run the
+[diff-triggered checks](docs/engineering-practices.md#diff-triggered-checks) whose
+trigger matches the diff.
+
 The Journal is backed by EmDash for editorial content management. Public routes
 may keep reviewed, prerendered fallback content, but EmDash schema, migrations,
 media and `EMDASH_ENCRYPTION_KEY` must remain separate from the ATS data and files.
