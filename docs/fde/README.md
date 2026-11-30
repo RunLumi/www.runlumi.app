@@ -148,8 +148,12 @@ Migration `0060_fde_bookings.sql` is additive. Production applies it through
 
 `src/data/fde-clients.ts` may only contain organisations whose relationship is
 already public (with the source and date checked) or for which the client gave
-written permission. The current 19 names are the list Cloudjet publishes on
-https://cjs.vn/products/crm/ (checked 2026-11-30). The page says they worked
+written permission, or that the owner confirmed as clients. Nineteen names
+are the list Cloudjet publishes on https://cjs.vn/products/crm/ (checked
+2026-11-30); BAGA, HotPrint, VICHEM and PrintUp were confirmed by the owner
+on 2026-11-30 (`basis.kind: "owner_confirmed"`), with logos from each
+company's own website. BAGA's logo is white artwork, shown as a dark
+single-colour mark (`dark: true`). The page says they worked
 with Cloudjet, not that they are FDE results. Names are typeset; to show a
 logo, add the approved file under `public/clients/` and set `logo` (a test
 checks the file exists). Publish a result only when the client agrees and the
