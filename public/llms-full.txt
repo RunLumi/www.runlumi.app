@@ -4,7 +4,11 @@
 
 Lumi is developed by Cloudjet Solutions. The public site is the primary source for Lumi's positioning, product roles and editorial material. The canonical public host is `https://runlumi.app`; `https://www.runlumi.app` serves the same primary site, and `https://landing.runlumi.app` remains a compatibility alias.
 
-## Core product
+## Commercial focus: Lumi FDE
+
+Lumi's AI engineering service is for established, owner-led businesses in Vietnam without a dedicated internal IT team, with a decision-maker who can approve a deployment and usable existing digital records. Lumi works alongside the process owner, starting with one costly workflow such as quotation and product matching for B2B distributors. Outcomes and integrations are agreed and measured per project; no market-leadership or customer-result claim is implied. The canonical enterprise offer is https://runlumi.app/fde (Vietnamese: https://runlumi.app/vi/fde).
+
+## Separate personal product
 
 RunLumi is a local-first desktop memory of the work on a person's computer. Its promise: your work, remembered; your AI, your choice; your data, your control. It is in early development. Pilot builds run on macOS. The first job it aims to prove is recovering legitimate, previously unlogged billable time for freelancers and small agencies who bill clients by the hour. The longer-term direction is a complete personal computer-memory product, independently built, Vietnam-first and then Southeast Asia, built on RunLumi Core, an independently developed memory engine planned for open-source release after legal review.
 
@@ -29,4 +33,4 @@ Lumi AI Workspace coordinates priorities, decisions, commitments and risks. Lumi
 
 ## Lumi FDE
 
-Lumi FDE (forward-deployed engineering) is Lumi's AI implementation service for businesses in Vietnam and Southeast Asia. A Lumi engineer works beside the people who do one costly, repetitive task, builds AI into that task on the software the business already uses, and measures time and cost before and after. Engagements move in fixed-scope steps agreed in writing: an AI assessment (1–2 weeks), a deployment sprint (4 weeks) and monthly run-and-scale. Exceptions go to a person for approval, and AI is tested on real past cases against an agreed accuracy bar before launch. Book a free 30-minute call at https://runlumi.app/fde (Vietnamese: https://runlumi.app/vi/fde).
+Lumi FDE (forward-deployed engineering) is Lumi's AI implementation service for businesses in Vietnam and Southeast Asia. A Lumi engineer works beside the people who do one costly, repetitive task, builds AI into that task on the software the business already uses, and measures business value before and after, including speed, accuracy, cost and margin where relevant. Engagements move in fixed-scope steps agreed in writing: an AI assessment (1–2 weeks), a deployment sprint (4 weeks) and monthly run-and-scale. Exceptions go to a person for approval, and AI is tested on real past cases against an agreed accuracy bar before launch. Book a free 30-minute call at https://runlumi.app/fde (Vietnamese: https://runlumi.app/vi/fde).

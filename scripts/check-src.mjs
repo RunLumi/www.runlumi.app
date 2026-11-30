@@ -2,7 +2,7 @@
 // mechanically. Wired into the `lint` package script and the ECC pre-push
 // hook. Use !# policy tags to allow a line deliberately:
 //   console.log("..."); // !# policy: ignore-rule-id
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { lstatSync, readFileSync, readlinkSync, readdirSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 
 const ROOT = process.cwd();
@@ -27,6 +27,15 @@ function walk(dir, exts, out = []) {
     else if (exts.some((ext) => path.endsWith(ext))) out.push(path);
   }
   return out;
+}
+
+// One canonical agent contract. A copied CLAUDE.md silently drifts from AGENTS.md.
+try {
+  if (!lstatSync("CLAUDE.md").isSymbolicLink() || readlinkSync("CLAUDE.md") !== "AGENTS.md") {
+    fail("CLAUDE.md", null, "agent-contract", "must be a symbolic link to AGENTS.md");
+  }
+} catch {
+  fail("CLAUDE.md", null, "agent-contract", "missing symbolic link to AGENTS.md");
 }
 
 const srcFiles = walk("src", [".ts", ".astro"]);

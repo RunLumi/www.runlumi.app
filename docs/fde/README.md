@@ -3,14 +3,15 @@
 `/fde` and `/vi/fde` explain Lumi's forward-deployed engineering (FDE) service
 and let a business book a 30-minute triage call. `/fde/clients` lists the
 organisations Cloudjet Solutions (the company behind Lumi) has worked with.
-The page sells one outcome: AI applied to a costly manual task, saving time
-and cost, measured before anyone scales it. Copy (`src/data/fde.ts`,
+The page sells one outcome: AI applied to a costly business workflow, with value measured before anyone scales it. The owner-confirmed [FDE strategy](STRATEGY.md) governs customer selection: established owner-led businesses with no dedicated internal IT team, direct CEO approval, a meaningful budget and usable digital records. Industrial distribution and quote-to-order are the first hypotheses. Revenue, margin and quality matter alongside time and cost. Copy (`src/data/fde.ts`,
 `src/data/fde-form.ts`) comes from the "Lumi FDE / Kỹ thuật gắn với kết quả"
 customer deck (11.2026). The "How we work" principles are written for
 customers; the industry background behind them is in "Market insight"
 below and is deliberately not on the page.
 
 ## Conversion choices (2026-11-30)
+
+- **Qualification:** owners and operations leaders without a dedicated IT team; one costly workflow, usable software/data and a decision-maker who can approve. Prioritize industrial distribution and quote-to-order. Keep booking friction low; qualify budget, sponsor, IT capability and workflow in the call.
 
 - **Ways to start:** AI assessment (1–2 weeks) → deployment sprint (4 weeks)
   → run and scale (monthly). Each has a fixed scope and price agreed in

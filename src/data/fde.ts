@@ -26,21 +26,21 @@ interface AgentStep { t: string; d: string; chips?: string[]; tool?: string; sco
 const en = {
   lang: "en" as FdeLocale,
   meta: {
-    title: "Lumi FDE: AI engineers for businesses in Vietnam & SEA",
-    description: "Lumi engineers apply AI to one costly manual task in your business, on the software you use, and measure the hours saved. Vietnam and SEA. Free call.",
+    title: "Lumi FDE: Your AI engineering team in Vietnam",
+    description: "AI deployment for established businesses without a dedicated IT team. Lumi engineers improve one costly workflow on your existing software. Book a free call.",
   },
   nav: { playbook: "How we work", outcomes: "Outcomes", savings: "Savings", clients: "Clients", book: "Book a call", label: "FDE page" },
   hero: {
     eyebrow: "Lumi FDE · AI applied to real work",
-    trend: "For business owners and operations leaders in Vietnam and Southeast Asia",
-    lines: ["Hand one repetitive task to AI.", "Our engineer builds it with you.", "Measured before you scale."],
-    body: "Our engineers put AI to work on one task your team repeats every day, on the software you already use, and measure the time and cost saved with you.",
+    trend: "For business owners in Vietnam without a dedicated IT team",
+    lines: ["Your AI engineering team.", "Without building an IT department.", "Start with one important workflow."],
+    body: "Our engineers work beside your team to improve a costly business workflow on the software you already use. Measure the result, then maintain and expand what works.",
     primary: "Book a free 30-minute call", secondary: "See how it works",
     note: "Free 30-minute call · not a sales pitch · bring one repetitive task",
     sheetLabel: "What you get",
     gains: [
       { t: "More done per person", d: "AI takes the repeat steps. Your team handles the exceptions." },
-      { t: "Lower cost per task", d: "Fewer minutes, errors and rework on every case." },
+      { t: "Better commercial outcomes", d: "Faster quotations, fewer errors and better control of cost and margin." },
       { t: "Proof, not promises", d: "Before-and-after numbers on your own data, agreed with you before any rollout." },
     ] as Pair[],
     sheetFoot: "Start with one task. Scale only what pays.",
@@ -66,15 +66,15 @@ const en = {
   },
   strip: { label: "Cloudjet Solutions, the company behind Lumi, has worked with", more: "See the full list" },
   outcomes: {
-    label: "Where AI pays off", title: "Start where your team loses the most hours.",
-    body: "Tasks that repeat daily, follow rules and move data between systems pay back fastest.",
+    label: "Where AI pays off", title: "Start where delays and errors cost your business.",
+    body: "We focus on established distributors and other B2B operators with existing digital records. Choose a repeatable workflow that affects revenue, margin, speed or cost.",
     items: [
-      { t: "Reconciliation", d: "Orders matched against payouts automatically. Only mismatches reach a person.", win: "Hours back every day" },
+      { t: "Quotation and product matching", d: "Turn customer requirements into a draft quote, check specifications, stock and margin against approved records, then send to your team for approval.", win: "Faster quotes, better margin control" },
       { t: "Request intake", d: "Emails and forms read, checked and entered into your ERP or CRM.", win: "Faster replies, no retyping" },
       { t: "Recurring reports", d: "The weekly report built from several spreadsheets, without copy and paste.", win: "On time, fewer errors" },
       { t: "Chasing exceptions", d: "Open items followed up until someone closes them, with a record of each.", win: "Every open item has an owner and a record" },
     ] as Outcome[],
-    caveat: "Examples of where we usually start, not customer results.",
+    caveat: "Illustrative workflows, not customer results or confirmed integrations.",
   },
   playbook: {
     label: "How we work", title: "How AI actually gets into daily work.",
@@ -107,7 +107,7 @@ const en = {
       { t: "Deployment sprint", time: "4 weeks", d: "An engineer builds it on the software you already use and runs it on real cases, with a person approving anything risky.", get: "Before-and-after results on your own data", steps: "Week 1 measure · 2 build · 3 run · 4 decide" },
       { t: "Run and scale", time: "Monthly", d: "We keep it accurate as your work changes, then take on the next task, reusing what we have built.", get: "Monitoring, fixes and new tasks on one plan" },
     ] as Offer[],
-    promise: "If a step doesn't clearly save time or cost, we say so and stop.",
+    promise: "If a step does not demonstrate enough business value, we say so and stop.",
     note: "Each step has a fixed scope and price, agreed in writing before work starts.",
   },
   trust: {
@@ -123,6 +123,7 @@ const en = {
     label: "Questions", title: "What people ask before they book.",
     items: [
       { q: "What is FDE (forward-deployed engineering)?", a: "A Lumi engineer works inside your operations, beside the people who do a task, and builds AI into that task on the software you already use, then measures the result. Lumi offers FDE to businesses in Vietnam and Southeast Asia, from Ho Chi Minh City." },
+      { q: "Do we need our own IT team?", a: "No. Lumi is designed for established businesses whose owner or CEO can approve a deployment and whose staff use existing software or digital records, but who have no dedicated IT team. We work with the process owner and any existing software provider." },
       { q: "What does the first call cost?", a: "Nothing. In 30 minutes we decide together whether a next step makes sense for your business." },
       { q: "What does it cost after the call?", a: "Each step has a fixed scope and price, quoted in writing before work starts. After each step you decide whether to continue." },
       { q: "Do we have to replace our software?", a: "No. We connect what you already use: email, spreadsheets, chat, your ERP or CRM. If a system can't be connected, we tell you on the call." },
@@ -133,8 +134,8 @@ const en = {
     ] as Qa[],
   },
   book: {
-    label: "Book a call", title: "Bring one task that eats your team's time.",
-    body: "In 30 minutes we'll tell you whether AI can save on it, roughly how much, and what a small first trial looks like.",
+    label: "Book a call", title: "Bring one workflow that costs your business money.",
+    body: "In 30 minutes we'll assess whether AI is a fit, which business outcome to measure, and what a small first trial could look like.",
     prep: { t: "Bring", items: ["The task, with 5–10 real examples (sensitive data removed)", "Rough cases per month and minutes per case", "The software involved"] },
     after: { t: "You leave with", items: ["A first answer: is this task a good fit for AI?", "A rough range of the hours and cost at stake", "If it fits, the next step and how success will be measured"] },
     email: "Prefer email? Write to",
@@ -147,21 +148,21 @@ const en = {
 const vi: typeof en = {
   lang: "vi",
   meta: {
-    title: "Lumi FDE – Kỹ sư triển khai AI cho doanh nghiệp Việt Nam",
-    description: "Kỹ sư Lumi đưa AI vào một việc thủ công tốn kém của doanh nghiệp, trên phần mềm đang dùng, và đo giờ tiết kiệm. Việt Nam, Đông Nam Á. Gọi miễn phí.",
+    title: "Lumi FDE – Đội ngũ kỹ sư AI cho doanh nghiệp Việt Nam",
+    description: "Triển khai AI cho doanh nghiệp đã hoạt động ổn định nhưng chưa có phòng IT riêng. Kỹ sư Lumi cải thiện một quy trình trên phần mềm đang dùng. Đặt lịch miễn phí.",
   },
   nav: { playbook: "Cách chúng tôi làm", outcomes: "Hiệu quả", savings: "Tiết kiệm", clients: "Khách hàng", book: "Đặt lịch", label: "Trang FDE" },
   hero: {
     eyebrow: "Lumi FDE · Đưa AI vào việc thật",
-    trend: "Dành cho chủ doanh nghiệp và quản lý vận hành tại Việt Nam và Đông Nam Á",
-    lines: ["Giao một việc lặp lại cho AI.", "Kỹ sư Lumi triển khai cùng đội ngũ.", "Đo giờ tiết kiệm rồi mới mở rộng."],
-    body: "Kỹ sư của chúng tôi đưa AI vào một việc mà đội ngũ của anh/chị lặp lại mỗi ngày, ngay trên phần mềm đang dùng, và cùng anh/chị đo thời gian, chi phí tiết kiệm được.",
+    trend: "Dành cho chủ doanh nghiệp tại Việt Nam chưa có phòng IT riêng",
+    lines: ["Đội ngũ kỹ sư AI của doanh nghiệp.", "Không cần tự xây phòng IT.", "Bắt đầu từ một quy trình quan trọng."],
+    body: "Kỹ sư Lumi làm việc cùng đội ngũ của anh/chị, cải thiện một quy trình tốn kém ngay trên phần mềm đang dùng. Đo kết quả thực tế trước, rồi duy trì và mở rộng phần có hiệu quả.",
     primary: "Đặt lịch trao đổi miễn phí 30 phút", secondary: "Xem cách triển khai",
     note: "Miễn phí 30 phút · không phải buổi chào bán · mang theo một việc lặp lại",
     sheetLabel: "Anh/chị nhận được",
     gains: [
       { t: "Mỗi người làm được nhiều hơn", d: "AI lo các bước lặp lại. Đội ngũ của anh/chị xử lý ngoại lệ." },
-      { t: "Chi phí mỗi việc thấp hơn", d: "Ít phút hơn, ít lỗi hơn, ít làm lại hơn ở từng lượt việc." },
+      { t: "Hiệu quả kinh doanh tốt hơn", d: "Báo giá nhanh hơn, ít sai sót và kiểm soát tốt hơn chi phí, biên lợi nhuận." },
       { t: "Có số liệu, không chỉ lời hứa", d: "Số liệu trước và sau trên dữ liệu của anh/chị, thống nhất trước khi triển khai rộng." },
     ],
     sheetFoot: "Bắt đầu từ một việc. Chỉ mở rộng khi đã thấy hiệu quả.",
@@ -187,15 +188,15 @@ const vi: typeof en = {
   },
   strip: { label: "Cloudjet Solutions, công ty phát triển Lumi, đã làm việc với", more: "Xem toàn bộ danh sách" },
   outcomes: {
-    label: "AI hiệu quả ở đâu", title: "Bắt đầu từ nơi đội ngũ mất nhiều giờ nhất.",
-    body: "Việc lặp lại hằng ngày, có quy tắc và chuyển dữ liệu giữa các hệ thống cho hiệu quả nhanh nhất.",
+    label: "AI hiệu quả ở đâu", title: "Bắt đầu từ nơi chậm trễ và sai sót gây tổn thất.",
+    body: "Chúng tôi ưu tiên doanh nghiệp phân phối và các doanh nghiệp B2B đã có dữ liệu số. Chọn một quy trình lặp lại ảnh hưởng đến doanh thu, biên lợi nhuận, tốc độ hoặc chi phí.",
     items: [
-      { t: "Đối soát", d: "Đơn hàng tự đối chiếu với tiền về. Chỉ khoản lệch mới cần người xem.", win: "Tiết kiệm nhiều giờ mỗi ngày" },
+      { t: "Báo giá và chọn sản phẩm", d: "Từ yêu cầu của khách, lập báo giá nháp, kiểm tra thông số, tồn kho và biên lợi nhuận theo dữ liệu được phép dùng, rồi chuyển đội ngũ duyệt.", win: "Báo giá nhanh, kiểm soát biên lợi nhuận" },
       { t: "Tiếp nhận yêu cầu", d: "Email, biểu mẫu được đọc, kiểm tra và nhập vào ERP hoặc CRM.", win: "Phản hồi nhanh, không nhập lại" },
       { t: "Báo cáo định kỳ", d: "Báo cáo tuần tổng hợp từ nhiều file, không cần chép dán.", win: "Đúng hạn, ít sai sót" },
       { t: "Theo dõi ngoại lệ", d: "Việc còn treo được nhắc tới khi có người đóng, kèm ghi nhận từng lần.", win: "Việc còn treo nào cũng có người phụ trách và lịch sử theo dõi" },
     ],
-    caveat: "Ví dụ về nơi chúng tôi thường bắt đầu, không phải kết quả khách hàng.",
+    caveat: "Các quy trình minh họa, không phải kết quả khách hàng hay tích hợp đã xác nhận.",
   },
   playbook: {
     label: "Cách chúng tôi làm", title: "AI thực sự đi vào công việc hằng ngày như thế nào.",
@@ -228,7 +229,7 @@ const vi: typeof en = {
       { t: "Triển khai thử", time: "4 tuần", d: "Kỹ sư xây trên phần mềm anh/chị đang dùng và chạy trên trường hợp thật; việc rủi ro luôn có người duyệt.", get: "Kết quả trước và sau trên chính dữ liệu của anh/chị", steps: "Tuần 1 đo · 2 xây · 3 chạy · 4 quyết định" },
       { t: "Vận hành và mở rộng", time: "Hằng tháng", d: "Giữ hệ thống chính xác khi công việc thay đổi, rồi làm tiếp việc thứ hai, tận dụng những gì đã xây.", get: "Theo dõi, sửa lỗi và thêm việc mới trong một kế hoạch" },
     ],
-    promise: "Nếu một bước không tiết kiệm rõ thời gian hay chi phí, chúng tôi nói thẳng và dừng.",
+    promise: "Nếu một bước không chứng minh được giá trị kinh doanh đủ lớn, chúng tôi nói thẳng và dừng.",
     note: "Mỗi bước có phạm vi và chi phí cố định, chốt bằng văn bản trước khi bắt đầu.",
   },
   trust: {
@@ -244,6 +245,7 @@ const vi: typeof en = {
     label: "Câu hỏi thường gặp", title: "Những điều khách hỏi trước khi đặt lịch.",
     items: [
       { q: "FDE là gì?", a: "FDE (forward-deployed engineering) là mô hình kỹ sư đồng hành triển khai: kỹ sư Lumi làm việc ngay trong vận hành của doanh nghiệp, cạnh người đang làm một việc, đưa AI vào chính việc đó trên phần mềm đang dùng, rồi đo kết quả. Lumi cung cấp FDE cho doanh nghiệp tại Việt Nam và Đông Nam Á, từ TP. Hồ Chí Minh." },
+      { q: "Doanh nghiệp có cần phòng IT riêng không?", a: "Không. Lumi dành cho doanh nghiệp đã hoạt động ổn định, chủ doanh nghiệp hoặc CEO có thể quyết định triển khai, đội ngũ đang dùng phần mềm hoặc dữ liệu số nhưng chưa có phòng IT riêng. Chúng tôi làm cùng người phụ trách quy trình và nhà cung cấp phần mềm hiện có nếu cần." },
       { q: "Buổi trao đổi đầu tiên tốn phí không?", a: "Không. Trong 30 phút, chúng ta cùng xem có nên làm bước tiếp theo cho doanh nghiệp của anh/chị hay không." },
       { q: "Sau buổi trao đổi, chi phí thế nào?", a: "Mỗi bước có phạm vi và giá cố định, báo bằng văn bản trước khi bắt đầu. Sau mỗi bước, anh/chị quyết định có làm tiếp hay không." },
       { q: "Có phải thay phần mềm đang dùng không?", a: "Không. Chúng tôi kết nối với thứ anh/chị đang dùng: email, bảng tính, chat, ERP hoặc CRM. Hệ thống nào không kết nối được, chúng tôi nói rõ ngay trong buổi trao đổi." },
@@ -254,8 +256,8 @@ const vi: typeof en = {
     ],
   },
   book: {
-    label: "Đặt lịch", title: "Chọn một việc đang ngốn nhiều thời gian của đội ngũ.",
-    body: "Trong 30 phút, chúng tôi cho anh/chị biết AI có giúp tiết kiệm được không, khoảng bao nhiêu, và thử nghiệm đầu tiên trông thế nào.",
+    label: "Đặt lịch", title: "Chọn một quy trình đang gây tổn thất cho doanh nghiệp.",
+    body: "Trong 30 phút, chúng tôi cùng anh/chị xem AI có phù hợp không, nên đo kết quả kinh doanh nào và có thể thử nghiệm nhỏ ra sao.",
     prep: { t: "Chuẩn bị", items: ["Việc đó, kèm 5–10 ví dụ thật (đã ẩn dữ liệu nhạy cảm)", "Ước tính số lượt mỗi tháng và số phút mỗi lượt", "Phần mềm đang dùng"] },
     after: { t: "Sau buổi trao đổi", items: ["Câu trả lời ban đầu: việc này có phù hợp với AI không?", "Ước tính sơ bộ số giờ và chi phí liên quan", "Nếu phù hợp: bước tiếp theo và cách đo thành công"] },
     email: "Muốn trao đổi qua email? Viết cho",
