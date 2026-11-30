@@ -3,8 +3,24 @@
 `/fde` and `/vi/fde` explain Lumi's forward-deployed engineering (FDE) service
 and let a business book a 30-minute triage call. `/fde/clients` lists the
 organisations Cloudjet Solutions (the company behind Lumi) has worked with.
-Copy comes from the "Lumi FDE / Kỹ thuật gắn với kết quả" customer deck
-(11.2026): `src/data/fde.ts`, `src/data/fde-form.ts`.
+The page sells one outcome: AI applied to a costly manual task, saving time
+and cost, measured before anyone scales it. Copy (`src/data/fde.ts`,
+`src/data/fde-form.ts`) comes from the "Lumi FDE / Kỹ thuật gắn với kết quả"
+customer deck (11.2026); the "2026 playbook" section adapts, in our own
+words and with a link, the principles in "The FDE Playbook for AI Startups"
+with Bob McGrew (Y Combinator Lightcone). The "100+ YC startups hiring FDEs"
+figure is the host's statement in that episode and is attributed as such.
+
+## Images
+
+- `public/fde/*.jpg` are AI-generated illustrations (Codex image generation,
+  2026-11-30), labelled "AI-generated illustration" in every caption. They
+  show work scenes without faces, brands or readable data and must never be
+  presented as a real client, office or result. Replace them with real
+  photographs (with permission) when available.
+- `public/clients/*` are the logos Cloudjet shows on
+  https://cjs.vn/products/crm/, downloaded 2026-11-30 and resized; embedded
+  bitmaps were extracted from the SVG wrappers to keep the page light.
 
 ## What happens when someone books
 

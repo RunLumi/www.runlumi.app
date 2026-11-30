@@ -157,20 +157,25 @@ export function initBookingForms(): void {
   });
 }
 
-/** The economics calculator: cases × (before − after) ÷ 60. */
+/** The savings calculator: hours = cases × (before − after) ÷ 60; cost = hours × cost per hour. */
 export function initCalculators(): void {
   document.querySelectorAll<HTMLElement>("[data-calc]").forEach((root) => {
-    const lang = root.dataset.lang === "vi" ? "vi-VN" : "en-GB";
+    const locale = root.dataset.lang === "vi" ? "vi-VN" : "en-GB";
     const read = (name: string) => Math.max(0, Number(root.querySelector<HTMLInputElement>(`[name="${name}"]`)?.value ?? 0) || 0);
-    const out = root.querySelector<HTMLElement>("[data-calc-hours]")!;
-    const formula = root.querySelector<HTMLElement>("[data-calc-formula]")!;
-    const unit = root.dataset.unit ?? "";
-    const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+    const hoursOut = root.querySelector<HTMLElement>("[data-calc-hours]")!;
+    const moneyOut = root.querySelector<HTMLElement>("[data-calc-money]")!;
+    const yearOut = root.querySelector<HTMLElement>("[data-calc-year]")!;
+    const year = root.dataset.year ?? "";
+    const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+    const money = new Intl.NumberFormat(locale, { style: "currency", currency: "VND", maximumFractionDigits: 0 });
     const update = () => {
-      const cases = read("cases"); const before = read("before"); const after = read("after");
-      const hours = Math.max(0, cases * (before - after) / 60);
-      out.textContent = `~${number.format(Math.round(hours))}`;
-      formula.textContent = `${number.format(cases)} × (${number.format(before)} − ${number.format(after)}) ÷ 60 ≈ ${number.format(hours)} ${unit}`;
+      const hours = Math.max(0, read("cases") * (read("before") - read("after")) / 60);
+      const round = (value: number) => Math.round(value / 1000) * 1000;
+      const saved = round(hours * read("cost"));
+      const yearly = round(hours * read("cost") * 12);
+      hoursOut.textContent = `~${number.format(Math.round(hours))}`;
+      moneyOut.textContent = money.format(saved);
+      yearOut.textContent = `${money.format(yearly)} ${year}`;
     };
     root.querySelectorAll("input").forEach((input) => input.addEventListener("input", update));
     update();
