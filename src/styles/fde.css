@@ -17,8 +17,8 @@
 .fde-note, .fde-hint, .fde-caveat { font-size: 14px; line-height: 1.6; color: var(--color-soft-slate); }
 .fde-note a { color: var(--color-lumi-blue); text-decoration: underline; text-underline-offset: 3px; }
 /* Hero: the outcome on paper, an AI agent at work beside it. */
-.fde-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr); gap: var(--space-16); align-items: center; padding-block: 88px 72px; }
-.fde-hero h1 { margin-block: 20px 24px; font-size: clamp(40px, 4.3vw, 60px); line-height: 1.1; letter-spacing: -0.05em; font-weight: 560; }
+.fde-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr); gap: var(--space-16); align-items: start; padding-block: 88px 72px; }
+.fde-hero h1 { margin-block: 20px 24px; font-size: clamp(32px, 3.3vw, 48px); line-height: 1.14; letter-spacing: -0.04em; font-weight: 560; }
 :lang(vi) .fde-hero h1 { line-height: 1.16; letter-spacing: -0.035em; }
 .fde-hero h1 span { display: block; }
 .fde-hero-quiet { color: var(--color-soft-slate); }
@@ -30,7 +30,6 @@
 .fde-strip .shell { display: grid; grid-template-columns: 220px 1fr auto; gap: 24px; align-items: center; }
 .fde-strip-label { font-size: 13px; line-height: 1.5; color: var(--color-soft-slate); }
 .fde-clients { list-style: none; margin: 0; padding: 0; }
-.fde-clients-strip { display: flex; flex-wrap: wrap; gap: 8px 28px; }
 .fde-strip-more { white-space: nowrap; }
 .fde-clients-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); border-top: 1px solid var(--color-border); border-left: 1px solid var(--color-border); }
 .fde-clients-grid .fde-client {
@@ -43,7 +42,7 @@
 .fde-client img { max-width: 140px; max-height: 48px; width: auto; height: auto; object-fit: contain; }
 /* Sections. */
 .fde-section { padding-block: var(--space-24); }
-.fde-band { background: #f9f7f2; border-block: 1px solid var(--color-border-subtle); }
+.fde-band { background: color-mix(in srgb, var(--color-surface-white) 45%, var(--color-paper-white)); border-block: 1px solid var(--color-border-subtle); }
 .fde-head { max-width: 760px; margin-bottom: var(--space-12); }
 .fde-head h2 { margin-block: 12px 16px; font-size: clamp(32px, 3.6vw, 48px); line-height: 1.14; letter-spacing: -0.04em; }
 :lang(vi) .fde-head h2 { line-height: 1.22; letter-spacing: -0.025em; }
@@ -77,16 +76,16 @@
 .fde-controls li + li { padding-left: 24px; border-left: 1px solid color-mix(in oklch, white 14%, transparent); }
 .fde-controls h3 { margin-block: 10px 8px; }
 /* Booking. */
-.fde-book { background: linear-gradient(180deg, var(--color-paper-white) 0%, color-mix(in oklch, var(--color-lumi-blue-soft) 45%, var(--color-paper-white)) 100%); border-top: 1px solid var(--color-border); }
+.fde-book { background: linear-gradient(180deg, var(--color-paper-white) 0%, color-mix(in srgb, var(--color-lumi-blue-soft) 45%, var(--color-paper-white)) 100%); border-top: 1px solid var(--color-border); }
 .fde-book-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--space-16); align-items: start; }
 .fde-book-side { position: sticky; top: 120px; }
 .fde-book-side h2, .fde-book-title { margin-block: 12px 16px; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.15; letter-spacing: -0.035em; font-weight: 560; color: var(--color-civic-navy); }
 .fde-book-body { font-size: 18px; color: var(--color-soft-slate); }
 .fde-book-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-block: 28px 20px; }
-.fde-book-lists h3 { font-size: 13px; font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-soft-slate); }
+.fde-book-lists h3 { font-size: 14px; font-weight: 650; color: var(--color-civic-navy); }
 .fde-book-lists ol, .fde-book-lists ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
 .fde-arrows { list-style: none; padding-left: 0 !important; }
-.fde-arrows li::before { content: "→ "; color: var(--color-lumi-blue); }
+.fde-arrows li::before { content: "→ "; color: var(--color-success-green); font-weight: 650; }
 .fde-form { padding: 28px; display: grid; gap: 24px; }
 .fde-form-title { font-size: 22px; letter-spacing: -0.02em; }
 .fde-form-alert { padding: 12px 16px; border-radius: var(--radius-md); background: var(--color-red-soft); color: var(--color-risk-red); font-weight: 550; border: 1px solid color-mix(in oklch, var(--color-risk-red) 30%, transparent); }
@@ -193,27 +192,14 @@
   .fde-rail { border: 1px solid CanvasText; }
 }
 
-/* Trend line above the hero headline: a link into the playbook section. */
-.fde-trend {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 14px 6px 10px;
-  font-size: 13px; font-weight: 550; color: var(--color-civic-navy); background: var(--color-surface-white);
-  border: 1px solid var(--color-border-strong); border-radius: 999px; box-shadow: var(--shadow-card);
-  transition: border-color var(--motion-fast), transform var(--motion-fast);
-}
-.fde-trend:hover { border-color: var(--color-lumi-blue); transform: translateY(-1px); }
-.fde-trend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-success-green); box-shadow: 0 0 0 3px var(--color-green-soft); }
 
 /* Client logos. */
-.fde-clients-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; }
-.fde-clients-strip img { height: 36px; width: auto; opacity: 0.92; transition: opacity var(--motion-normal), transform var(--motion-normal); }
-.fde-clients-strip .fde-client:hover img { opacity: 1; transform: translateY(-1px); }
-.fde-clients-grid img { height: 48px; width: auto; max-width: 150px; object-fit: contain; }
 
 /* 2026 playbook. */
 .fde-playbook { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: var(--space-16); align-items: start; }
 .fde-playbook .fde-head { margin-bottom: 0; position: sticky; top: 120px; }
 .fde-principles-list { list-style: none; margin: 0; padding: 0; counter-reset: none; border-top: 2px solid var(--color-civic-navy); }
-.fde-principles-list li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding-block: 22px; border-bottom: 1px solid var(--color-border); }
+.fde-principles-list li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: baseline; padding-block: 22px; border-bottom: 1px solid var(--color-border); }
 .fde-principles-list h3 { margin-bottom: 6px; }
 .fde-principles-list p { color: var(--color-soft-slate); }
 
@@ -230,7 +216,7 @@
 .fde-outcome-list li { padding: 20px 22px; display: grid; align-content: start; gap: 6px; }
 .fde-outcome-list p { font-size: 15px; color: var(--color-soft-slate); }
 .fde-outcome-list .fde-win { margin-top: 6px; font-size: 14px; font-weight: 650; color: var(--color-success-green); }
-.fde-outcome-list .fde-win::before { content: "↑ "; }
+.fde-outcome-list .fde-win::before { content: "→ "; }
 .fde-outcome-grid { grid-template-columns: repeat(4, 1fr); }
 
 /* Savings: hours and money side by side. */
@@ -250,20 +236,16 @@
   .fde-outcome-list, .fde-outcome-grid, .fde-calc-out, .fde-calc-inputs { grid-template-columns: 1fr !important; }
   .fde-photo-wide img { aspect-ratio: 3 / 2; }
   .fde-photo-wide { padding-bottom: var(--space-12); }
-  .fde-clients-strip { gap: 14px 24px; }
-  .fde-clients-strip img { height: 26px; }
-  .fde-clients-grid img { height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fde-trend, .fde-clients-strip img { transition: none; }
-  .fde-trend:hover { transform: none; }
+  .fde-clients-strip img { transition: none; }
 }
 
 /* Ways to start: three steps, the sprint emphasised. */
 .fde-offers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
 .fde-offers li { position: relative; padding: 26px 24px 22px; display: grid; align-content: start; gap: 8px; }
 .fde-offers li p { color: var(--color-soft-slate); font-size: 15px; }
-.fde-offer-time { font-family: var(--font-mono); font-size: 12px !important; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-lumi-blue) !important; }
+.fde-offer-time { font-size: 13px !important; font-weight: 650; color: var(--color-lumi-blue) !important; }
 .fde-offers h3 { font-size: 21px; }
 .fde-offer-steps { font-family: var(--font-mono); font-size: 12px !important; color: var(--color-civic-navy) !important; padding: 8px 10px; background: var(--color-lumi-blue-soft); border-radius: var(--radius-sm); }
 .fde-offers .fde-win { margin-top: 4px; font-size: 14px; font-weight: 650; color: var(--color-success-green) !important; }
@@ -284,7 +266,7 @@
 .fde-faq details p { padding-bottom: 18px; max-width: 640px; color: var(--color-soft-slate); }
 
 /* Optional booking details. */
-.fde-more { border: 1px dashed var(--color-border-strong); border-radius: var(--radius-md); padding: 0 16px; }
+.fde-more { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 0 16px; }
 .fde-more summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; font-size: 14px; font-weight: 550; color: var(--color-lumi-blue); }
 .fde-more[open] { padding-bottom: 16px; }
 .fde-more[open] > .fde-field-row, .fde-more[open] > .fde-field { margin-top: 8px; }
@@ -331,7 +313,7 @@
 .fde-agent-foot { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--color-border); display: grid; gap: 8px; }
 .fde-agent-done { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .fde-agent-done strong { font-size: 18px; color: var(--color-success-green); font-variant-numeric: tabular-nums; }
-.fde-agent-done span:last-child { font-size: 13px; color: var(--color-soft-slate); }
+.fde-agent-done > span:last-child { font-size: 13px; color: var(--color-soft-slate); }
 .fde-agent-exception { padding: 8px 12px; font-size: 13px; line-height: 1.45; color: var(--color-ink); background: var(--color-amber-soft); border-left: 3px solid var(--color-signal-amber); border-radius: var(--radius-sm); }
 .fde-agent-replay { display: none; }
 .fde-agent.is-armed .fde-agent-replay:not([hidden]) {
@@ -342,21 +324,19 @@
   .fde-agent.is-armed [data-step] { opacity: 0; transform: translateY(6px); }
   .fde-agent.is-armed .fde-agent-steps::after { transform: scaleY(0); }
   .fde-agent.is-armed .fde-agent-score-bar { transform: scaleX(0); }
-  .fde-agent.is-playing [data-step] { animation: fde-step-in 420ms var(--ease-out) calc(var(--i) * 650ms) both; }
-  .fde-agent.is-playing .fde-agent-steps::after { animation: fde-rail 3900ms linear both; }
-  .fde-agent.is-playing .fde-agent-score-bar { animation: fde-score 700ms var(--ease-out) 2150ms both; }
-  .fde-agent.is-playing .fde-agent-live { animation: fde-pulse 1.3s ease-in-out 3; }
+  .fde-agent.is-playing [data-step] { animation: fde-step-in 220ms var(--ease-out) calc(var(--i) * 120ms) both; }
+  .fde-agent.is-playing .fde-agent-steps::after { animation: fde-rail 720ms var(--ease-out) both; }
+  .fde-agent.is-playing .fde-agent-score-bar { animation: fde-score 420ms var(--ease-out) 360ms both; }
 }
 @keyframes fde-step-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes fde-rail { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes fde-score { from { transform: scaleX(0); } to { transform: scaleX(var(--score)); } }
-@keyframes fde-pulse { 50% { opacity: 0.35; } }
 
 /* The three gains, as a row under the hero. */
 .fde-gains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-bottom: var(--space-12); border-top: 2px solid var(--color-civic-navy); }
 .fde-gains div { padding: 20px 24px 0 0; }
 .fde-gains div + div { padding-left: 24px; border-left: 1px solid var(--color-border); }
-.fde-gains h2 { margin-block: 8px 6px; font-size: 20px; line-height: 1.3; letter-spacing: -0.015em; font-weight: 600; }
+.fde-gains h3 { margin-block: 8px 6px; font-size: 20px; line-height: 1.3; letter-spacing: -0.015em; font-weight: 600; }
 .fde-gains p { font-size: 15px; color: var(--color-soft-slate); }
 
 /* Evals: 100 cases against the go-live bar (on the navy section). */
@@ -368,18 +348,20 @@
 .fde-evals-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 14px; font-weight: 600; color: white; }
 .fde-evals .fde-agent-tag { color: color-mix(in oklch, white 70%, transparent); border-color: color-mix(in oklch, white 30%, transparent); }
 .fde-evals-grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; margin-block: 16px 14px; }
-.fde-eval { aspect-ratio: 1; border-radius: 50%; background: #3fb57f; }
+.fde-eval { aspect-ratio: 1; border-radius: 50%; background: var(--fde-green-on-navy); }
 .fde-eval.is-human { background: var(--color-signal-amber); }
 .fde-evals-result { font-family: var(--font-mono); font-size: 13px; color: white; }
 .fde-evals-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: color-mix(in oklch, white 75%, transparent); }
-.fde-eval-key { display: inline-block; width: 10px; height: 10px; margin-right: -8px; border-radius: 50%; background: #3fb57f; }
+.fde-eval-key { display: inline-block; width: 10px; height: 10px; margin-right: -8px; border-radius: 50%; background: var(--fde-green-on-navy); }
 .fde-eval-key.is-human { background: var(--color-signal-amber); }
 .fde-evals-bar { margin-top: 12px; padding-top: 12px; font-size: 13px; line-height: 1.5; color: color-mix(in oklch, white 82%, transparent); border-top: 1px solid color-mix(in oklch, white 16%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
-  .fde-evals.is-armed .fde-eval { opacity: 0.12; transform: scale(0.6); }
-  .fde-evals.is-playing .fde-eval { animation: fde-eval-in 260ms var(--ease-out) calc(var(--i) * 18ms) both; }
+  .fde-evals.is-armed .fde-eval { opacity: 0.25; }
+  .fde-evals.is-armed .fde-evals-result { opacity: 0; }
+  .fde-evals.is-playing .fde-eval { animation: fde-eval-in 180ms var(--ease-out) calc(var(--i) * 8ms) both; }
+  .fde-evals.is-playing .fde-evals-result { animation: fde-step-in 220ms var(--ease-out) 960ms both; }
 }
-@keyframes fde-eval-in { from { opacity: 0.12; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes fde-eval-in { from { opacity: 0.25; } to { opacity: 1; } }
 
 /* Savings: minutes per case, today against with AI. */
 .fde-bars { display: grid; gap: 10px; margin-top: 20px; }
@@ -407,3 +389,34 @@
 
 /* Light logo artwork shown as a dark single-colour mark. */
 .fde-client img.is-dark { filter: brightness(0); }
+
+/* Responsive pictures, company identity and calculator hint. */
+.fde-photo picture { display: block; }
+.fde-identity { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--color-soft-slate); }
+.fde-calc-inputs .fde-hint { font-size: 12px; font-weight: 400; }
+
+/* Visually hidden, read by screen readers and search engines. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.fde-updated { white-space: nowrap; }
+
+/* ---- Detail pass (independent design review, 2026-11-30) ---- */
+:root { --fde-green-on-navy: color-mix(in srgb, var(--color-success-green) 70%, white); }
+.fde-audience { margin: 0; font-family: var(--font-sans); font-size: 14px; font-weight: 550; letter-spacing: 0; text-transform: none; color: var(--color-soft-slate); }
+.fde-agent-head .fde-sheet-label { font-family: var(--font-sans); font-size: 13px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--color-civic-navy); }
+.fde-photo.fde-photo-wide { margin: var(--space-12) auto 0; }
+.fde-calc-inputs label, .fde-field { align-content: start; }
+/* Logos: an even grid, each mark sized by its own proportions (ClientWall). */
+.fde-clients-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 22px 28px; }
+.fde-clients img { width: auto; max-width: 100%; object-fit: contain; }
+.fde-clients-strip img { opacity: 0.92; transition: opacity var(--motion-normal), transform var(--motion-normal); }
+.fde-clients-strip .fde-client:hover img { opacity: 1; transform: translateY(-1px); }
+.fde-clients-grid { border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; background: var(--color-surface-white); }
+.fde-clients-grid .fde-client { border: 0; box-shadow: 1px 1px 0 var(--color-border); }
+@media (min-width: 1101px) { .fde-days { flex-wrap: wrap; overflow: visible; } }
+@media (max-width: 1100px) { .fde-days { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); } }
+@media (max-width: 600px) {
+  .fde-hero h1 span { display: inline; }
+  .fde-hero h1 { text-wrap: pretty; }
+  .fde-clients-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 20px; }
+  .fde-clients-strip li:nth-child(n + 10) { display: none; }
+}

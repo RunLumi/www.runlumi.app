@@ -32,6 +32,30 @@ below and is deliberately not on the page.
   client list or images come from) lives in this file and the data files,
   not on the page.
 
+## SEO and GEO (2026-11-30)
+
+- **Target:** "FDE / forward-deployed AI engineers" and "triển khai AI" for
+  businesses in Vietnam and Southeast Asia. Never claim "top", "best" or
+  "#1"; rank by being the clearest, most quotable answer.
+- **On the page:** keyword titles and descriptions per locale; an
+  answer-first "What is FDE?" as the first FAQ; area served stated in plain
+  words; company identity (Singapore entity, HCMC office, tax ID) next to the
+  form.
+- **Structured data** (`FdeSchema.astro`): Organization, Service (area
+  served Vietnam, Singapore, Southeast Asia; offer catalog without prices),
+  WebPage, BreadcrumbList and FAQPage built from the visible FAQ, so the
+  markup never says more than the page.
+- **Share images:** `public/fde/og-en.jpg`, `og-vi.jpg` (1600×900).
+- **AI answer engines:** `public/llms.txt` and `llms-full.txt` describe Lumi
+  FDE. Cloudflare AI Crawl Control for runlumi.app allows search, training
+  and agent crawlers (changed by the owner on 2026-11-30), so the live
+  robots.txt is this repository's `Allow: /`.
+- **Speed:** photos are `astro:assets` sources (`src/assets/fde/`) built into
+  AVIF/WebP at 480–1536 px with `sizes`; Google Analytics loads after the
+  page is idle on FDE pages (`deferAnalytics`). Lighthouse on the production
+  build: 98–100 in performance, accessibility, best practices and SEO, on
+  mobile and desktop.
+
 ## Animations
 
 Three illustrative animations show how the work is done, not decoration
@@ -86,7 +110,7 @@ plans) in a private workspace, not here.
 
 ## Images
 
-- `public/fde/*.jpg` are AI-generated images (Codex image generation,
+- `src/assets/fde/*.jpg` (and the share images in `public/fde/`) are AI-generated images (Codex image generation,
   2026-11-30). At the owner's request (2026-11-30) the page no longer labels
   them; instead every caption describes an activity and never claims that a
   photo shows a real client, office, result or the Lumi team. They show work

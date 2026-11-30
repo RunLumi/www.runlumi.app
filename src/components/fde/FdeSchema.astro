@@ -1,0 +1,58 @@
+---
+// Structured data for /fde and /fde/clients (schema.org JSON-LD): who
+// provides the service, what it is, where it is offered, the questions it
+// answers, and where the page sits. Facts only: no ratings, prices or
+// results, so search engines and AI answer engines describe Lumi FDE as the
+// page does.
+import { company } from "../../data/company";
+import { fdeContent, fdeRoutes, fdeUpdated, type FdeLocale } from "../../data/fde";
+import { fdeFormContent } from "../../data/fde-form";
+
+interface Props { lang: FdeLocale; page: "page" | "clients" }
+const { lang, page } = Astro.props;
+const c = fdeContent[lang];
+const site = "https://runlumi.app";
+const vi = lang === "vi";
+const pageUrl = `${site}${fdeRoutes[page][lang]}`;
+const fdeUrl = `${site}${fdeRoutes.page[lang]}`;
+const orgId = `${site}/#organization`;
+const serviceId = `${site}/fde#service`;
+// Where the service is offered: Vietnam, Singapore (the legal entity) and Southeast Asia.
+const areaServed = [{ "@type": "Country", name: "Vietnam" }, { "@type": "Country", name: "Singapore" }, { "@type": "Place", name: "Southeast Asia" }];
+const organization = {
+  "@type": "Organization", "@id": orgId, name: "Lumi", legalName: "Cloudjet Solutions Pte. Ltd.", url: site,
+  logo: `${site}/brand/lumi-fulltext.svg`, email: company.email,
+  address: [
+    { "@type": "PostalAddress", streetAddress: "71 Ayer Rajah Crescent, #02-10/11", postalCode: "139951", addressLocality: "Singapore", addressCountry: "SG" },
+    { "@type": "PostalAddress", streetAddress: "Lầu 2, Tòa nhà F Central, 16A Lê Hồng Phong, Phường 12, Quận 10", addressLocality: "Thành phố Hồ Chí Minh", addressCountry: "VN" },
+  ],
+  identifier: [{ "@type": "PropertyValue", propertyID: "UEN", value: company.uen }, { "@type": "PropertyValue", propertyID: "VN tax ID", value: company.taxId }],
+  sameAs: company.social.map((item) => item.href),
+  knowsAbout: ["Forward-deployed engineering", "AI implementation", "Business process automation", "AI agents", "Workflow automation", "ERP and CRM integration"],
+};
+const service = {
+  "@type": "Service", "@id": serviceId, name: "Lumi FDE",
+  alternateName: vi ? ["Kỹ sư đồng hành triển khai AI", "Forward-deployed engineering"] : ["Forward-deployed engineering", "Forward-deployed AI engineers"],
+  serviceType: vi ? "Triển khai AI cho vận hành doanh nghiệp" : "AI implementation for business operations",
+  description: c.meta.description, url: fdeUrl, provider: { "@id": orgId }, areaServed,
+  hasOfferCatalog: {
+    "@type": "OfferCatalog", name: c.offers.title,
+    itemListElement: c.offers.items.map((offer) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: offer.t, description: `${offer.time}. ${offer.d}` } })),
+  },
+};
+const crumbs = [
+  { name: vi ? "Trang chủ" : "Home", url: `${site}${vi ? "/vi" : "/"}` },
+  { name: "FDE", url: fdeUrl },
+  ...(page === "clients" ? [{ name: fdeFormContent[lang].clients.crumb, url: pageUrl }] : []),
+];
+const graph: Record<string, unknown>[] = [
+  organization,
+  service,
+  { "@type": "WebPage", "@id": `${pageUrl}#webpage`, url: pageUrl, name: page === "clients" ? fdeFormContent[lang].clients.title : c.meta.title, inLanguage: lang, datePublished: "2026-11-30", dateModified: fdeUpdated, about: { "@id": serviceId }, isPartOf: { "@type": "WebSite", url: site, name: "Lumi" } },
+  { "@type": "BreadcrumbList", itemListElement: crumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: crumb.url })) },
+  ...(page === "page" ? [{ "@type": "FAQPage", "@id": `${pageUrl}#faq`, mainEntity: c.faq.items.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) }] : []),
+];
+// "<" is escaped so the JSON can never close the script element.
+const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+---
+<script type="application/ld+json" set:html={json} />

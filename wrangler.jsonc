@@ -32,7 +32,8 @@
   ],
   "assets": {
     "binding": "ASSETS",
-    "directory": "./dist"
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash"
   },
   // Lark digest at 08:37 Vietnam time Monday–Saturday, configurable HRM asset
   // reminders and aggregate report snapshots daily at 08:40, and Lark retry

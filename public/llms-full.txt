@@ -26,3 +26,7 @@ Lumi AI Workspace coordinates priorities, decisions, commitments and risks. Lumi
 - [Lớp vận hành AI cho doanh nghiệp](https://runlumi.app/vi/blog/lop-van-hanh-ai-cho-doanh-nghiep)
 - [Trí tuệ kinh doanh có bằng chứng](https://runlumi.app/vi/blog/tri-tue-kinh-doanh-co-bang-chung)
 - [Agent AI có giới hạn](https://runlumi.app/vi/blog/agent-ai-co-gioi-han)
+
+## Lumi FDE
+
+Lumi FDE (forward-deployed engineering) is Lumi's AI implementation service for businesses in Vietnam and Southeast Asia. A Lumi engineer works beside the people who do one costly, repetitive task, builds AI into that task on the software the business already uses, and measures time and cost before and after. Engagements move in fixed-scope steps agreed in writing: an AI assessment (1–2 weeks), a deployment sprint (4 weeks) and monthly run-and-scale. Exceptions go to a person for approval, and AI is tested on real past cases against an agreed accuracy bar before launch. Book a free 30-minute call at https://runlumi.app/fde (Vietnamese: https://runlumi.app/vi/fde).
