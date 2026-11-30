@@ -32,6 +32,24 @@ below and is deliberately not on the page.
   client list or images come from) lives in this file and the data files,
   not on the page.
 
+## Animations
+
+Three illustrative animations show how the work is done, not decoration
+(DESIGN.md §13.1). Each illustrative workflow carries a small
+"Illustration / Minh họa" tag, plays once when it comes into view, uses
+transform and opacity only, and shows its final state with reduced motion
+or without JavaScript (`src/scripts/fde-client.ts`):
+
+- **Agent run (hero, `AgentRun.astro`):** one case moves through read →
+  extract → tool call → confidence against the agreed bar → act → log, then
+  an exception goes to a person. Case IDs and names ("Sen Trading", "Lan")
+  are fictional; "41 s vs about 6 min" is illustrative. A Replay button
+  appears after it finishes.
+- **Evals grid (trust section, `EvalsGrid.astro`):** 100 past cases tested
+  before launch against the go-live bar; illustrative split 96/4/0.
+- **Savings bars:** minutes per case today and with AI, driven by the
+  calculator inputs.
+
 ## Market insight (internal, not for the page)
 
 Background for positioning and sales conversations. It stays out of the
@@ -68,10 +86,11 @@ plans) in a private workspace, not here.
 
 ## Images
 
-- `public/fde/*.jpg` are AI-generated illustrations (Codex image generation,
-  2026-11-30), labelled "AI-generated illustration" in every caption. They
-  show work scenes without faces, brands or readable data and must never be
-  presented as a real client, office or result. Replace them with real
+- `public/fde/*.jpg` are AI-generated images (Codex image generation,
+  2026-11-30). At the owner's request (2026-11-30) the page no longer labels
+  them; instead every caption describes an activity and never claims that a
+  photo shows a real client, office, result or the Lumi team. They show work
+  scenes without faces, brands or readable data. Replace them with real
   photographs (with permission) when available.
 - `public/clients/*` are the logos Cloudjet shows on
   https://cjs.vn/products/crm/, downloaded 2026-11-30 and resized; embedded

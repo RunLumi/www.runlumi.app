@@ -178,6 +178,15 @@ export function initCalculators(): void {
       hoursOut.textContent = `~${number.format(Math.round(hours))}`;
       moneyOut.textContent = money.format(saved);
       yearOut.textContent = `${money.format(yearly)} ${year}`;
+      const before = read("before"), after = read("after"), longest = Math.max(before, after, 0.0001);
+      const perCase = root.dataset.perCase ?? "";
+      const bar = (selector: string, value: number) => {
+        root.querySelector<HTMLElement>(`[data-bar-${selector}]`)?.style.setProperty("--w", String(value / longest));
+        const label = root.querySelector<HTMLElement>(`[data-bar-${selector}-n]`);
+        if (label) label.textContent = `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)} ${perCase}`;
+      };
+      bar("before", before);
+      bar("after", after);
     };
     root.querySelectorAll("input").forEach((input) => input.addEventListener("input", update));
     update();
@@ -195,4 +204,55 @@ export function initStickyCta(): void {
     bar.classList.toggle("is-hidden", visible.size > 0);
   });
   targets.forEach((target) => observer.observe(target));
+}
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Plays `start` once when `node` first comes into view (immediately without IntersectionObserver). */
+function onceInView(node: Element, start: () => void): void {
+  if (!("IntersectionObserver" in window)) { start(); return; }
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); start(); }
+  }, { threshold: 0.35 });
+  observer.observe(node);
+}
+
+/** Hero agent run: steps appear one by one, the timer counts to its total, then Replay. */
+export function initAgentRun(): void {
+  document.querySelectorAll<HTMLElement>("[data-agent]").forEach((root) => {
+    if (reducedMotion()) return;
+    const timer = root.querySelector<HTMLElement>("[data-agent-timer]");
+    const replay = root.querySelector<HTMLButtonElement>("[data-agent-replay]");
+    const total = Number(timer?.textContent ?? 0) || 0;
+    const steps = root.querySelectorAll("[data-step]").length;
+    let frame = 0;
+    const play = () => {
+      cancelAnimationFrame(frame);
+      root.classList.remove("is-playing");
+      void root.offsetWidth; // restart the CSS animations
+      root.classList.add("is-armed", "is-playing");
+      if (replay) replay.hidden = true;
+      const started = performance.now();
+      const duration = steps * 650;
+      const tick = (now: number) => {
+        const progress = Math.min(1, (now - started) / duration);
+        if (timer) timer.textContent = String(Math.round(total * progress));
+        if (progress < 1) frame = requestAnimationFrame(tick);
+        else if (replay) replay.hidden = false;
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    root.classList.add("is-armed");
+    replay?.addEventListener("click", play);
+    onceInView(root, play);
+  });
+}
+
+/** Evals grid: dots fill in once, in order. */
+export function initEvals(): void {
+  document.querySelectorAll<HTMLElement>("[data-evals]").forEach((root) => {
+    if (reducedMotion()) return;
+    root.classList.add("is-armed");
+    onceInView(root, () => root.classList.add("is-playing"));
+  });
 }

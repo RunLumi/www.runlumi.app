@@ -18,6 +18,7 @@ interface Outcome { t: string; d: string; win: string }
 interface Shot { src: string; alt: string; caption: string }
 interface Offer { t: string; time: string; d: string; get: string; steps?: string }
 interface Qa { q: string; a: string }
+interface AgentStep { t: string; d: string; chips?: string[]; tool?: string; score?: number }
 
 const en = {
   lang: "en" as FdeLocale,
@@ -40,6 +41,25 @@ const en = {
       { t: "Proof, not promises", d: "Before-and-after numbers agreed with you, in four weeks." },
     ] as Pair[],
     sheetFoot: "Start with one task. Scale only what pays.",
+  },
+  agent: {
+    label: "An AI agent at work", tag: "Illustration", caseLine: "Case A-1042 · incoming email",
+    steps: [
+      { t: "Read", d: "The customer asks to move delivery to 12 December." },
+      { t: "Extract", d: "Fields pulled from the email", chips: ["Order A-1042", "New date 12/12", "Customer: Sen Trading"] },
+      { t: "Check", d: "Order found in the ERP · stock available · no fee", tool: "erp.find_order" },
+      { t: "Decide", d: "Confidence 0.97, above the 0.90 bar agreed with you", score: 97 },
+      { t: "Act", d: "ERP updated · reply sent to the customer", tool: "erp.update_order" },
+      { t: "Log", d: "Every step saved for review" },
+    ] as AgentStep[],
+    done: "Done in", seconds: "s", manual: "By hand: about 6 minutes",
+    exception: { t: "Case A-1043", d: "Amount doesn't match the invoice. Sent to Lan to approve." },
+    replay: "Replay",
+  },
+  evals: {
+    tag: "Illustration", title: "Tested on 100 real past cases before launch",
+    ok: "Handled correctly", human: "Sent to a person", result: "96 correct · 4 to a person · 0 wrong",
+    bar: "Go-live bar agreed with you: at least 95% correct, the rest to a person, none wrong.",
   },
   strip: { label: "Cloudjet Solutions, the company behind Lumi, has worked with", more: "See the full list" },
   outcomes: {
@@ -65,15 +85,16 @@ const en = {
     ] as Pair[],
   },
   images: {
-    note: "AI-generated illustration",
     manual: { src: "/fde/manual-work.jpg", alt: "A small-business desk covered in printed order lists, a highlighter, invoices and a laptop showing a spreadsheet.", caption: "Where the hours go: copying between files, chats and systems." },
     reconciliation: { src: "/fde/reconciliation.jpg", alt: "The packing corner of an online shop: parcels on shelves, a laptop and a checklist on a clipboard.", caption: "Matching parcels, orders and payouts by hand is a typical first task." },
-    session: { src: "/fde/working-session.jpg", alt: "Two people at a meeting table reviewing a hand-drawn process flow beside a laptop.", caption: "Week 1: we map the task with the people who do it." },
-  } as Record<"manual" | "reconciliation" | "session", Shot> & { note: string },
+    session: { src: "/fde/working-session.jpg", alt: "Two people at a meeting table reviewing a hand-drawn process flow beside a laptop.", caption: "Mapping the task on paper comes before any AI." },
+    pairing: { src: "/fde/engineer-pairing.jpg", alt: "An engineer with code on his laptop points at a spreadsheet while an operations colleague holds an invoice, in a busy back office.", caption: "The engineer sits at the desk where the work happens." },
+    approval: { src: "/fde/human-approval.jpg", alt: "A manager's hand about to tap an approve button on a phone, at a warehouse office desk.", caption: "Exceptions reach a person, on any device." },
+  } as Record<"manual" | "reconciliation" | "session" | "pairing" | "approval", Shot>,
   savings: {
     label: "Savings", title: "See what one task is worth.", body: "Enter your numbers. We check them together before any work starts.",
     cases: "Cases per month", before: "Minutes per case today", after: "Minutes per case with AI", cost: "Staff cost per hour (VND)",
-    hours: "Hours saved per month", money: "Cost saved per month", year: "a year", unit: "hours",
+    hours: "Hours saved per month", money: "Cost saved per month", year: "a year", unit: "hours", today: "Today", withAi: "With AI", perCase: "min per case",
     badge: "Illustration",
     caveat: "Illustrative arithmetic, not a customer result or a promise. It leaves out the cost of AI, review and running the system; we add those on the call.",
   },
@@ -138,6 +159,25 @@ const vi: typeof en = {
     ],
     sheetFoot: "Bắt đầu từ một việc. Chỉ mở rộng khi có lời.",
   },
+  agent: {
+    label: "Một AI agent đang làm việc", tag: "Minh họa", caseLine: "Ca A-1042 · email đến",
+    steps: [
+      { t: "Đọc", d: "Khách xin dời ngày giao sang 12/12." },
+      { t: "Trích xuất", d: "Thông tin lấy từ email", chips: ["Đơn A-1042", "Ngày mới 12/12", "Khách: Công ty Sen"] },
+      { t: "Kiểm tra", d: "Tìm thấy đơn trong ERP · còn hàng · không phát sinh phí", tool: "erp.find_order" },
+      { t: "Quyết định", d: "Độ tin cậy 0,97, trên ngưỡng 0,90 đã thống nhất với bạn", score: 97 },
+      { t: "Thực hiện", d: "Đã cập nhật ERP · đã trả lời khách", tool: "erp.update_order" },
+      { t: "Ghi nhận", d: "Mọi bước được lưu để kiểm tra lại" },
+    ],
+    done: "Xong trong", seconds: "giây", manual: "Làm tay: khoảng 6 phút",
+    exception: { t: "Ca A-1043", d: "Số tiền lệch hóa đơn. Đã chuyển chị Lan duyệt." },
+    replay: "Xem lại",
+  },
+  evals: {
+    tag: "Minh họa", title: "Thử trên 100 ca thật trước khi đưa vào dùng",
+    ok: "Xử lý đúng", human: "Chuyển người duyệt", result: "96 đúng · 4 chuyển người · 0 sai",
+    bar: "Ngưỡng đưa vào dùng đã thống nhất: ít nhất 95% đúng, còn lại chuyển người, không ca nào sai.",
+  },
   strip: { label: "Cloudjet Solutions, công ty phát triển Lumi, đã làm việc với", more: "Xem toàn bộ danh sách" },
   outcomes: {
     label: "AI hiệu quả ở đâu", title: "Bắt đầu từ nơi đội của bạn mất nhiều giờ nhất.",
@@ -162,15 +202,16 @@ const vi: typeof en = {
     ],
   },
   images: {
-    note: "Ảnh minh họa tạo bằng AI",
     manual: { src: "/fde/manual-work.jpg", alt: "Bàn làm việc của một doanh nghiệp nhỏ với danh sách đơn hàng in sẵn, bút dạ quang, hóa đơn và laptop mở bảng tính.", caption: "Thời gian trôi đi ở đâu: chép qua lại giữa file, tin nhắn và hệ thống." },
     reconciliation: { src: "/fde/reconciliation.jpg", alt: "Góc đóng gói của một shop online: kệ thùng hàng, laptop và danh sách kiểm tra trên bìa kẹp.", caption: "Đối chiếu kiện hàng, đơn và tiền về bằng tay là việc thường được chọn đầu tiên." },
-    session: { src: "/fde/working-session.jpg", alt: "Hai người bên bàn họp xem sơ đồ quy trình vẽ tay cạnh laptop.", caption: "Tuần 1: cùng người làm việc đó vẽ lại quy trình." },
+    session: { src: "/fde/working-session.jpg", alt: "Hai người bên bàn họp xem sơ đồ quy trình vẽ tay cạnh laptop.", caption: "Vẽ lại quy trình trên giấy, trước khi đụng tới AI." },
+    pairing: { src: "/fde/engineer-pairing.jpg", alt: "Kỹ sư mở mã nguồn trên laptop, chỉ vào bảng tính trong khi đồng nghiệp vận hành cầm hóa đơn, tại một văn phòng đông người.", caption: "Kỹ sư ngồi ngay tại bàn nơi công việc diễn ra." },
+    approval: { src: "/fde/human-approval.jpg", alt: "Tay người quản lý sắp bấm nút duyệt trên điện thoại, tại bàn làm việc trong kho hàng.", caption: "Ngoại lệ được chuyển tới người duyệt, trên mọi thiết bị." },
   },
   savings: {
     label: "Tiết kiệm", title: "Xem một việc đáng giá bao nhiêu.", body: "Nhập số liệu của bạn. Chúng ta kiểm tra lại cùng nhau trước khi bắt tay làm.",
     cases: "Số ca mỗi tháng", before: "Phút mỗi ca hiện nay", after: "Phút mỗi ca khi có AI", cost: "Chi phí nhân sự mỗi giờ (VND)",
-    hours: "Giờ tiết kiệm mỗi tháng", money: "Chi phí tiết kiệm mỗi tháng", year: "mỗi năm", unit: "giờ",
+    hours: "Giờ tiết kiệm mỗi tháng", money: "Chi phí tiết kiệm mỗi tháng", year: "mỗi năm", unit: "giờ", today: "Hiện nay", withAi: "Có AI", perCase: "phút mỗi ca",
     badge: "Minh họa",
     caveat: "Phép tính minh họa, không phải kết quả khách hàng hay cam kết. Chưa trừ chi phí AI, kiểm tra và vận hành; những khoản này chúng ta tính cùng nhau trong buổi trao đổi.",
   },
