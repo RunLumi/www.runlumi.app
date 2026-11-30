@@ -152,7 +152,9 @@ export function eventCard(facts: EventFacts): Record<string, unknown> | null {
       const lead = facts.lead;
       if (!lead) return null;
       const title = facts.kind === "lead_inbound" ? `Lead mới từ website: ${lead.company}` : facts.kind === "lead_referred" ? `Lead được giới thiệu: ${lead.company}` : `Lead mới: ${lead.company}`;
-      return card(title, facts.kind === "lead_created" ? "blue" : "orange", [["Công ty", text(lead.company)], ["Nguồn", label("vi", "channel", lead.channel)], ["Trạng thái", text(lead.status)], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"]], footer(facts), leadLink(lead));
+      // FDE bookings carry the triage call time (Vietnam time) so the team can plan who joins.
+      const meeting: Field[] = typeof body.meeting_at === "string" && !Number.isNaN(Date.parse(body.meeting_at)) ? [["Lịch gọi FDE (30 phút)", vnTime(body.meeting_at)]] : [];
+      return card(title, facts.kind === "lead_created" ? "blue" : "orange", [["Công ty", text(lead.company)], ["Nguồn", label("vi", "channel", lead.channel)], ["Trạng thái", text(lead.status)], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ...meeting], footer(facts), leadLink(lead));
     }
     case "lead_assigned":
       return facts.lead ? card(`Đã giao Lead: ${facts.lead.company}`, "indigo", [["Công ty", text(facts.lead.company)], ["Từ", facts.ownerFrom ? text(facts.ownerFrom) : "Chưa phân công"], ["Cho", text(facts.ownerTo ?? "—")]], footer(facts), leadLink(facts.lead)) : null;

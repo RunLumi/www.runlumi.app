@@ -1,0 +1,21 @@
+---
+// The organisations Cloudjet (the company behind Lumi) has worked with, as
+// type-set names (or an approved logo). "strip" is the compact row under the
+// FDE hero; "grid" is the full list on /fde/clients.
+import { fdeClients } from "../../data/fde-clients";
+
+interface Props { variant: "strip" | "grid"; label?: string; limit?: number }
+const { variant, label, limit } = Astro.props;
+const clients = limit ? fdeClients.slice(0, limit) : fdeClients;
+---
+{clients.length > 0 && (
+  <ul class:list={["fde-clients", `fde-clients-${variant}`]} aria-label={label}>
+    {clients.map((client) => (
+      <li class="fde-client">
+        {client.logo
+          ? <img src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} loading="lazy" decoding="async" />
+          : <span class="fde-client-name" translate="no">{client.name}</span>}
+      </li>
+    ))}
+  </ul>
+)}

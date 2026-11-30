@@ -1,0 +1,178 @@
+// Browser enhancements for /fde: the open-time picker, in-place submission of
+// the booking form, and the savings calculator. Everything here is optional:
+// without JavaScript the form posts to /fde/book and the calculator shows its
+// worked example.
+
+interface SlotJson { start: string; date: string; time: string }
+interface BookJson { ok: boolean; when?: string; email?: string; invite?: "sent" | "failed"; errors?: Record<string, string>; copy?: Record<string, string> }
+
+const ZONE = "Asia/Ho_Chi_Minh";
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, text?: string): HTMLElementTagNameMap[K] {
+  const node = Object.assign(document.createElement(tag), props);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/** appendChild for several nodes (Worker types shadow DOM `append`). */
+function add(parent: HTMLElement, ...children: HTMLElement[]): void {
+  for (const child of children) parent.appendChild(child);
+}
+
+function fields(root: HTMLElement): (HTMLInputElement | HTMLSelectElement)[] {
+  return [...root.querySelectorAll("input, select")] as (HTMLInputElement | HTMLSelectElement)[];
+}
+
+function dayLabel(date: string, lang: string): { weekday: string; day: string } {
+  const at = new Date(`${date}T05:00:00Z`);
+  const locale = lang === "vi" ? "vi-VN" : "en-GB";
+  return {
+    weekday: new Intl.DateTimeFormat(locale, { timeZone: ZONE, weekday: "short" }).format(at),
+    day: new Intl.DateTimeFormat(locale, { timeZone: ZONE, day: "numeric", month: "short" }).format(at),
+  };
+}
+
+function setupPicker(form: HTMLFormElement): { refresh: () => Promise<void> } {
+  const lang = form.dataset.lang ?? "en";
+  const picker = form.querySelector<HTMLElement>("[data-picker]")!;
+  const manual = form.querySelector<HTMLElement>("[data-manual]")!;
+  const status = form.querySelector<HTMLElement>("[data-picker-status]")!;
+  const days = form.querySelector<HTMLElement>("[data-days]")!;
+  const times = form.querySelector<HTMLElement>("[data-times]")!;
+  const chosen = form.querySelector<HTMLElement>("[data-chosen]")!;
+  const slotInput = form.querySelector<HTMLInputElement>("[data-slot-input]")!;
+  const noSlots = form.querySelector<HTMLElement>("[data-no-slots]")!;
+  const texts = JSON.parse(form.dataset.texts ?? "{}") as Record<string, string>;
+  let byDay = new Map<string, SlotJson[]>();
+
+  const select = (slot: SlotJson) => {
+    slotInput.value = slot.start;
+    times.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.start === slot.start)));
+    const { weekday, day } = dayLabel(slot.date, lang);
+    chosen.hidden = false;
+    chosen.textContent = `${texts.chosen ?? ""}: ${weekday} ${day}, ${slot.time} (GMT+7)`;
+    form.querySelector<HTMLElement>('[data-error-for="slot"]')!.hidden = true;
+  };
+  const showDay = (date: string) => {
+    days.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.date === date)));
+    times.replaceChildren(...(byDay.get(date) ?? []).map((slot) => {
+      const button = el("button", { type: "button", className: "fde-time" }, slot.time);
+      button.dataset.start = slot.start;
+      button.setAttribute("aria-pressed", String(slotInput.value === slot.start));
+      button.addEventListener("click", () => select(slot));
+      return button;
+    }));
+  };
+  const refresh = async () => {
+    picker.hidden = false;
+    status.hidden = false;
+    try {
+      const response = await fetch("/api/fde/availability", { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error(String(response.status));
+      const data = await response.json() as { slots: SlotJson[] };
+      byDay = new Map();
+      for (const slot of data.slots) byDay.set(slot.date, [...(byDay.get(slot.date) ?? []), slot]);
+      if (!data.slots.length) { picker.hidden = true; noSlots.hidden = false; manual.hidden = true; return; }
+      manual.hidden = true;
+      fields(manual).forEach((field) => { field.value = ""; field.disabled = true; });
+      status.hidden = true;
+      days.replaceChildren(...[...byDay.keys()].map((date) => {
+        const { weekday, day } = dayLabel(date, lang);
+        const button = el("button", { type: "button", className: "fde-day" });
+        button.dataset.date = date;
+        add(button, el("span", { className: "fde-day-week" }, weekday), el("span", { className: "fde-day-date" }, day), el("span", { className: "fde-day-count" }, `${byDay.get(date)!.length} ${texts.open ?? ""}`.trim()));
+        button.setAttribute("aria-label", `${weekday} ${day}, ${byDay.get(date)!.length} ${texts.open ?? ""}`.trim());
+        button.addEventListener("click", () => showDay(date));
+        return button;
+      }));
+      const keep = slotInput.value && [...byDay.values()].flat().find((slot) => slot.start === slotInput.value);
+      if (keep) { showDay(keep.date); select(keep); } else { slotInput.value = ""; chosen.hidden = true; showDay([...byDay.keys()][0]); }
+    } catch {
+      picker.hidden = true;
+      manual.hidden = false;
+      fields(manual).forEach((field) => { field.disabled = false; });
+      const hint = manual.querySelector<HTMLElement>(".fde-hint");
+      if (hint && texts.loadFailed) hint.textContent = texts.loadFailed;
+    }
+  };
+  return { refresh };
+}
+
+function showErrors(form: HTMLFormElement, errors: Record<string, string>, copy: Record<string, string>) {
+  form.querySelectorAll<HTMLElement>("[data-error-for]").forEach((node) => { node.hidden = true; });
+  form.querySelectorAll("[aria-invalid]").forEach((node) => node.removeAttribute("aria-invalid"));
+  let first: HTMLElement | null = null;
+  for (const [field, message] of Object.entries(copy)) {
+    if (field === "form") continue;
+    const node = form.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+    if (node) { node.textContent = message; node.hidden = false; }
+    const input = form.querySelector<HTMLElement>(`[name="${field}"]:not([type="hidden"])`);
+    if (input) { input.setAttribute("aria-invalid", "true"); first ??= input; }
+    if (field === "slot") first ??= form.querySelector<HTMLElement>(".fde-day, .fde-time, #bk-date");
+  }
+  const alert = form.querySelector<HTMLElement>("[data-form-alert]")!;
+  alert.textContent = copy.form ?? copy.summary ?? "";
+  alert.hidden = !alert.textContent;
+  (first ?? alert).focus?.();
+  if (!first) alert.scrollIntoView({ block: "center" });
+  void errors;
+}
+
+function showResult(form: HTMLFormElement, data: BookJson) {
+  const copy = data.copy ?? {};
+  const panel = el("section", { className: "fde-result sheet", tabIndex: -1 });
+  panel.setAttribute("aria-live", "polite");
+  const mark = el("p", { className: "fde-result-mark" }, "✓");
+  mark.setAttribute("aria-hidden", "true");
+  add(panel, mark, el("h3", {}, copy.title ?? ""), el("p", { className: "fde-result-lead" }, copy.lead ?? ""));
+  if (data.invite === "failed" && copy.inviteFailed) add(panel, el("p", { className: "fde-result-warn" }, copy.inviteFailed));
+  add(panel, el("p", { className: "fde-hint" }, copy.reminders ?? ""));
+  form.replaceWith(panel);
+  panel.focus();
+}
+
+export function initBookingForms(): void {
+  document.querySelectorAll<HTMLFormElement>("form[data-fde-form]").forEach((form) => {
+    const picker = setupPicker(form);
+    void picker.refresh();
+    const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
+    const idle = submit.textContent ?? "";
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      submit.textContent = submit.dataset.busy ?? idle;
+      try {
+        const response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+        const data = await response.json() as BookJson;
+        if (data.ok) { showResult(form, data); return; }
+        showErrors(form, data.errors ?? {}, data.copy ?? {});
+        if (data.errors?.slot) await picker.refresh();
+      } catch {
+        const copy = JSON.parse(form.dataset.errors ?? "{}") as Record<string, string>;
+        showErrors(form, {}, { form: copy.server ?? "" });
+      } finally {
+        if (form.isConnected) { submit.disabled = false; submit.textContent = idle; }
+      }
+    });
+  });
+}
+
+/** The economics calculator: cases × (before − after) ÷ 60. */
+export function initCalculators(): void {
+  document.querySelectorAll<HTMLElement>("[data-calc]").forEach((root) => {
+    const lang = root.dataset.lang === "vi" ? "vi-VN" : "en-GB";
+    const read = (name: string) => Math.max(0, Number(root.querySelector<HTMLInputElement>(`[name="${name}"]`)?.value ?? 0) || 0);
+    const out = root.querySelector<HTMLElement>("[data-calc-hours]")!;
+    const formula = root.querySelector<HTMLElement>("[data-calc-formula]")!;
+    const unit = root.dataset.unit ?? "";
+    const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+    const update = () => {
+      const cases = read("cases"); const before = read("before"); const after = read("after");
+      const hours = Math.max(0, cases * (before - after) / 60);
+      out.textContent = `~${number.format(Math.round(hours))}`;
+      formula.textContent = `${number.format(cases)} × (${number.format(before)} − ${number.format(after)}) ÷ 60 ≈ ${number.format(hours)} ${unit}`;
+    };
+    root.querySelectorAll("input").forEach((input) => input.addEventListener("input", update));
+    update();
+  });
+}

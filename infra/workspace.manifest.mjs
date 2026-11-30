@@ -36,6 +36,11 @@ export const manifest = {
       { binding: "FILES", name: "lumi-job-files" },
       { binding: "BLOG_MEDIA", name: "lumi-blog-media" },
     ],
+    // Production only: staging has no email binding, so it never emails anyone.
+    email: {
+      comment: "Cloudflare Email Service (runlumi.app is onboarded for sending): FDE booking\ninvitations, reminders and cancellations only, from hi@runlumi.app.\nSending to any address needs the Workers Paid plan. See docs/fde/README.md.",
+      bindings: [{ name: "EMAIL", allowedSenders: ["hi@runlumi.app"] }],
+    },
   },
   staging: {
     name: "lumi-workspace-app-staging",

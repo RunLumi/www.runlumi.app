@@ -1,0 +1,62 @@
+---
+// Shared frame for every /fde page: the glass header (FDE navigation, language
+// switch, "Book a call") and the company footer.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CompanyFooter from "../CompanyFooter.astro";
+import PublicIcon from "../PublicIcon.astro";
+import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
+import "../../styles/fde.css";
+
+interface Props {
+  lang: FdeLocale; title: string; description: string; canonicalPath: string;
+  alternateEnPath?: string | null; alternateViPath?: string | null; noIndex?: boolean; current?: "page" | "clients";
+}
+const { lang, title, description, canonicalPath, alternateEnPath = null, alternateViPath = null, noIndex = false, current } = Astro.props;
+const c = fdeContent[lang];
+const vi = lang === "vi";
+const page = fdeRoutes.page[lang];
+const onPage = current === "page";
+const anchor = (id: string) => (onPage ? `#${id}` : `${page}#${id}`);
+const links = [
+  { href: anchor("how"), label: c.nav.how },
+  { href: anchor("example"), label: c.nav.example },
+  { href: anchor("pilot"), label: c.nav.pilot },
+  { href: fdeRoutes.clients[lang], label: c.nav.clients, current: current === "clients" },
+];
+const other = vi ? "en" : "vi";
+const otherPath = (vi ? alternateEnPath : alternateViPath) ?? fdeRoutes.page[other];
+---
+<BaseLayout lang={lang} title={title} description={description} canonicalPath={canonicalPath} alternateEnPath={alternateEnPath} alternateViPath={alternateViPath} noIndex={noIndex}>
+  <header class="site-header fde-header">
+    <div class="shell header-inner glass">
+      <a class="brand fde-brand" href={page} aria-label={vi ? "Lumi FDE, trang chính" : "Lumi FDE home"}>
+        <img class="brand-mark" src="/brand/lumi-fulltext.svg" alt="Lumi" width="196" height="100" /><span class="fde-brand-tag">FDE</span>
+      </a>
+      <nav class="main-nav" aria-label={c.nav.label}>{links.map((link) => <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>)}</nav>
+      <div class="header-actions">
+        <a class="language-link" href={otherPath} lang={other} aria-label={vi ? "Read in English" : "Đọc bằng tiếng Việt"}>{other.toUpperCase()}</a>
+        <a class="button button-sm" href={anchor("book")}>{c.nav.book}</a>
+        <details class="mobile-menu">
+          <summary aria-label={vi ? "Menu điều hướng" : "Navigation menu"}><PublicIcon name="menu" size={24} /></summary>
+          <nav class="mobile-nav" aria-label={vi ? "Điều hướng trên di động" : "Mobile navigation"}>
+            {links.map((link) => <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>)}
+            <a href={anchor("book")}>{c.nav.book}</a>
+            <a href={vi ? "/vi" : "/"}>{vi ? "Trang chủ Lumi" : "Lumi home"}</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="fde-main">
+    <slot />
+  </main>
+  <CompanyFooter lang={lang} />
+  <script>
+    document.querySelectorAll<HTMLDetailsElement>(".fde-header .mobile-menu").forEach((menu) => {
+      menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => { menu.open = false; }));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary")?.focus(); }
+      });
+    });
+  </script>
+</BaseLayout>

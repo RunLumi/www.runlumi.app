@@ -1,0 +1,87 @@
+# FDE page and triage-call booking
+
+`/fde` and `/vi/fde` explain Lumi's forward-deployed engineering (FDE) service
+and let a business book a 30-minute triage call. `/fde/clients` lists the
+organisations Cloudjet Solutions (the company behind Lumi) has worked with.
+Copy comes from the "Lumi FDE / Kỹ thuật gắn với kết quả" customer deck
+(11.2026): `src/data/fde.ts`, `src/data/fde-form.ts`.
+
+## What happens when someone books
+
+1. The visitor picks an open slot (Vietnam time) and answers a short form. The
+   form works without JavaScript; with it, open times load from
+   `GET /api/fde/availability` and the form submits in place.
+2. `POST /fde/book` (or `/vi/fde/book`) checks the origin, validates, and in
+   **one D1 transaction** writes:
+   - an unassigned CRM **lead** (`crm_lead_records`: source `inbound_web`,
+     playbook `lumi-solution`, next step = the call, due on the call date, so
+     it also appears on the CRM calendar);
+   - the website-enquiry row (`crm_inbound`, source `runlumi.app/fde`);
+   - a `lead_inbound` event, which the Lark bot announces to the sales group
+     with the call time (no phone numbers or emails in Lark);
+   - the booking (`fde_bookings`). A unique index on confirmed slots makes a
+     double booking impossible.
+3. After the commit, the invitation goes out from `hi@runlumi.app` with an
+   `invite.ics` (METHOD:REQUEST) so it lands in the person's calendar. It
+   contains a private manage link (only its SHA-256 is stored) to cancel. The
+   link is in the email body only, never in the calendar entry.
+4. The ten-minute cron (`src/worker.ts`, `src/lib/fde/reminders.ts`) sends a
+   reminder the day before (26 to 3 hours ahead) and one an hour before
+   (70 to 10 minutes ahead), and retries invitations that failed for a reason
+   that can fix itself or were interrupted mid-request (three attempts at
+   most). Retried invitations carry no manage link (it is not stored); the
+   person can reply to the email to change the time. Each send is claimed first,
+   so overlapping runs never send twice; a claim left in `sending` is not
+   retried automatically.
+5. Cancelling from the manage link frees the slot, emails a calendar
+   cancellation (METHOD:CANCEL), adds a note to the lead (announced in Lark)
+   and changes the lead's next step.
+
+The team assigns the lead from the Leads board like any website enquiry and
+joins the call. Booking does not assign an owner or confirm a commercial
+relationship.
+
+## Configuration
+
+| Item | Where | Notes |
+| --- | --- | --- |
+| `EMAIL` | `wrangler.jsonc` `send_email` | Cloudflare Email Service; runlumi.app is onboarded. Sender locked to `hi@runlumi.app`. Sending to any address needs the Workers Paid plan. Not inherited by `env.staging`, so staging never emails. |
+| `FDE_MEETING_URL` | Worker variable (optional) | An https video room (for example a permanent Lark or Google Meet room) placed in the invitation and reminders. Without it, emails say the engineer will send the link before the call. |
+| Slot rules | `src/lib/fde/slots.ts` | Mon–Fri 09:00–11:30 and 14:00–16:30 Vietnam time, 30 minutes, 12 hours' notice, 21 days ahead, at most 4 calls a day. |
+| Closed days | `CLOSED_DATES` in `slots.ts` | Fixed holidays are built in (1/1, 30/4, 1/5, 1–2/9). **Add Tết, Hùng Kings' day and company days off each year.** |
+| Limits | `src/lib/fde/booking.ts` | 5 bookings per connection per Vietnam day (IPv6 counted per /64); 8 bookings per hour site-wide; 2 future bookings per email address; honeypot field. There is no email verification or CAPTCHA yet: if the form is abused, add Turnstile or hold bookings until the emailed link is confirmed. |
+
+Migration `0060_fde_bookings.sql` is additive. Production applies it through
+`npm run release` after merge.
+
+## Client list rule
+
+`src/data/fde-clients.ts` may only contain organisations whose relationship is
+already public (with the source and date checked) or for which the client gave
+written permission. The current 19 names are the list Cloudjet publishes on
+https://cjs.vn/products/crm/ (checked 2026-11-30). The page says they worked
+with Cloudjet, not that they are FDE results. Names are typeset; to show a
+logo, add the approved file under `public/clients/` and set `logo` (a test
+checks the file exists). Publish a result only when the client agrees and the
+numbers were measured together.
+
+## Data and privacy
+
+- `fde_bookings` keeps the name, email and company needed to send the
+  invitation and reminders, plus a hashed IP and day for rate limiting. The
+  lead keeps the rest (role, optional phone, workflow, volume, systems) under
+  the CRM's existing access rules.
+- Consent text version: `CONSENT_VERSION` in `booking.ts`, recorded as the
+  lead's consent evidence. A previous do-not-contact match (phone or email)
+  is flagged on the lead for the team; the person has just asked for this call.
+- Emails print the person's name only after removing links, and never include
+  their answers.
+
+## Checks
+
+- `tests/fde-booking.test.ts`: slots, calendar files, email errors and retry
+  rules, the booking transaction, races and limits, cancellation, reminders,
+  the Lark card and the client-list rule.
+- Before relying on delivery, book one call with a mailbox you control, and
+  check that it arrives as a calendar invitation in Gmail and Outlook, that
+  the reminder arrives, and that cancelling removes the event.

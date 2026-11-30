@@ -1,0 +1,37 @@
+---
+// The no-JavaScript outcome of submitting the booking form: either the
+// confirmation, or the form again with the person's answers and the errors.
+import FdeShell from "./FdeShell.astro";
+import BookingForm from "./BookingForm.astro";
+import PublicIcon from "../PublicIcon.astro";
+import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
+import { fdeFormContent } from "../../data/fde-form";
+import type { BookOutcome } from "../../lib/fde/handlers";
+
+interface Props { lang: FdeLocale; outcome: Exclude<BookOutcome, { kind: "response" }> }
+const { lang, outcome } = Astro.props;
+const c = fdeContent[lang];
+const r = fdeFormContent[lang].result;
+const title = outcome.kind === "booked" ? `${r.title} | Lumi FDE` : `${fdeFormContent[lang].form.title} | Lumi FDE`;
+---
+<FdeShell lang={lang} title={title} description={c.meta.description} canonicalPath={lang === "vi" ? "/vi/fde/book" : "/fde/book"} noIndex>
+  <section class="shell fde-section fde-book-page" id="book" aria-labelledby="fde-book-title">
+    {outcome.kind === "booked" ? (
+      <div class="fde-result sheet">
+        <p class="fde-result-mark" aria-hidden="true">✓</p>
+        <h1 id="fde-book-title">{r.title}</h1>
+        <p class="fde-result-lead">{r.lead(outcome.when, outcome.email)}</p>
+        {outcome.invite === "failed" && <p class="fde-result-warn">{r.inviteFailed(outcome.email)}</p>}
+        <p class="fde-hint">{r.reminders}</p>
+        <h2 class="fde-result-next">{r.next}</h2>
+        <ol>{c.book.prep.items.map((item) => <li>{item}</li>)}</ol>
+        <a class="text-link" href={fdeRoutes.page[lang]}>{r.back}<PublicIcon name="arrow" size={18} /></a>
+      </div>
+    ) : (
+      <div class="fde-book-grid">
+        <div class="fde-book-side"><h1 id="fde-book-title" class="fde-book-title">{c.book.title}</h1><p class="fde-book-body">{c.book.body}</p></div>
+        <BookingForm lang={lang} values={outcome.values} errors={outcome.errors} date={outcome.date} time={outcome.time} />
+      </div>
+    )}
+  </section>
+</FdeShell>

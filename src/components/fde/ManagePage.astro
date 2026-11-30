@@ -1,0 +1,39 @@
+---
+// The private manage link from the confirmation email: see the booking and
+// cancel it. Rebooking is cancel + pick a new slot on /fde.
+import FdeShell from "./FdeShell.astro";
+import PublicIcon from "../PublicIcon.astro";
+import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
+import { fdeFormContent } from "../../data/fde-form";
+import type { ManageOutcome } from "../../lib/fde/handlers";
+
+interface Props { lang: FdeLocale; outcome: Extract<ManageOutcome, { kind: "view" }> }
+const { lang, outcome } = Astro.props;
+const m = fdeFormContent[lang].manage;
+const c = fdeContent[lang];
+const { booking, message, canCancel } = outcome;
+const notice = message ? m[message] : "";
+---
+<FdeShell lang={lang} title={`${m.title} | Lumi FDE`} description={c.meta.description} canonicalPath={fdeRoutes.page[lang]} noIndex>
+  <section class="shell fde-section fde-manage" aria-labelledby="fde-manage-title">
+    <div class="fde-result sheet">
+      <h1 id="fde-manage-title">{m.title}</h1>
+      {notice && <p class:list={["fde-manage-notice", { "fde-result-warn": message !== "cancelled_ok" }]} role="status">{notice}</p>}
+      {booking && (
+        <dl class="fde-manage-facts">
+          <div><dt>{m.when}</dt><dd>{booking.when}</dd></div>
+          <div><dt>{m.company}</dt><dd>{booking.company}</dd></div>
+          <div><dt>{m.status}</dt><dd>{booking.status === "confirmed" ? m.confirmed : m.cancelled}</dd></div>
+        </dl>
+      )}
+      {canCancel && (
+        <form method="post" class="fde-manage-form">
+          <p class="fde-hint">{m.cancelHint}</p>
+          <button class="button fde-button-quiet" type="submit">{m.cancel}</button>
+          <p class="fde-hint">{m.reschedule}</p>
+        </form>
+      )}
+      <a class="text-link" href={`${fdeRoutes.page[lang]}#book`}>{m.rebook}<PublicIcon name="arrow" size={18} /></a>
+    </div>
+  </section>
+</FdeShell>

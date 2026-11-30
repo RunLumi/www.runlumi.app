@@ -78,6 +78,12 @@ export function generate(m = manifest) {
     `  "observability": {`,
     `    "enabled": ${json(m.observability.enabled)}`,
     `  },`,
+    ...(p.email ? [
+      comment(p.email.comment, "  "),
+      `  "send_email": [`,
+      p.email.bindings.map((item) => `    {\n      "name": ${json(item.name)},\n      "allowed_sender_addresses": ${json(item.allowedSenders)}\n    }`).join(",\n"),
+      `  ],`,
+    ] : []),
     `  "d1_databases": [`,
     d1(p.d1, "    "),
     `  ],`,
