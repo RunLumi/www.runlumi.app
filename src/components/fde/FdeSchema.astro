@@ -33,7 +33,7 @@ const service = {
   "@type": "Service", "@id": serviceId, name: "Lumi FDE",
   alternateName: vi ? ["Kỹ sư đồng hành triển khai AI", "Forward-deployed engineering"] : ["Forward-deployed engineering", "Forward-deployed AI engineers"],
   serviceType: vi ? "Triển khai AI cho vận hành doanh nghiệp" : "AI implementation for business operations",
-  description: c.meta.description, url: fdeUrl, provider: { "@id": orgId }, areaServed, availableLanguage: ["vi", "en"],
+  description: c.meta.description, url: fdeUrl, provider: { "@id": orgId }, areaServed,
   hasOfferCatalog: {
     "@type": "OfferCatalog", name: c.offers.title,
     itemListElement: c.offers.items.map((offer) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: offer.t, description: `${offer.time}. ${offer.d}` } })),
