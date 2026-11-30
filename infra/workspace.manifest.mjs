@@ -21,6 +21,7 @@ export const manifest = {
       FINANCE_LIVE_ENABLED: { value: "true", comment: "Company data remains unavailable until Super Admin completes book setup." },
       WORKSPACE_RESTORE_MODE: { value: "false" },
       WORKSPACE_PASSKEY_REQUIRED: { value: "true", comment: "R-08 passkey and anti-phishing enforcement, on from round 2 (founder, 2026-10-30).\nA person without a passkey creates one on the way in; see docs/workspace/security.md." },
+      FDE_MEETING_URL: { value: "https://meet.google.com/ecr-cqom-fcj", comment: "Video room in FDE triage-call invitations and reminders (owner, 2026-11-30). See docs/fde/README.md." },
     },
     routes: ["runlumi.app/*", "www.runlumi.app/*", "landing.runlumi.app/*"],
     zone: "runlumi.app",
