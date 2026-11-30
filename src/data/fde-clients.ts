@@ -7,13 +7,24 @@
 // Cloudjet. They are not FDE engagements or results, and the page says so.
 //
 // Logos are the ones Cloudjet shows on that page; a test checks each file exists.
+// Four more (BAGA, HotPrint, VICHEM, PrintUp) were confirmed by the owner.
 
 export interface FdeClient {
   name: string;
-  logo?: { src: string; width: number; height: number };
+  logo?: { src: string; width: number; height: number; /** Light artwork shown as a dark single-colour mark on white. */ dark?: boolean };
   /** Where the relationship is published, or who gave written permission. */
-  basis: { kind: "published" | "written_permission"; ref: string; checkedOn: string };
+  basis: { kind: "published" | "written_permission" | "owner_confirmed"; ref: string; checkedOn: string };
 }
+
+// Confirmed as clients by the owner in chat on 2026-11-30, with the request to
+// list them; logos copied from each company's own website header that day.
+const ownerConfirmed = { kind: "owner_confirmed", ref: "Owner instruction in the Lumi build session, 2026-11-30", checkedOn: "2026-11-30" } as const;
+const recent: FdeClient[] = [
+  { name: "BAGA", logo: { src: "/clients/baga.png", width: 116, height: 48, dark: true }, basis: ownerConfirmed },
+  { name: "HotPrint", logo: { src: "/clients/hotprint.png", width: 221, height: 48 }, basis: ownerConfirmed },
+  { name: "VICHEM", logo: { src: "/clients/vichem.png", width: 175, height: 48 }, basis: ownerConfirmed },
+  { name: "PrintUp", logo: { src: "/clients/printup.png", width: 110, height: 48 }, basis: ownerConfirmed },
+];
 
 const cloudjet = { kind: "published", ref: "https://cjs.vn/products/crm/ (\"Một số doanh nghiệp đã làm việc với Cloudjet\")", checkedOn: "2026-11-30" } as const;
 
@@ -27,8 +38,9 @@ const logos: Record<string, [file: string, width: number]> = {
   "Genco3": ["genco3.webp", 78], "Biti's": ["bitis.png", 102], "Domino": ["domino.webp", 48],
 };
 
-export const fdeClients: readonly FdeClient[] = Object.entries(logos).map(([name, [file, width]]) => ({
-  name, logo: { src: `/clients/${file}`, width, height: 48 }, basis: cloudjet,
-}));
+export const fdeClients: readonly FdeClient[] = [
+  ...recent,
+  ...Object.entries(logos).map(([name, [file, width]]) => ({ name, logo: { src: `/clients/${file}`, width, height: 48 }, basis: cloudjet })),
+];
 
 export const fdeClientsSource = { label: "cjs.vn", href: "https://cjs.vn/products/crm/", checkedOn: "2026-11-30" } as const;

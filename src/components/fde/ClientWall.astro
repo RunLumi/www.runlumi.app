@@ -13,7 +13,7 @@ const clients = limit ? fdeClients.slice(0, limit) : fdeClients;
     {clients.map((client) => (
       <li class="fde-client">
         {client.logo
-          ? <img src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} loading="lazy" decoding="async" />
+          ? <img class:list={[{ "is-dark": client.logo.dark }]} src={client.logo.src} alt={client.name} width={client.logo.width} height={client.logo.height} loading="lazy" decoding="async" />
           : <span class="fde-client-name" translate="no">{client.name}</span>}
       </li>
     ))}

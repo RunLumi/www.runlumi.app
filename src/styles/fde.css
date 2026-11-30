@@ -404,3 +404,6 @@
 /* Photographs inside a section header column. */
 .fde-head-photo { margin-top: 28px; }
 .fde-head-photo img { aspect-ratio: 4 / 3; }
+
+/* Light logo artwork shown as a dark single-colour mark. */
+.fde-client img.is-dark { filter: brightness(0); }
