@@ -7,8 +7,6 @@
 
 export type FdeLocale = "en" | "vi";
 
-export const fdePlaybookSource = "https://www.ycombinator.com/library/Mt-the-fde-playbook-for-ai-startups-with-bob-mcgrew";
-
 export const fdeRoutes = {
   page: { en: "/fde", vi: "/vi/fde" },
   clients: { en: "/fde/clients", vi: "/vi/fde/clients" },
@@ -27,10 +25,10 @@ const en = {
     title: "AI that saves your team time and money | Lumi FDE",
     description: "Lumi engineers apply AI to one costly manual task in your business, on the software you already use, and measure the hours and cost saved before you scale. Book a 30-minute call.",
   },
-  nav: { playbook: "Playbook", outcomes: "Outcomes", savings: "Savings", clients: "Clients", book: "Book a call", label: "FDE page" },
+  nav: { playbook: "How we work", outcomes: "Outcomes", savings: "Savings", clients: "Clients", book: "Book a call", label: "FDE page" },
   hero: {
     eyebrow: "Lumi FDE · AI applied to real work",
-    trend: "The forward-deployed AI playbook, applied to your business",
+    trend: "A Lumi engineer works beside your team until it runs",
     lines: ["Less manual work.", "Lower cost per task.", "Proven before you scale."],
     body: "Our engineers put AI to work on one task your team repeats every day, on the software you already use, and measure the time and cost saved with you.",
     primary: "Book a 30-minute call", secondary: "Who we have worked with",
@@ -56,17 +54,15 @@ const en = {
     caveat: "Examples of where we usually start, not customer results.",
   },
   playbook: {
-    label: "The 2026 playbook", title: "How AI actually gets into daily work.",
-    body: "AI is improving far faster than businesses can put it to use; the savings sit in that gap. Closing it takes engineers fitting AI to how your team really works. That is the forward-deployed model, pioneered at Palantir and now the dominant way AI-agent startups work.",
-    stat: { n: "100+", d: "Y Combinator startups hiring forward-deployed engineers, up from almost none three years earlier." },
+    label: "How we work", title: "How AI actually gets into daily work.",
+    body: "AI is improving faster than most businesses can put it to use. The savings come from fitting it to how your team really works. That is what FDE means: forward-deployed engineering, where a Lumi engineer works beside your team until the solution runs.",
     principles: [
       { t: "Sit where the work happens", d: "An engineer works beside the people doing the task, not from a slide deck." },
-      { t: "Pick a problem leaders care about", d: "Start with a task that matters to the business, or the change won't last." },
-      { t: "Gravel road first, then pave it", d: "A rough working version on real cases in weeks. Harden only what proves its value." },
-      { t: "Demo on real data, on a date", d: "Progress shown to decision-makers on a fixed date, then rolled out." },
-      { t: "Watch cost per outcome fall", d: "The number that matters: what each finished case costs, month after month." },
+      { t: "Start where it matters", d: "We start with a task your leadership cares about, so the change lasts." },
+      { t: "Working version first, polish later", d: "A version that runs on your real cases within weeks. We only polish what proves its value." },
+      { t: "Results on a set date", d: "You see it working on your own data on a date we agree, before any wider rollout." },
+      { t: "Cost per case keeps falling", d: "We track what each finished case costs, month after month." },
     ] as Pair[],
-    source: "Adapted from “The FDE Playbook for AI Startups” with Bob McGrew, Y Combinator’s Lightcone podcast.",
   },
   images: {
     note: "AI-generated illustration",
@@ -126,10 +122,10 @@ const vi: typeof en = {
     title: "AI giúp đội ngũ tiết kiệm thời gian và chi phí | Lumi FDE",
     description: "Kỹ sư Lumi đưa AI vào một việc thủ công tốn kém của doanh nghiệp, trên phần mềm bạn đang dùng, và đo số giờ, chi phí tiết kiệm được trước khi mở rộng. Đặt lịch trao đổi 30 phút.",
   },
-  nav: { playbook: "Cách làm 2026", outcomes: "Hiệu quả", savings: "Tiết kiệm", clients: "Khách hàng", book: "Đặt lịch", label: "Trang FDE" },
+  nav: { playbook: "Cách chúng tôi làm", outcomes: "Hiệu quả", savings: "Tiết kiệm", clients: "Khách hàng", book: "Đặt lịch", label: "Trang FDE" },
   hero: {
     eyebrow: "Lumi FDE · Đưa AI vào việc thật",
-    trend: "Mô hình triển khai AI kiểu FDE, áp dụng cho doanh nghiệp bạn",
+    trend: "Kỹ sư Lumi làm cạnh đội của bạn tới khi việc chạy được",
     lines: ["Bớt việc thủ công.", "Giảm chi phí mỗi việc.", "Đo được rồi mới mở rộng."],
     body: "Kỹ sư của chúng tôi đưa AI vào một việc đội của bạn lặp lại mỗi ngày, trên phần mềm đang dùng, và cùng bạn đo thời gian, chi phí tiết kiệm được.",
     primary: "Đặt lịch trao đổi 30 phút", secondary: "Khách hàng đã làm việc cùng",
@@ -155,17 +151,15 @@ const vi: typeof en = {
     caveat: "Ví dụ về nơi chúng tôi thường bắt đầu, không phải kết quả khách hàng.",
   },
   playbook: {
-    label: "Cách làm của năm 2026", title: "AI thực sự đi vào công việc hằng ngày như thế nào.",
-    body: "AI tiến bộ nhanh hơn nhiều so với tốc độ doanh nghiệp kịp đưa vào dùng; phần tiết kiệm nằm ở khoảng cách đó. Muốn thu hẹp nó, cần kỹ sư may đo AI theo cách đội của bạn thực sự làm việc. Đó là mô hình kỹ sư đồng hành (FDE), khởi nguồn từ Palantir và nay là cách làm phổ biến nhất của các startup AI agent.",
-    stat: { n: "100+", d: "startup của Y Combinator tuyển kỹ sư FDE, từ gần như con số 0 ba năm trước đó." },
+    label: "Cách chúng tôi làm", title: "AI thực sự đi vào công việc hằng ngày như thế nào.",
+    body: "AI tiến bộ nhanh hơn tốc độ hầu hết doanh nghiệp kịp đưa vào dùng. Phần tiết kiệm đến từ việc may đo AI theo đúng cách đội của bạn làm việc. Đó là FDE (forward-deployed engineering): kỹ sư Lumi làm cạnh đội của bạn tới khi giải pháp chạy được.",
     principles: [
       { t: "Ngồi cạnh nơi công việc diễn ra", d: "Kỹ sư làm cạnh người đang làm việc đó, không phải qua slide." },
-      { t: "Chọn việc lãnh đạo quan tâm", d: "Bắt đầu từ việc quan trọng với doanh nghiệp, nếu không thay đổi sẽ không bền." },
-      { t: "Làm đường đất trước, trải nhựa sau", d: "Bản chạy được trên ca thật trong vài tuần. Chỉ hoàn thiện phần đã chứng minh giá trị." },
-      { t: "Demo bằng dữ liệu thật, đúng hẹn", d: "Kết quả trình bày với người quyết định vào ngày đã hẹn, rồi mới triển khai rộng." },
-      { t: "Theo dõi chi phí mỗi kết quả giảm dần", d: "Con số quan trọng: chi phí cho mỗi ca hoàn thành, qua từng tháng." },
+      { t: "Bắt đầu từ việc quan trọng", d: "Chọn việc mà lãnh đạo doanh nghiệp quan tâm, để thay đổi được duy trì." },
+      { t: "Chạy được trước, hoàn thiện sau", d: "Bản chạy được trên ca thật của bạn trong vài tuần. Chỉ hoàn thiện phần đã chứng minh giá trị." },
+      { t: "Trình bày kết quả đúng hẹn", d: "Bạn thấy hệ thống chạy trên dữ liệu của chính mình vào ngày đã hẹn, trước khi triển khai rộng." },
+      { t: "Chi phí mỗi ca giảm dần", d: "Theo dõi chi phí cho mỗi ca hoàn thành, qua từng tháng." },
     ],
-    source: "Phỏng theo “The FDE Playbook for AI Startups” với Bob McGrew, podcast Lightcone của Y Combinator.",
   },
   images: {
     note: "Ảnh minh họa tạo bằng AI",

@@ -37,7 +37,7 @@ export function meetingLink(raw: string | undefined): string | null {
 
 const copy = {
   en: {
-    summary: "Lumi FDE triage call (30 min)",
+    summary: "30-minute call with Lumi",
     hello: (name: string) => name ? `Hello ${name},` : "Hello,",
     when: "When", where: "Where", vnTime: "Vietnam time, GMT+7",
     linkLater: "Online. Your engineer will email the video link before the call.",
@@ -45,14 +45,14 @@ const copy = {
     bring: ["One task your team repeats every week", "5–10 real examples, with sensitive details removed", "A rough count: cases per month and minutes per case", "The software involved and who looks after it"],
     leaveTitle: "You will leave with:",
     leave: ["A clear answer on whether the task is worth automating", "The limits and risks we can already see", "If it fits, a small trial with an agreed measure of success"],
-    manage: "Need another time? Cancel or rebook", reply: "Questions? Reply to this email.", sign: "The Lumi FDE team · runlumi.app",
-    invite: { subject: (day: string, time: string) => `Confirmed: Lumi triage call, ${day} at ${time} (GMT+7)`, lead: "Your 30-minute triage call is booked. The calendar invitation is attached." },
-    reminder_day: { subject: (_day: string, time: string) => `Tomorrow at ${time}: your Lumi triage call`, lead: "A reminder that your triage call is tomorrow." },
-    reminder_hour: { subject: (_day: string, time: string) => `In one hour (${time}): your Lumi triage call`, lead: "Your triage call starts in about an hour." },
-    cancel: { subject: (day: string, time: string) => `Cancelled: Lumi triage call, ${day} at ${time}`, lead: "Your triage call has been cancelled and removed from your calendar.", rebook: "Book another time" },
+    manage: "Need another time? Cancel or rebook", reply: "Questions? Reply to this email.", sign: "The Lumi team · runlumi.app",
+    invite: { subject: (day: string, time: string) => `Confirmed: your call with Lumi, ${day} at ${time} (GMT+7)`, lead: "Your 30-minute call is booked. The calendar invitation is attached." },
+    reminder_day: { subject: (_day: string, time: string) => `Tomorrow at ${time}: your call with Lumi`, lead: "A reminder that your call is tomorrow." },
+    reminder_hour: { subject: (_day: string, time: string) => `In one hour (${time}): your call with Lumi`, lead: "Your call starts in about an hour." },
+    cancel: { subject: (day: string, time: string) => `Cancelled: your call with Lumi, ${day} at ${time}`, lead: "Your call has been cancelled and removed from your calendar.", rebook: "Book another time" },
   },
   vi: {
-    summary: "Lumi FDE: buổi trao đổi 30 phút",
+    summary: "Trao đổi 30 phút với Lumi",
     hello: (name: string) => name ? `Chào ${name},` : "Xin chào,",
     when: "Thời gian", where: "Hình thức", vnTime: "giờ Việt Nam, GMT+7",
     linkLater: "Trực tuyến. Kỹ sư phụ trách sẽ gửi link họp qua email trước buổi trao đổi.",
@@ -60,7 +60,7 @@ const copy = {
     bring: ["Một việc đội của anh/chị lặp lại mỗi tuần", "5–10 ví dụ thật, đã ẩn thông tin nhạy cảm", "Ước tính số lượt mỗi tháng và số phút mỗi lượt", "Phần mềm đang dùng và người phụ trách"],
     leaveTitle: "Sau buổi trao đổi, anh/chị sẽ có:",
     leave: ["Câu trả lời rõ: việc này có đáng tự động hóa không", "Những giới hạn và rủi ro đã thấy trước", "Nếu phù hợp, một thử nghiệm nhỏ với tiêu chí đo đã thống nhất"],
-    manage: "Cần đổi giờ? Hủy hoặc đặt lại lịch", reply: "Có câu hỏi? Anh/chị chỉ cần trả lời email này.", sign: "Đội FDE của Lumi · runlumi.app",
+    manage: "Cần đổi giờ? Hủy hoặc đặt lại lịch", reply: "Có câu hỏi? Anh/chị chỉ cần trả lời email này.", sign: "Đội ngũ Lumi · runlumi.app",
     invite: { subject: (day: string, time: string) => `Đã xác nhận: trao đổi với Lumi, ${time} ${day} (GMT+7)`, lead: "Buổi trao đổi 30 phút của anh/chị đã được đặt. Lời mời lịch được đính kèm." },
     reminder_day: { subject: (_day: string, time: string) => `Ngày mai lúc ${time}: buổi trao đổi với Lumi`, lead: "Nhắc lịch: buổi trao đổi của anh/chị diễn ra vào ngày mai." },
     reminder_hour: { subject: (_day: string, time: string) => `Còn một giờ (${time}): buổi trao đổi với Lumi`, lead: "Buổi trao đổi của anh/chị bắt đầu sau khoảng một giờ nữa." },
@@ -103,7 +103,7 @@ export function composeMail(kind: MailKind, booking: BookingMail, options: { mee
   const row = (label: string, value: string, href?: string) => `<tr><td style="padding:6px 16px 6px 0;color:#5E6677;vertical-align:top;white-space:nowrap">${escape(label)}</td><td style="padding:6px 0;color:#102A43;font-weight:600">${href ? `<a href="${escape(href)}" style="color:#006093">${escape(value)}</a>` : escape(value)}</td></tr>`;
   const html = `<!doctype html><html lang="${lang}"><body style="margin:0;background:#F4F0E8;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#172033;line-height:1.55">`
     + `<div style="max-width:560px;margin:0 auto;padding:24px 16px">`
-    + `<p style="margin:0 0 16px;font-size:13px;letter-spacing:.08em;color:#5E6677">LUMI · FDE</p>`
+    + `<p style="margin:0 0 16px;font-size:13px;letter-spacing:.08em;color:#5E6677">LUMI</p>`
     + `<div style="background:#fff;border:1px solid #D9DEE8;border-radius:8px;padding:24px">`
     + `<p style="margin:0 0 12px">${escape(c.hello(name))}</p><p style="margin:0 0 16px">${escape(part.lead)}</p>`
     + `<table role="presentation" style="border-collapse:collapse;margin:0 0 16px">${row(c.when, whenLine)}${where ? row(c.where, where, options.meeting ?? undefined) : ""}</table>`

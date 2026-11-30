@@ -6,7 +6,7 @@ import FdeShell from "./FdeShell.astro";
 import BookingForm from "./BookingForm.astro";
 import ClientWall from "./ClientWall.astro";
 import PublicIcon from "../PublicIcon.astro";
-import { fdeContent, fdePlaybookSource, fdeRoutes, type FdeLocale } from "../../data/fde";
+import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
 import { fdeClients } from "../../data/fde-clients";
 import { company } from "../../data/company";
 
@@ -61,8 +61,6 @@ const img = c.images;
         <p class="section-label">{c.playbook.label}</p>
         <h2 id="fde-playbook">{c.playbook.title}</h2>
         <p>{c.playbook.body}</p>
-        <p class="fde-stat"><strong>{c.playbook.stat.n}</strong><span>{c.playbook.stat.d}</span></p>
-        <p class="fde-source"><a href={fdePlaybookSource} rel="noopener" target="_blank">{c.playbook.source}</a></p>
       </header>
       <ol class="fde-principles-list">
         {c.playbook.principles.map((item, index) => <li><span class="fde-n">0{index + 1}</span><div><h3>{item.t}</h3><p>{item.d}</p></div></li>)}

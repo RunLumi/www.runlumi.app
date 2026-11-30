@@ -6,13 +6,12 @@ import ClientWall from "./ClientWall.astro";
 import PublicIcon from "../PublicIcon.astro";
 import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
 import { fdeFormContent } from "../../data/fde-form";
-import { fdeClients, fdeClientsSource } from "../../data/fde-clients";
+import { fdeClients } from "../../data/fde-clients";
 
 interface Props { lang: FdeLocale }
 const { lang } = Astro.props;
 const k = fdeFormContent[lang].clients;
 const c = fdeContent[lang];
-const checked = new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${fdeClientsSource.checkedOn}T00:00:00Z`));
 ---
 <FdeShell lang={lang} title={k.title} description={k.description} canonicalPath={fdeRoutes.clients[lang]} alternateEnPath={fdeRoutes.clients.en} alternateViPath={fdeRoutes.clients.vi} current="clients">
   <div class="shell">
@@ -25,7 +24,6 @@ const checked = new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { day
     <section class="fde-clients-wall" aria-labelledby="fde-clients-count">
       <h2 id="fde-clients-count" class="fde-count">{k.count(fdeClients.length)}</h2>
       <ClientWall variant="grid" label={k.heading} />
-      <p class="fde-source">{k.source}: <a href={fdeClientsSource.href} rel="noopener">{fdeClientsSource.label}</a>, {k.checked} {checked}</p>
     </section>
   </div>
   <section class="fde-section fde-band" aria-labelledby="fde-jobs">

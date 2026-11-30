@@ -19,7 +19,7 @@ const home = lang === "vi" ? "/vi" : "/";
       </div>
       <nav class="company-footer-nav" aria-label={c.footerNav}>
         <a href={companyRoutes.about[lang]}>{c.aboutLabel}</a><a href={companyRoutes.vision[lang]}>{c.visionLabel}</a>
-        <a href={lang === "vi" ? "/vi/fde" : "/fde"}>{lang === "vi" ? "FDE: kỹ sư triển khai" : "FDE engineering"}</a><a href={lang === "vi" ? "/vi/blog" : "/blog"}>{c.journal}</a><a href={lang === "vi" ? "/vi/jobs" : "/jobs"}>{c.careers}</a>
+        <a href={lang === "vi" ? "/vi/fde" : "/fde"}>{lang === "vi" ? "Triển khai AI" : "AI deployment"}</a><a href={lang === "vi" ? "/vi/blog" : "/blog"}>{c.journal}</a><a href={lang === "vi" ? "/vi/jobs" : "/jobs"}>{c.careers}</a>
         {journal && <a href={lang === "vi" ? "/vi/rss.xml" : "/rss.xml"}>RSS</a>}
         <a href={contact}>{company.email}</a><a href="https://github.com/RunLumi">GitHub</a>
       </nav>
