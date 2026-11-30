@@ -60,9 +60,11 @@ below and is deliberately not on the page.
   "always"` in `astro.config.mjs`), which removes the render-blocking CSS
   request that held the Vietnamese mobile LCP (about 60 KB of CSS, about
   25 KB gzipped in the document). Google Analytics loads after the page is
-  idle on FDE pages (`deferAnalytics`). Lighthouse on the local production
-  build (2026-11-30): performance 99 mobile and 100 desktop, and 100 for
-  accessibility, best practices and SEO, EN and VI.
+  idle on FDE pages (`deferAnalytics`). Open booking times load only when the form comes within about 1.5 screens of view or is touched (`whenNear` in `src/scripts/fde-client.ts`), so the first paint never waits on `/api/fde/availability` and visitors who never reach the form cost no Worker or D1 call. Lighthouse on production (2026-12-01, three mobile runs per page): performance 96–100 on
+  mobile (median 97–98 on `/fde` and `/vi/fde`, 99–100 on the clients pages) and 99–100 on desktop; 100
+  for accessibility, best practices and SEO; CLS 0. Run-to-run spread comes from Lighthouse's simulated
+  slow 4G: observed server response is 65–120 ms, and blocking Cloudflare's injected Web Analytics
+  beacon or `/.webmcp/bridge.js` made no measurable difference.
 
 ## Animations
 

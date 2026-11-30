@@ -31,7 +31,7 @@
 .fde-strip-label { font-size: 13px; line-height: 1.5; color: var(--color-soft-slate); }
 .fde-clients { list-style: none; margin: 0; padding: 0; }
 .fde-strip-more { white-space: nowrap; }
-.fde-clients-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); border-top: 1px solid var(--color-border); border-left: 1px solid var(--color-border); }
+.fde-clients-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--color-border); border-left: 1px solid var(--color-border); }
 .fde-clients-grid .fde-client {
   display: flex; align-items: center; justify-content: center; min-height: 104px; padding: 20px; text-align: center;
   border-right: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); background: var(--color-surface-white);
@@ -177,7 +177,6 @@
   .fde-controls, .fde-field-row, .fde-calc-inputs, .fde-book-lists { grid-template-columns: 1fr; }
   .fde-controls li, .fde-controls li + li { padding: 20px 0; border-left: 0; border-bottom: 1px solid color-mix(in oklch, white 14%, transparent); }
   .fde-form, .fde-calc, .fde-result { padding: 20px; }
-    .fde-clients-grid { grid-template-columns: repeat(2, 1fr); }
   .fde-clients-grid .fde-client { min-height: 84px; padding: 14px; }
   .fde-clients-grid .fde-client-name { font-size: 16px; }
   .fde-manage-facts div { grid-template-columns: 1fr; gap: 2px; }
@@ -399,6 +398,12 @@
 .fde-clients-strip .fde-client:hover img { opacity: 1; transform: translateY(-1px); }
 .fde-clients-grid { border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; background: var(--color-surface-white); }
 .fde-clients-grid .fde-client { border: 0; box-shadow: 1px 1px 0 var(--color-border); }
+/* Column counts are chosen so the 23 logos leave exactly one empty cell (23 = 2·11+1 = 3·7+2 = 4·5+3 = 6·3+5);
+   the filler takes that cell so the last row reads as a finished edge. Recheck these if the list changes. */
+@media (min-width: 640px) { .fde-clients-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .fde-clients-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .fde-clients-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.fde-clients-grid::after { content: ""; grid-column-end: -1; min-height: 84px; background: var(--color-paper-white); box-shadow: 1px 1px 0 var(--color-border); }
 @media (min-width: 1101px) { .fde-days { flex-wrap: wrap; overflow: visible; } }
 @media (max-width: 1100px) { .fde-days { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); } }
 @media (max-width: 600px) {
