@@ -5,10 +5,8 @@ export const VN_OFFSET_MS = 7 * 3_600_000;
 export const SLOT_MINUTES = 30;
 /** Start times (Vietnam time) offered Monday to Friday. */
 export const SLOT_TIMES = ["09:00", "09:30", "10:00", "10:30", "11:00", "14:00", "14:30", "15:00", "15:30", "16:00"] as const;
-/** The earliest bookable slot is at least this far ahead, so an engineer can prepare. */
-export const MIN_NOTICE_MS = 12 * 3_600_000;
-/** How many calendar days ahead the page offers. */
-export const HORIZON_DAYS = 21;
+/** How many calendar days ahead the page offers, starting from the next working day (never today). */
+export const HORIZON_DAYS = 14;
 /** At most this many triage calls per day. */
 export const MAX_PER_DAY = 4;
 /** Public holidays on a fixed solar date (MM-DD), closed every year. */
@@ -58,10 +56,10 @@ function slotAt(date: string, time: string): Slot | null {
  * `takenPerDay` caps busy days at MAX_PER_DAY.
  */
 export function candidateSlots(now: Date, takenPerDay: ReadonlyMap<string, number> = new Map()): Slot[] {
-  const earliest = now.getTime() + MIN_NOTICE_MS;
   const today = vnParts(now).date;
   const slots: Slot[] = [];
-  for (let offset = 0; offset <= HORIZON_DAYS; offset += 1) {
+  // Today is never offered, so an engineer always has until the next working day to prepare.
+  for (let offset = 1; offset <= HORIZON_DAYS; offset += 1) {
     const day = new Date(`${today}T00:00:00.000Z`);
     day.setUTCDate(day.getUTCDate() + offset);
     const date = day.toISOString().slice(0, 10);
@@ -69,7 +67,7 @@ export function candidateSlots(now: Date, takenPerDay: ReadonlyMap<string, numbe
     if ((takenPerDay.get(date) ?? 0) >= MAX_PER_DAY) continue;
     for (const time of SLOT_TIMES) {
       const slot = slotAt(date, time);
-      if (slot && new Date(slot.start).getTime() >= earliest) slots.push(slot);
+      if (slot && new Date(slot.start).getTime() > now.getTime()) slots.push(slot);
     }
   }
   return slots;

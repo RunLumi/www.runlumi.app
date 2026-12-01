@@ -20,9 +20,21 @@ below and is deliberately not on the page.
 - **Objections answered on the page:** FAQ on cost of the call, replacing
   software, data, AI mistakes and time to results; trust points include
   testing on real cases before launch (evals) and no lock-in to one AI model.
-- **Less friction:** only time, name, email, company, the task and consent
-  are visible; role, phone, volume and software sit in an optional block. A
-  phone-only "Book" bar hides while the hero button or the form is on screen.
+- **Booking form (owner spec 2026-12-01):** seven required answers: time,
+  company, work email, Vietnamese phone/Zalo, the most effortful repetitive
+  task (40–800 characters, no links), staff expected to use AI and the rough
+  monthly AI budget (both non-binding estimates, labelled so on the form),
+  plus consent. The budget and headcount help the team prioritise; they are
+  not Lumi prices and never decide on their own. This supersedes the earlier
+  "qualify budget in the call" choice: the call still verifies budget,
+  sponsor and capability. A phone-only "Book" bar hides while the hero button
+  or the form is on screen.
+- **Spam control kept light (team decision 2026-12-01):** traffic is low, so
+  per-IP limits, a honeypot and the rules below are enough. Not built from the
+  spec, on purpose: email confirmation before the slot is held, manual
+  approval before the invitation, Turnstile, signed form timestamps,
+  disposable-email and MX checks, a 20-a-day cap and Google Calendar busy
+  times. Revisit if abuse or slot clashes actually appear.
 - Market research on FDE acquisitions informed the positioning but is not
   published: AGENTS.md forbids naming competitors without a published
   benchmark.
@@ -156,11 +168,14 @@ plans) in a private workspace, not here.
 2. `POST /fde/book` (or `/vi/fde/book`) checks the origin, validates, and in
    **one D1 transaction** writes:
    - an unassigned CRM **lead** (`crm_lead_records`: source `inbound_web`,
-     playbook `lumi-solution`, next step = the call, due on the call date, so
-     it also appears on the CRM calendar);
+     product line `lumi-fde`, next step = the call, due on the call date, so
+     it also appears on the CRM calendar). The lead's need holds the task,
+     headcount, budget and whether the email is a company domain or a free
+     mailbox; the phone is stored in E.164 (`+84…`);
    - the website-enquiry row (`crm_inbound`, source `runlumi.app/fde`);
    - a `lead_inbound` event, which the Lark bot announces to the sales group
-     with the call time (no phone numbers or emails in Lark);
+     with the call time, budget, headcount and email type (no phone numbers or
+     emails in Lark);
    - the booking (`fde_bookings`). A unique index on confirmed slots makes a
      double booking impossible.
 3. After the commit, the invitation goes out from `hi@runlumi.app` with an
@@ -189,12 +204,26 @@ relationship.
 | --- | --- | --- |
 | `EMAIL` | `wrangler.jsonc` `send_email` | Cloudflare Email Service; runlumi.app is onboarded. Sender locked to `hi@runlumi.app`. Sending to any address needs the Workers Paid plan. Not inherited by `env.staging`, so staging never emails. |
 | `FDE_MEETING_URL` | `infra/workspace.manifest.mjs` production vars | The Google Meet room https://meet.google.com/ecr-cqom-fcj, placed in the invitation (calendar location) and reminders. Change it in the manifest and regenerate `wrangler.jsonc`. Without it, emails say the engineer will send the link before the call. |
-| Slot rules | `src/lib/fde/slots.ts` | Mon–Fri 09:00–11:30 and 14:00–16:30 Vietnam time, 30 minutes, 12 hours' notice, 21 days ahead, at most 4 calls a day. |
+| Slot rules | `src/lib/fde/slots.ts` | Mon–Fri 09:00–11:30 and 14:00–16:30 Vietnam time, 30 minutes, from the next working day (never today) up to 14 days ahead, at most 4 calls a day. |
 | Closed days | `CLOSED_DATES` in `slots.ts` | Fixed holidays are built in (1/1, 30/4, 1/5, 1–2/9). **Add Tết, Hùng Kings' day and company days off each year.** |
-| Limits | `src/lib/fde/booking.ts` | 5 bookings per connection per Vietnam day (IPv6 counted per /64); 8 bookings per hour site-wide; 2 future bookings per email address; honeypot field. There is no email verification or CAPTCHA yet: if the form is abused, add Turnstile or hold bookings until the emailed link is confirmed. |
+| Limits | `src/lib/fde/booking.ts` | 3 bookings per connection per hour and 10 per Vietnam day (IPv6 counted per /64); 8 bookings per hour site-wide; one upcoming booking per email address and per phone number; honeypot field; no links in the company or task; a short spam-topic word list (SEO, backlink, casino, crypto, cá cược, vay tiền) answered with the generic "try again" message. No email verification or CAPTCHA: if the form is abused, add Turnstile or hold bookings until an emailed link is confirmed. |
 
-Migration `0060_fde_bookings.sql` is additive. Production applies it through
-`npm run release` after merge.
+Migrations `0060_fde_bookings.sql` and `0061_crm_lumi_fde.sql` (the `lumi-fde`
+playbook and offer, and the booking's phone, headcount and budget columns) are
+additive. Production applies them through `npm run release` after merge.
+
+## CRM product line
+
+`lumi-fde` (`src/lib/crm/fde-product.ts`, installed by migration 0061) is a
+playbook and offer of its own, separate from `lumi-solution`. Stages follow
+the field playbook: New → Discovery call held → Qualified (owner who
+approves, process owner, budget confirmed, records and access, capability gap,
+conservative value model) → Paid assessment★ → Deployment proposal (acceptance
+criteria, stop conditions, capabilities confirmed) → Accepted / Lost / On hold.
+The offer has no list price. Converting a booked lead opens an opportunity on
+this playbook. The business-model canvas (`/crm/model`) does not map
+`lumi-fde` yet, so such deals show there in the "neither model" count until
+the owner decides which canvas holds them.
 
 ## Client list rule
 
@@ -213,10 +242,12 @@ numbers were measured together.
 
 ## Data and privacy
 
-- `fde_bookings` keeps the name, email and company needed to send the
-  invitation and reminders, plus a hashed IP and day for rate limiting. The
-  lead keeps the rest (role, optional phone, workflow, volume, systems) under
-  the CRM's existing access rules.
+- The form asks for no personal name (bookings store "—", leads "Chưa rõ tên",
+  emails greet "Chào anh/chị"). `fde_bookings` keeps the email, phone (E.164)
+  and company needed for the invitation, reminders and the one-upcoming-call
+  limit, the headcount and budget answers, plus a hashed IP and day for rate
+  limiting. The lead keeps the task and answers under the CRM's existing
+  access rules.
 - Consent text version: `CONSENT_VERSION` in `booking.ts`, recorded as the
   lead's consent evidence. A previous do-not-contact match (phone or email)
   is flagged on the lead for the team; the person has just asked for this call.
