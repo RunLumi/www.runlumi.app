@@ -5,6 +5,7 @@
 // requests, reasons) is excerpted with phone numbers and emails masked.
 import { label } from "../i18n";
 import { formatVnd } from "../money";
+import { type Budget, type EmailKind, type Headcount, budgetLabels, emailKindLabels, headcountLabels } from "../../fde/qualify";
 
 export const CRM_BASE = "https://runlumi.app/vi/crm";
 
@@ -154,7 +155,7 @@ export function eventCard(facts: EventFacts): Record<string, unknown> | null {
       const title = facts.kind === "lead_inbound" ? `Lead mới từ website: ${lead.company}` : facts.kind === "lead_referred" ? `Lead được giới thiệu: ${lead.company}` : `Lead mới: ${lead.company}`;
       // FDE bookings carry the triage call time (Vietnam time) so the team can plan who joins.
       const meeting: Field[] = typeof body.meeting_at === "string" && !Number.isNaN(Date.parse(body.meeting_at)) ? [["Lịch gọi FDE (30 phút)", vnTime(body.meeting_at)]] : [];
-      return card(title, facts.kind === "lead_created" ? "blue" : "orange", [["Công ty", text(lead.company)], ["Nguồn", label("vi", "channel", lead.channel)], ["Trạng thái", text(lead.status)], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ...meeting], footer(facts), leadLink(lead));
+      return card(title, facts.kind === "lead_created" ? "blue" : "orange", [["Công ty", text(lead.company)], ["Nguồn", label("vi", "channel", lead.channel)], ["Trạng thái", text(lead.status)], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ...meeting, ...fdeQualification(body)], footer(facts), leadLink(lead));
     }
     case "lead_assigned":
       return facts.lead ? card(`Đã giao Lead: ${facts.lead.company}`, "indigo", [["Công ty", text(facts.lead.company)], ["Từ", facts.ownerFrom ? text(facts.ownerFrom) : "Chưa phân công"], ["Cho", text(facts.ownerTo ?? "—")]], footer(facts), leadLink(facts.lead)) : null;
@@ -175,6 +176,15 @@ export function eventCard(facts: EventFacts): Record<string, unknown> | null {
     default:
       return null;
   }
+}
+
+/** Self-reported FDE form answers (labels only; never the email address or phone number). */
+function fdeQualification(body: Record<string, unknown>): Field[] {
+  const fields: Field[] = [];
+  if (typeof body.budget === "string" && body.budget in budgetLabels) fields.push(["Ngân sách AI/tháng (khách ước tính)", budgetLabels[body.budget as Budget].vi]);
+  if (typeof body.headcount === "string" && body.headcount in headcountLabels) fields.push(["Số nhân viên dùng AI", headcountLabels[body.headcount as Headcount].vi]);
+  if (typeof body.email_kind === "string" && body.email_kind in emailKindLabels) fields.push(["Loại email", emailKindLabels[body.email_kind as EmailKind].vi]);
+  return fields;
 }
 
 const leadLink = (lead: LeadFacts) => ({ label: "Mở Lead", url: `${CRM_BASE}/leads/${encodeURIComponent(lead.id)}` });

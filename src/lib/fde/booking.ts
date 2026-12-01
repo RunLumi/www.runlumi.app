@@ -1,26 +1,43 @@
 // Booking a 30-minute FDE triage call from runlumi.app/fde.
 //
 // One submission, one D1 transaction: an unassigned CRM lead (source
-// inbound_web, playbook lumi-solution), the website-enquiry row, the
+// inbound_web, product line `lumi-fde`), the website-enquiry row, the
 // `lead_inbound` event that announces it in the team's Lark group, and the
 // booking that holds the slot. The slot index makes a double booking
 // impossible. The invitation email is sent after the commit; if it fails, the
 // booking stands and the ten-minute cron retries it.
+//
+// The form (owner spec 2026-12-01) has seven required answers: slot, company,
+// work email, Vietnamese phone/Zalo, the task, staff who would use AI and the
+// monthly AI budget. Spam control is deliberately light (team decision
+// 2026-12-01: low volume, so per-IP limits are enough): honeypot, per-IP and
+// site-wide rate limits, one upcoming booking per email and per phone, and no
+// links in free text.
 import { newId, normalizePhone } from "../crm/core";
+import { FDE_OFFER_KEY, FDE_PLAYBOOK_KEY } from "../crm/fde-product";
 import { currentLeadProcess } from "../crm/leads";
 import { phoneSuppressed } from "../crm/records";
 import { type BookingMail, composeMail, deliver, manageUrl, meetingLink } from "./mail";
+import { BUDGETS, type Budget, HEADCOUNTS, type Headcount, budgetLabels, containsUrl, emailKind, emailKindLabels, headcountLabels, vnPhoneE164 } from "./qualify";
 import { type Slot, candidateSlots, formatSlot, offeredSlot, vnInstant, vnParts } from "./slots";
 
-export const CONSENT_VERSION = "fde-2026-11-30";
+export const CONSENT_VERSION = "fde-2026-12-01";
 export const SOURCE = "runlumi.app/fde";
-export const VOLUMES = ["lt100", "100_1000", "1000_10000", "gt10000", "unsure"] as const;
-export type Volume = (typeof VOLUMES)[number];
-/** Per IP per day, and confirmed future bookings per email address. */
-export const MAX_PER_IP_PER_DAY = 5;
-export const MAX_ACTIVE_PER_EMAIL = 2;
+/** The form asks for no personal name; the booking and lead carry this until the team learns it. */
+export const NO_NAME = "—";
+export const LEAD_NO_NAME = "Chưa rõ tên (đặt lịch FDE)";
+/** Per IP: an hour and a Vietnam day (IPv6 counted per /64). */
+export const MAX_PER_IP_PER_HOUR = 3;
+export const MAX_PER_IP_PER_DAY = 10;
+/** Upcoming confirmed bookings per email address and per phone number. */
+export const MAX_ACTIVE_PER_EMAIL = 1;
+export const MAX_ACTIVE_PER_PHONE = 1;
 /** Site-wide bookings per hour: a flood from rotating addresses stops here. */
 export const MAX_PER_HOUR = 8;
+export const COMPANY_LENGTH = { min: 2, max: 120 } as const;
+export const TASK_LENGTH = { min: 40, max: 800 } as const;
+/** Topics of the spam this form gets elsewhere; a match is refused with the generic error. */
+const SPAM_WORDS = /\b(?:seo|backlinks?|casino|crypto)\b|cá cược|vay tiền/i;
 
 /** The rate-limit key for an address: IPv4 as is, IPv6 by its /64 network. */
 export function ipKey(ip: string): string {
@@ -30,8 +47,8 @@ export function ipKey(ip: string): string {
 }
 
 export interface BookingInput {
-  name: string; email: string; company: string; role: string; phone: string;
-  workflow: string; volume: Volume | ""; systems: string; locale: "en" | "vi"; slot: string;
+  company: string; email: string; phone: string; task: string;
+  headcount: Headcount | ""; budget: Budget | ""; locale: "en" | "vi"; slot: string;
 }
 export type FieldErrors = Partial<Record<keyof BookingInput | "consent" | "form", string>>;
 export type Parsed = { ok: true; input: BookingInput } | { ok: false; errors: FieldErrors; values: Partial<BookingInput> };
@@ -40,29 +57,38 @@ export type Parsed = { ok: true; input: BookingInput } | { ok: false; errors: Fi
 const emailPattern = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63})+$/;
 const clean = (value: FormDataEntryValue | null, max: number) => typeof value === "string" ? value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max) : "";
 const oneLine = (value: string) => value.replace(/\s+/g, " ").trim();
+const pick = <T extends string>(allowed: readonly T[], value: string): T | "" => (allowed as readonly string[]).includes(value) ? value as T : "";
 
 /** Reads and validates the form. A slot comes as `slot` (UTC ISO, from the picker) or `date` + `time` (no-JS). */
 export function parseBooking(form: FormData): Parsed {
   const values: Partial<BookingInput> = {
-    name: oneLine(clean(form.get("name"), 80)), email: clean(form.get("email"), 254).toLowerCase(), company: oneLine(clean(form.get("company"), 160)),
-    role: oneLine(clean(form.get("role"), 80)), phone: clean(form.get("phone"), 40), workflow: clean(form.get("workflow"), 1000),
-    systems: oneLine(clean(form.get("systems"), 300)), locale: form.get("locale") === "vi" ? "vi" : "en",
+    company: oneLine(clean(form.get("company"), 200)), email: clean(form.get("email"), 254).toLowerCase(), phone: clean(form.get("phone"), 40),
+    task: clean(form.get("task"), 1000), locale: form.get("locale") === "vi" ? "vi" : "en",
+    headcount: pick(HEADCOUNTS, clean(form.get("headcount"), 20)), budget: pick(BUDGETS, clean(form.get("budget"), 20)),
   };
-  const volume = clean(form.get("volume"), 20);
-  values.volume = (VOLUMES as readonly string[]).includes(volume) ? volume as Volume : "";
   const slot = clean(form.get("slot"), 40);
   const date = clean(form.get("date"), 10);
   const time = clean(form.get("time"), 5);
   values.slot = slot || (date && time ? vnInstant(date, time)?.toISOString() ?? "" : "");
   const errors: FieldErrors = {};
+  const company = values.company!;
+  const task = values.task!;
   if (clean(form.get("website"), 200)) errors.form = "spam";
-  if (!values.name) errors.name = "required";
-  if (!values.company) errors.company = "required";
+  else if (SPAM_WORDS.test(`${company} ${task}`)) errors.form = "rate_limited";
+  if (!company) errors.company = "required";
+  else if (containsUrl(company)) errors.company = "url";
+  else if (company.length < COMPANY_LENGTH.min) errors.company = "company_short";
+  else if (company.length > COMPANY_LENGTH.max) errors.company = "company_long";
   if (!values.email) errors.email = "required";
   else if (!emailPattern.test(values.email)) errors.email = "invalid";
-  const digits = values.phone!.replace(/\D/g, "");
-  if (values.phone && (!/^[+\d\s().-]+$/.test(values.phone) || digits.length < 8 || digits.length > 15)) errors.phone = "invalid";
-  if (values.workflow!.length < 10) errors.workflow = values.workflow ? "short" : "required";
+  if (!values.phone) errors.phone = "required";
+  else if (!vnPhoneE164(values.phone)) errors.phone = "invalid";
+  if (!task) errors.task = "required";
+  else if (containsUrl(task)) errors.task = "url";
+  else if (task.length < TASK_LENGTH.min) errors.task = "short";
+  else if (task.length > TASK_LENGTH.max) errors.task = "long";
+  if (!values.headcount) errors.headcount = "required";
+  if (!values.budget) errors.budget = "required";
   if (!values.slot) errors.slot = "required";
   if (form.get("consent") !== "yes") errors.consent = "required";
   return Object.keys(errors).length ? { ok: false, errors, values } : { ok: true, input: values as BookingInput };
@@ -92,8 +118,6 @@ export function newToken(): string {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-const volumeLabel: Record<Volume, string> = { lt100: "< 100 / tháng", "100_1000": "100–1.000 / tháng", "1000_10000": "1.000–10.000 / tháng", gt10000: "> 10.000 / tháng", unsure: "Chưa rõ" };
-
 export type BookResult =
   | { ok: true; bookingId: string; token: string; slot: Slot; invite: "sent" | "failed"; duplicate: boolean }
   | { ok: false; status: 409 | 422 | 429 | 503; errors: FieldErrors };
@@ -106,8 +130,9 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
   // Abuse limits first, so nothing else is revealed to a flooding client.
   const ipHash = deps.ip ? await sha256Hex(`${ipKey(deps.ip)}|${vnParts(now).date}`) : "";
   if (ipHash) {
-    const recent = await deps.db.prepare("SELECT COUNT(*) AS count FROM fde_bookings WHERE ip_hash = ?").bind(ipHash).first<{ count: number }>();
-    if ((recent?.count ?? 0) >= MAX_PER_IP_PER_DAY) return { ok: false, status: 429, errors: { form: "rate_limited" } };
+    const recent = await deps.db.prepare("SELECT COUNT(*) AS day, COALESCE(SUM(created_at >= ?), 0) AS hour FROM fde_bookings WHERE ip_hash = ?")
+      .bind(new Date(now.getTime() - 3_600_000).toISOString(), ipHash).first<{ day: number; hour: number }>();
+    if ((recent?.day ?? 0) >= MAX_PER_IP_PER_DAY || (recent?.hour ?? 0) >= MAX_PER_IP_PER_HOUR) return { ok: false, status: 429, errors: { form: "rate_limited" } };
   }
   const hour = await deps.db.prepare("SELECT COUNT(*) AS count FROM fde_bookings WHERE created_at >= ?").bind(new Date(now.getTime() - 3_600_000).toISOString()).first<{ count: number }>();
   if ((hour?.count ?? 0) >= MAX_PER_HOUR) return { ok: false, status: 429, errors: { form: "rate_limited" } };
@@ -120,11 +145,13 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
   if (same) return { ok: false, status: 409, errors: { form: "already_booked_this" } };
   if (!slot) return { ok: false, status: 422, errors: { slot: "unavailable" } };
   if (taken.has(slot.start)) return { ok: false, status: 409, errors: { slot: "taken" } };
-  const active = await deps.db.prepare("SELECT COUNT(*) AS count FROM fde_bookings WHERE email_norm = ? AND status = 'confirmed' AND starts_at >= ?").bind(emailNorm, now.toISOString()).first<{ count: number }>();
-  if ((active?.count ?? 0) >= MAX_ACTIVE_PER_EMAIL) return { ok: false, status: 409, errors: { form: "too_many" } };
+  const phoneE164 = vnPhoneE164(input.phone) ?? "";
+  const active = await deps.db.prepare("SELECT COALESCE(SUM(email_norm = ?), 0) AS email, COALESCE(SUM(phone_norm = ?), 0) AS phone FROM fde_bookings WHERE status = 'confirmed' AND starts_at >= ? AND (email_norm = ? OR phone_norm = ?)")
+    .bind(emailNorm, phoneE164, now.toISOString(), emailNorm, phoneE164).first<{ email: number; phone: number }>();
+  if ((active?.email ?? 0) >= MAX_ACTIVE_PER_EMAIL || (active?.phone ?? 0) >= MAX_ACTIVE_PER_PHONE) return { ok: false, status: 409, errors: { form: "too_many" } };
 
   const process = await currentLeadProcess(deps.db);
-  const phoneNorm = input.phone ? normalizePhone(input.phone) : "";
+  const phoneNorm = normalizePhone(phoneE164);
   const emailDnc = await deps.db.prepare("SELECT 1 FROM crm_contacts c JOIN crm_accounts a ON a.id = c.account_id WHERE lower(c.email) = ? AND (c.do_not_contact = 1 OR a.do_not_contact = 1) LIMIT 1").bind(emailNorm).first();
   // A previous opt-out is flagged for the team; this person has just asked for the call.
   const suppressed = !!emailDnc || (phoneNorm ? await phoneSuppressed(deps.db, phoneNorm) : false);
@@ -137,29 +164,33 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
   const vn = formatSlot(slot.start, "vi");
   const actor = `intake:${SOURCE}`;
   const consentEvidence = `Booked an FDE triage call on ${SOURCE} (${input.locale}, consent text ${CONSENT_VERSION}) at ${at}`;
+  const kind = emailKind(emailNorm);
+  const headcount = input.headcount || "unknown";
+  const budget = input.budget || "unknown";
   const need = [
-    `Việc lặp lại: ${input.workflow}`,
-    input.volume ? `Khối lượng: ${volumeLabel[input.volume]}` : "",
-    input.systems ? `Hệ thống đang dùng: ${input.systems}` : "",
-  ].filter(Boolean).join("\n");
-  const context = { page_slug: "fde", source: input.locale === "vi" ? "/vi/fde" : "/fde", cta_intent: "fde-triage", offer_interest: "lumi-solution" };
-  const payload = { name: input.name, business: input.company, phone: input.phone, email: input.email, note: input.workflow, role: input.role, volume: input.volume, systems: input.systems, locale: input.locale, consent: true, consent_text_version: CONSENT_VERSION, context, meeting_at: slot.start };
+    `Việc lặp lại tốn công nhất: ${input.task}`,
+    `Số nhân viên dự kiến dùng AI: ${headcountLabels[headcount].vi}`,
+    `Ngân sách AI mỗi tháng (khách ước tính, không ràng buộc): ${budgetLabels[budget].vi}`,
+    `Email: ${emailKindLabels[kind].vi}`,
+  ].join("\n");
+  const context = { page_slug: "fde", source: input.locale === "vi" ? "/vi/fde" : "/fde", cta_intent: "fde-triage", offer_interest: FDE_OFFER_KEY };
+  const payload = { business: input.company, phone: phoneE164, email: input.email, note: input.task, headcount, budget, locale: input.locale, consent: true, consent_text_version: CONSENT_VERSION, context, meeting_at: slot.start };
   const payloadText = JSON.stringify(payload);
   // Booked less than a day ahead: the day-before reminder would arrive after the booking email.
   const dayState = new Date(slot.start).getTime() - now.getTime() < 26 * 3_600_000 ? "skipped" : "pending";
   const statements = [
     deps.db.prepare(`INSERT INTO crm_lead_records (id, state, status_id, process_id, name, job_title, company, phone, phone_norm, email, need, playbook_key, source_channel, source_detail, owner_id, consent_status, consent_evidence, suppressed, next_action, next_action_due, created_by, created_at, updated_at)
-      VALUES (?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'lumi-solution', 'inbound_web', ?, NULL, 'granted', ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(leadId, process.def.statuses[0].id, process.id, input.name, input.role, input.company, input.phone, phoneNorm, input.email, need,
+      VALUES (?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inbound_web', ?, NULL, 'granted', ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(leadId, process.def.statuses[0].id, process.id, LEAD_NO_NAME, "", input.company, phoneE164, phoneNorm, input.email, need, FDE_PLAYBOOK_KEY,
         `${context.source} · FDE triage call ${vn.time} ${slot.date}`, consentEvidence, suppressed ? 1 : 0,
         `FDE triage call ${vn.range} (GMT+7), booked online`, slot.date, actor, at, at),
     deps.db.prepare("INSERT INTO crm_inbound (id, idempotency_key, payload_hash, source, payload, opportunity_id, lead_id, suppressed, received_at) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)")
       .bind(inboundId, bookingId, await sha256Hex(payloadText), SOURCE, payloadText, leadId, suppressed ? 1 : 0, at),
     deps.db.prepare("INSERT INTO crm_events (id, lead_id, actor_id, actor_name, kind, body, created_at) VALUES (?, ?, ?, ?, 'lead_inbound', ?, ?)")
-      .bind(newId("evt"), leadId, actor, "FDE booking", JSON.stringify({ inbound_id: inboundId, locale: input.locale, context, suppressed, meeting_at: slot.start }), at),
-    deps.db.prepare(`INSERT INTO fde_bookings (id, lead_id, manage_token_hash, starts_at, ends_at, locale, name, email, email_norm, company, reminder_day_state, ip_hash, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(bookingId, leadId, tokenHash, slot.start, slot.end, input.locale, input.name, input.email, emailNorm, input.company, dayState, ipHash, at, at),
+      .bind(newId("evt"), leadId, actor, "FDE booking", JSON.stringify({ inbound_id: inboundId, locale: input.locale, context, suppressed, meeting_at: slot.start, headcount, budget, email_kind: kind }), at),
+    deps.db.prepare(`INSERT INTO fde_bookings (id, lead_id, manage_token_hash, starts_at, ends_at, locale, name, email, email_norm, company, phone_norm, headcount, budget, reminder_day_state, ip_hash, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(bookingId, leadId, tokenHash, slot.start, slot.end, input.locale, NO_NAME, input.email, emailNorm, input.company, phoneE164, headcount, budget, dayState, ipHash, at, at),
   ];
   try {
     await deps.db.batch(statements);
@@ -170,7 +201,7 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
     throw error;
   }
   // The booking is committed: an email failure must not turn it into an error page.
-  const invite = await sendInvite(deps, { id: bookingId, name: input.name, email: input.email, company: input.company, locale: input.locale, starts_at: slot.start, ends_at: slot.end, sequence: 0 }, token, now).catch(() => "failed" as const);
+  const invite = await sendInvite(deps, { id: bookingId, name: NO_NAME, email: input.email, company: input.company, locale: input.locale, starts_at: slot.start, ends_at: slot.end, sequence: 0 }, token, now).catch(() => "failed" as const);
   return { ok: true, bookingId, token, slot, invite, duplicate: false };
 }
 

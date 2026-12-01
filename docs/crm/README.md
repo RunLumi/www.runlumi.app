@@ -69,6 +69,7 @@ Sources: `RunLumi/local.runlumi` `PRICING.md`, `COPY.md`, `STRATEGY.md` and `doc
 |---|---|---|
 | `local-preview` | New → Qualified to approach → Talked with owner → Preview shown★ → Deciding → Accepted / Not a fit / Not continuing | `local-starter`, `local-trust-kit` |
 | `lumi-solution` | New → Contacted → Discovery → Qualified → Demo★ → Pilot★ → Proposal → Accepted / Lost / On hold | `lumi-solution` (no list price; setup, monthly, annual or project lines) |
+| `lumi-fde` | New → Discovery call held → Qualified → Paid assessment★ → Deployment proposal → Accepted / Lost / On hold | `lumi-fde` (no list price). Added 2026-12-01 by migration 0061; FDE bookings from runlumi.app/fde arrive as leads on it ([docs/fde/README.md](../fde/README.md#crm-product-line)). |
 | `local-renewal` | Pending review → Discussed → Proposed → Accepted / Not renewing / On hold | `local-renewal-subdomain`, `local-renewal-domain` |
 | `legacy` (inactive) | The old stages, labelled "legacy, unverified" | none |
 

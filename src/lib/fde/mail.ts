@@ -53,7 +53,7 @@ const copy = {
   },
   vi: {
     summary: "Trao đổi 30 phút với Lumi",
-    hello: (name: string) => name ? `Chào ${name},` : "Xin chào,",
+    hello: (name: string) => name ? `Chào ${name},` : "Chào anh/chị,",
     when: "Thời gian", where: "Hình thức", vnTime: "giờ Việt Nam, GMT+7",
     linkLater: "Trực tuyến. Kỹ sư phụ trách sẽ gửi link họp qua email trước buổi trao đổi.",
     bringTitle: "Để 30 phút có ích nhất, anh/chị chuẩn bị giúp:",

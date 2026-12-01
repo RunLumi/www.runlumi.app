@@ -5,6 +5,7 @@ import { sameOrigin } from "../http";
 import { kickLark } from "../crm/lark/kick";
 import { fdeFormContent } from "../../data/fde-form";
 import { type BookingInput, type FieldErrors, availableSlots, book, bookingByToken, cancelBooking, type ManagedBooking, parseBooking } from "./booking";
+import { fieldMessage } from "./messages";
 import { formatSlot } from "./slots";
 
 type Lang = "en" | "vi";
@@ -23,12 +24,7 @@ export function errorCopy(lang: Lang, errors: FieldErrors): Record<string, strin
   const out: Record<string, string> = {};
   for (const [field, code] of Object.entries(errors)) {
     if (!code) continue;
-    out[field] = field === "email" && code === "invalid" ? e.invalid
-      : field === "phone" ? e.phone
-      : field === "consent" ? e.consent
-      : field === "slot" ? (code === "required" ? e.slot : code === "taken" ? e.taken : e.unavailable)
-      : field === "form" ? e[code] ?? e.server
-      : e[code] ?? e.required;
+    out[field] = fieldMessage(e, field, code);
   }
   if (!out.form) out.summary = e.summary;
   return out;
