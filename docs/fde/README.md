@@ -11,7 +11,7 @@ below and is deliberately not on the page.
 
 ## Conversion choices (2026-11-30)
 
-- **Qualification:** owners and operations leaders without an internal AI deployment team; one costly workflow, usable software/data and a decision-maker who can approve. Prioritize industrial distribution and test quote-to-order against procurement, reconciliation and freight-forwarding workflows. Keep booking friction low; qualify budget, sponsor, IT capability and workflow in the call.
+- **Qualification:** owners and operations leaders who need an engineering partner to own an AI deployment; one costly workflow, usable software/data and a decision-maker who can approve. Prioritize industrial distribution and test quote-to-order against procurement, reconciliation and freight-forwarding workflows. Keep booking friction low; qualify budget, sponsor, independent AI delivery capability and workflow in the call. No-IT is a preference, not an eligibility condition. Public copy emphasizes the business outcome and welcomes existing IT/ERP teams; it must not present the internal staffing preference as a restriction.
 
 - **Ways to start:** AI assessment (1–2 weeks) → deployment sprint (4 weeks)
   → run and scale (monthly). Each has a fixed scope and price agreed in
@@ -36,7 +36,7 @@ below and is deliberately not on the page.
 ## SEO and GEO (2026-11-30)
 
 - **Target:** "FDE / forward-deployed AI engineers" and "triển khai AI" for
-  established businesses in Vietnam without independent AI deployment capability
+  established businesses in Vietnam needing an AI deployment partner
   (docs/fde/STRATEGY.md); Southeast Asia is a later expansion, not a current
   claim. Never claim "top", "best" or
   "#1"; rank by being the clearest, most quotable answer.
