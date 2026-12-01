@@ -2,6 +2,7 @@
 // the booking form, and the savings calculator. Everything here is optional:
 // without JavaScript the form posts to /fde/book and the calculator shows its
 // worked example.
+import { reportFdeLead } from "../lib/fde/analytics";
 
 interface SlotJson { start: string; date: string; time: string }
 interface BookJson { ok: boolean; when?: string; email?: string; invite?: "sent" | "failed"; errors?: Record<string, string>; copy?: Record<string, string> }
@@ -149,7 +150,7 @@ export function initBookingForms(): void {
       try {
         const response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
         const data = await response.json() as BookJson;
-        if (data.ok) { showResult(form, data); return; }
+        if (data.ok) { showResult(form, data); reportFdeLead(form.dataset.lang === "vi" ? "vi" : "en", "in_page"); return; }
         showErrors(form, data.errors ?? {}, data.copy ?? {});
         if (data.errors?.slot) await picker.refresh();
       } catch {

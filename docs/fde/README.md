@@ -254,6 +254,25 @@ numbers were measured together.
 - Emails print the person's name only after removing links, and never include
   their answers.
 
+## Ads measurement (2026-12-01)
+
+- FDE pages (`FdeShell.astro`) configure the Google Ads tag `FDE_ADS_TAG`
+  from `src/lib/fde/analytics.ts` on the same deferred gtag.js load as Google
+  Analytics. The tag builds the site-visitor audience used for retargeting.
+- A booked call sends `generate_lead` (Analytics) and the Ads conversion
+  `FDE_ADS_BOOKED` ("Lumi FDE - booked call", Book appointment, counted once
+  per click): from `fde-client.ts` after an in-page booking, and from
+  `BookPage.astro` on the no-JavaScript confirmation.
+- No personal data reaches Google from these events. Enhanced conversions are
+  off in the page config, and the Google tag's "user-provided data
+  capabilities" setting is off (tag version 2, 2026-12-01), so the tag does not
+  scan the booking form. Keep both off unless the privacy review and a consent
+  mechanism say otherwise.
+- Retargeting audiences rely on visitors' cookies for personalised ads.
+  Vietnam's Decree 13/2023 expects consent for that; the site has no consent
+  banner yet, so use the audience for observation on Search only until one
+  exists.
+
 ## Checks
 
 - `tests/fde-booking.test.ts`: slots, calendar files, email errors and retry
