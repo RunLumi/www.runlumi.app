@@ -18,7 +18,8 @@ export const fdeRoutes = {
 interface Pair { t: string; d: string }
 interface Step { n: string; t: string; d: string }
 interface Outcome { t: string; d: string; win: string }
-interface Offer { t: string; time: string; d: string; get: string; steps?: string }
+interface Draft { title: string; rows: [string, string][]; weeks?: string[]; verdict: string }
+interface Offer { t: string; time: string; d: string; get: string; draft: Draft }
 interface Qa { q: string; a: string }
 interface AgentStep { t: string; d: string; chips?: string[]; tool?: string; score?: number }
 
@@ -40,7 +41,7 @@ const en = {
     gains: [
       { t: "More done per person", d: "AI takes the repeat steps. Your team handles the exceptions." },
       { t: "Better commercial outcomes", d: "Faster quotations, fewer errors and better control of cost and margin." },
-      { t: "Proof, not promises", d: "Before-and-after numbers on your own data, agreed with you before any rollout." },
+      { t: "Results measured before rollout", d: "Before-and-after numbers on your own data, agreed with you before any rollout." },
     ] as Pair[],
     sheetFoot: "Start with one task. Scale only what pays.",
   },
@@ -56,7 +57,7 @@ const en = {
     ] as AgentStep[],
     done: "Draft ready in", seconds: "s", manual: "By hand: about 25 minutes",
     exception: { t: "RFQ-1043", d: "The discount takes margin below 15%. Sent to Lan to approve." },
-    replay: "Replay",
+    replay: "Replay", play: "Play the run",
   },
   evals: {
     tag: "Illustration", title: "Tested on 100 real past cases before launch",
@@ -73,13 +74,13 @@ const en = {
       { t: "Recurring reports", d: "The weekly report built from several spreadsheets, without copy and paste.", win: "On time, fewer errors" },
       { t: "Chasing exceptions", d: "Open items followed up until someone closes them, with a record of each.", win: "Every open item has an owner and a record" },
     ] as Outcome[],
-    caveat: "Illustrative workflows, not customer results or confirmed integrations.",
+    caveat: "These workflows are illustrations.",
   },
   playbook: {
-    label: "How we work", title: "How AI actually gets into daily work.",
+    title: "How a Lumi engineer works inside your team.",
     body: "FDE means forward-deployed engineering: a Lumi engineer works beside the people who do the task, fits AI to how they really work, and stays until it runs.",
     principles: [
-      { t: "Sit where the work happens", d: "An engineer works beside the people doing the task, not from a slide deck." },
+      { t: "Sit where the work happens", d: "An engineer works beside the people doing the task, in their software and on their real cases." },
       { t: "Start where it matters", d: "We start with a task your leadership cares about, so the change lasts." },
       { t: "Working version first, polish later", d: "A version that runs on your real cases within weeks. We only polish what proves its value." },
       { t: "Results on a set date", d: "You see it working on your own data on a date we agree, before any wider rollout." },
@@ -87,7 +88,7 @@ const en = {
     ] as Pair[],
   },
   handoff: {
-    label: "Where the time goes", tag: "Illustration", title: "One quote, five hand-offs.",
+    tag: "Illustration", title: "One quote, five hand-offs.",
     steps: [
       { t: "Email", d: "The request arrives as a PDF" },
       { t: "Excel", d: "Specs matched to the price list" },
@@ -99,24 +100,27 @@ const en = {
     ai: "With AI: a draft quote with its sources, waiting for one approval.",
   },
   savings: {
-    label: "Savings", title: "See what one task is worth.", body: "Enter your numbers. We check them together before any work starts.",
+    title: "What one task is worth, in hours and VND.", body: "Enter your numbers. We check them together before any work starts.",
     cases: "Cases per month", before: "Minutes per case today", after: "Minutes per case with AI", cost: "Staff cost per hour (VND)", costHint: "Monthly salary ÷ working hours: about 176 for a 5-day week, 208 for 6 days.",
     hours: "Hours saved per month", money: "Cost saved per month", year: "a year", unit: "hours", today: "Today", withAi: "With AI", perCase: "min per case",
     badge: "Illustration",
-    caveat: "Illustrative arithmetic, not a customer result or a promise. It leaves out the cost of AI, review and running the system; we add those on the call.",
+    caveat: "It leaves out the cost of AI, review and running the system; we add those on the call.",
   },
   offers: {
-    label: "Ways to start", title: "Start small. Scale only what's proven.",
+    title: "Three ways to start, each with a stop point.", tag: "Example",
     items: [
-      { t: "AI assessment", time: "1–2 weeks", d: "We map one task with your team, measure today's time, cost and errors, and tell you what AI can realistically save.", get: "A go or no-go report, with the numbers" },
-      { t: "Deployment sprint", time: "4 weeks", d: "An engineer builds it on the software you already use and runs it on real cases, with a person approving anything risky.", get: "Before-and-after results on your own data", steps: "Week 1 measure · 2 build · 3 run · 4 decide" },
-      { t: "Run and scale", time: "Monthly", d: "We keep it accurate as your work changes, then take on the next task, reusing what we have built.", get: "Monitoring, fixes and new tasks on one plan" },
+      { t: "AI assessment", time: "1–2 weeks", d: "We map one task with your team, measure today's time, cost and errors, and tell you what AI can realistically save.", get: "A go or no-go report, with the numbers",
+        draft: { title: "Assessment · quotes from email", rows: [["Quotes per month", "320"], ["Minutes per quote today", "25"], ["Errors in 50 past quotes", "6"], ["Minutes per quote with AI, estimated", "6"]], verdict: "Go: a four-week sprint on quotes" } },
+      { t: "Deployment sprint", time: "4 weeks", d: "An engineer builds it on the software you already use and runs it on real cases, with a person approving anything risky.", get: "Before-and-after results on your own data",
+        draft: { title: "Sprint · weeks 1–4", weeks: ["Measure", "Build", "Run", "Decide"], rows: [["Before", "25 min per quote"], ["After", "6 min per quote"], ["Real quotes run", "120, each approved by a person"]], verdict: "Decision: go live, discounts still approved by a person" } },
+      { t: "Run and scale", time: "Monthly", d: "We keep it accurate as your work changes, then take on the next task, reusing what we have built.", get: "Monitoring, fixes and new tasks on one plan",
+        draft: { title: "Month 3 · review", rows: [["Quotes handled", "340"], ["Correct", "97%"], ["Sent to a person", "3%"]], verdict: "Next: request intake, reusing the email connection" } },
     ] as Offer[],
     promise: "If a step does not demonstrate enough business value, we say so and stop.",
     note: "Each step has a fixed scope and price, agreed in writing before work starts.",
   },
   trust: {
-    label: "Safe by design", title: "Your data, your control, no lock-in.",
+    title: "Your data, your control, no lock-in.",
     items: [
       { t: "Least access", d: "AI sees only the data the task needs." },
       { t: "People approve", d: "Exceptions and important decisions stay with your team." },
@@ -125,7 +129,7 @@ const en = {
     ] as Pair[],
   },
   faq: {
-    label: "Questions", title: "What people ask before they book.",
+    title: "Questions before you book a call.",
     items: [
       { q: "What is FDE (forward-deployed engineering)?", a: "A Lumi engineer works inside your operations, beside the people who do a task, and builds AI into that task on the software you already use, then measures the result. Lumi offers FDE to established businesses in Vietnam, from Ho Chi Minh City." },
       { q: "Do we need our own IT team?", a: "No. If you already have IT or ERP staff, we work alongside them. Lumi is a fit for established businesses that need an engineering partner to deploy and operate an AI workflow on their existing systems. We agree the scope with your decision-maker and process owner." },
@@ -139,7 +143,7 @@ const en = {
     ] as Qa[],
   },
   book: {
-    label: "Book a call", title: "Bring one workflow that costs your business money.",
+    title: "Bring one workflow that costs your business money.",
     body: "In 30 minutes we'll assess whether AI is a fit, which business outcome to measure, and what a small first trial could look like.",
     prep: { t: "Bring", items: ["The task, with 5–10 real examples (sensitive data removed)", "Rough cases per month and minutes per case", "The software involved"] },
     after: { t: "You leave with", items: ["A first answer: is this task a good fit for AI?", "A rough range of the hours and cost at stake", "If it fits, the next step and how success will be measured"] },
@@ -168,7 +172,7 @@ const vi: typeof en = {
     gains: [
       { t: "Mỗi người làm được nhiều hơn", d: "AI lo các bước lặp lại. Đội ngũ của anh/chị xử lý ngoại lệ." },
       { t: "Hiệu quả kinh doanh tốt hơn", d: "Báo giá nhanh hơn, ít sai sót và kiểm soát tốt hơn chi phí, biên lợi nhuận." },
-      { t: "Có số liệu, không chỉ lời hứa", d: "Số liệu trước và sau trên dữ liệu của anh/chị, thống nhất trước khi triển khai rộng." },
+      { t: "Đo kết quả trước khi mở rộng", d: "Số liệu trước và sau trên dữ liệu của anh/chị, thống nhất trước khi triển khai rộng." },
     ],
     sheetFoot: "Bắt đầu từ một việc. Chỉ mở rộng khi đã thấy hiệu quả.",
   },
@@ -184,7 +188,7 @@ const vi: typeof en = {
     ],
     done: "Báo giá nháp xong trong", seconds: "giây", manual: "Làm tay: khoảng 25 phút",
     exception: { t: "RFQ-1043", d: "Chiết khấu làm biên lợi nhuận dưới 15%. Đã chuyển chị Lan duyệt." },
-    replay: "Xem lại",
+    replay: "Xem lại", play: "Xem AI chạy",
   },
   evals: {
     tag: "Minh họa", title: "Thử trên 100 yêu cầu thật trước khi đưa vào dùng",
@@ -201,13 +205,13 @@ const vi: typeof en = {
       { t: "Báo cáo định kỳ", d: "Báo cáo tuần tổng hợp từ nhiều file, không cần chép dán.", win: "Đúng hạn, ít sai sót" },
       { t: "Theo dõi ngoại lệ", d: "Việc còn treo được nhắc tới khi có người đóng, kèm ghi nhận từng lần.", win: "Việc còn treo nào cũng có người phụ trách và lịch sử theo dõi" },
     ],
-    caveat: "Các quy trình minh họa, không phải kết quả khách hàng hay tích hợp đã xác nhận.",
+    caveat: "Các quy trình trên là minh họa.",
   },
   playbook: {
-    label: "Cách chúng tôi làm", title: "AI thực sự đi vào công việc hằng ngày như thế nào.",
+    title: "Cách kỹ sư Lumi làm việc cùng đội ngũ của anh/chị.",
     body: "FDE (forward-deployed engineering): kỹ sư Lumi làm việc cùng chính những người đang làm việc đó, điều chỉnh AI theo đúng cách đội ngũ làm, và ở lại tới khi hệ thống chạy ổn.",
     principles: [
-      { t: "Làm ngay tại nơi công việc diễn ra", d: "Kỹ sư làm cạnh người đang làm việc đó, không phải qua slide." },
+      { t: "Làm ngay tại nơi công việc diễn ra", d: "Kỹ sư làm cạnh người đang làm việc đó, trên phần mềm và trường hợp thật của họ." },
       { t: "Bắt đầu từ việc quan trọng", d: "Chọn việc mà lãnh đạo doanh nghiệp quan tâm, để thay đổi được duy trì." },
       { t: "Chạy được trước, hoàn thiện sau", d: "Bản chạy được trên trường hợp thật của anh/chị trong vài tuần. Chỉ hoàn thiện phần đã chứng minh giá trị." },
       { t: "Trình bày kết quả đúng hẹn", d: "Anh/chị thấy hệ thống chạy trên dữ liệu của chính mình vào ngày đã hẹn, trước khi triển khai rộng." },
@@ -215,7 +219,7 @@ const vi: typeof en = {
     ],
   },
   handoff: {
-    label: "Thời gian trôi đi đâu", tag: "Minh họa", title: "Một báo giá, năm lần chuyển tay.",
+    tag: "Minh họa", title: "Một báo giá, năm lần chuyển tay.",
     steps: [
       { t: "Email", d: "Yêu cầu báo giá đến dạng PDF" },
       { t: "Excel", d: "Đối chiếu thông số với bảng giá" },
@@ -227,24 +231,27 @@ const vi: typeof en = {
     ai: "Có AI: báo giá nháp kèm nguồn dữ liệu, chỉ chờ một lần duyệt.",
   },
   savings: {
-    label: "Tiết kiệm", title: "Xem một việc đáng giá bao nhiêu.", body: "Nhập số liệu của anh/chị. Chúng ta kiểm tra lại cùng nhau trước khi bắt tay làm.",
+    title: "Một việc đáng giá bao nhiêu giờ và bao nhiêu tiền.", body: "Nhập số liệu của anh/chị. Chúng ta kiểm tra lại cùng nhau trước khi bắt tay làm.",
     cases: "Số lượt mỗi tháng", before: "Số phút mỗi lượt hiện nay", after: "Số phút mỗi lượt khi có AI", cost: "Chi phí nhân sự mỗi giờ (VND)", costHint: "Lương tháng ÷ số giờ làm trong tháng: khoảng 176 giờ nếu làm 5 ngày/tuần, 208 giờ nếu 6 ngày.",
     hours: "Giờ tiết kiệm mỗi tháng", money: "Chi phí tiết kiệm mỗi tháng", year: "mỗi năm", unit: "giờ", today: "Hiện nay", withAi: "Có AI", perCase: "phút/lượt",
     badge: "Minh họa",
-    caveat: "Phép tính minh họa, không phải kết quả khách hàng hay cam kết. Chưa trừ chi phí AI, kiểm tra và vận hành; những khoản này chúng ta tính cùng nhau trong buổi trao đổi.",
+    caveat: "Chưa trừ chi phí AI, kiểm tra và vận hành; những khoản này chúng ta tính cùng nhau trong buổi trao đổi.",
   },
   offers: {
-    label: "Cách bắt đầu", title: "Bắt đầu nhỏ. Chỉ mở rộng phần đã chứng minh.",
+    title: "Ba bước bắt đầu, bước nào cũng có điểm dừng.", tag: "Ví dụ",
     items: [
-      { t: "Đánh giá AI", time: "1–2 tuần", d: "Cùng đội ngũ của anh/chị vẽ lại một việc, đo thời gian, chi phí và lỗi hiện tại, rồi nói rõ AI có thể tiết kiệm được bao nhiêu.", get: "Báo cáo nên làm hay không, kèm số liệu" },
-      { t: "Triển khai thử", time: "4 tuần", d: "Kỹ sư xây trên phần mềm anh/chị đang dùng và chạy trên trường hợp thật; việc rủi ro luôn có người duyệt.", get: "Kết quả trước và sau trên chính dữ liệu của anh/chị", steps: "Tuần 1 đo · 2 xây · 3 chạy · 4 quyết định" },
-      { t: "Vận hành và mở rộng", time: "Hằng tháng", d: "Giữ hệ thống chính xác khi công việc thay đổi, rồi làm tiếp việc thứ hai, tận dụng những gì đã xây.", get: "Theo dõi, sửa lỗi và thêm việc mới trong một kế hoạch" },
+      { t: "Đánh giá AI", time: "1–2 tuần", d: "Cùng đội ngũ của anh/chị vẽ lại một việc, đo thời gian, chi phí và lỗi hiện tại, rồi nói rõ AI có thể tiết kiệm được bao nhiêu.", get: "Báo cáo nên làm hay không, kèm số liệu",
+        draft: { title: "Đánh giá · báo giá từ email", rows: [["Báo giá mỗi tháng", "320"], ["Số phút mỗi báo giá hiện nay", "25"], ["Lỗi trong 50 báo giá cũ", "6"], ["Số phút khi có AI, ước tính", "6"]], verdict: "Nên làm: triển khai thử bốn tuần cho báo giá" } },
+      { t: "Triển khai thử", time: "4 tuần", d: "Kỹ sư xây trên phần mềm anh/chị đang dùng và chạy trên trường hợp thật; việc rủi ro luôn có người duyệt.", get: "Kết quả trước và sau trên chính dữ liệu của anh/chị",
+        draft: { title: "Triển khai thử · tuần 1–4", weeks: ["Đo", "Xây", "Chạy", "Quyết định"], rows: [["Trước", "25 phút/báo giá"], ["Sau", "6 phút/báo giá"], ["Báo giá thật đã chạy", "120, mỗi báo giá đều có người duyệt"]], verdict: "Quyết định: đưa vào dùng, chiết khấu vẫn do người duyệt" } },
+      { t: "Vận hành và mở rộng", time: "Hằng tháng", d: "Giữ hệ thống chính xác khi công việc thay đổi, rồi làm tiếp việc thứ hai, tận dụng những gì đã xây.", get: "Theo dõi, sửa lỗi và thêm việc mới trong một kế hoạch",
+        draft: { title: "Tháng thứ 3 · rà soát", rows: [["Báo giá đã xử lý", "340"], ["Đúng", "97%"], ["Chuyển người duyệt", "3%"]], verdict: "Tiếp theo: tiếp nhận yêu cầu, dùng lại kết nối email đã có" } },
     ],
     promise: "Nếu một bước không chứng minh được giá trị kinh doanh đủ lớn, chúng tôi nói thẳng và dừng.",
     note: "Mỗi bước có phạm vi và chi phí cố định, chốt bằng văn bản trước khi bắt đầu.",
   },
   trust: {
-    label: "An toàn từ đầu", title: "Dữ liệu của anh/chị, quyền của anh/chị, không bị phụ thuộc.",
+    title: "Dữ liệu của anh/chị, quyền của anh/chị, không bị phụ thuộc.",
     items: [
       { t: "Quyền vừa đủ", d: "AI chỉ thấy dữ liệu mà việc đó cần." },
       { t: "Người duyệt", d: "Ngoại lệ và quyết định quan trọng vẫn do đội ngũ của anh/chị." },
@@ -253,7 +260,7 @@ const vi: typeof en = {
     ],
   },
   faq: {
-    label: "Câu hỏi thường gặp", title: "Những điều khách hỏi trước khi đặt lịch.",
+    title: "Câu hỏi trước khi đặt lịch.",
     items: [
       { q: "FDE là gì?", a: "FDE (forward-deployed engineering) là mô hình kỹ sư đồng hành triển khai: kỹ sư Lumi làm việc ngay trong vận hành của doanh nghiệp, cạnh người đang làm một việc, đưa AI vào chính việc đó trên phần mềm đang dùng, rồi đo kết quả. Lumi cung cấp FDE cho doanh nghiệp đang vận hành tại Việt Nam, từ TP. Hồ Chí Minh." },
       { q: "Doanh nghiệp có cần phòng IT riêng không?", a: "Không cần. Nếu doanh nghiệp đã có đội IT hoặc ERP, Lumi sẽ phối hợp với đội ngũ đó. Chúng tôi phù hợp với doanh nghiệp đang hoạt động ổn định, cần đối tác kỹ thuật để triển khai và vận hành AI trên hệ thống hiện có. Phạm vi được thống nhất với người quyết định và người phụ trách quy trình." },
@@ -267,7 +274,7 @@ const vi: typeof en = {
     ],
   },
   book: {
-    label: "Đặt lịch", title: "Chọn một quy trình đang gây tổn thất cho doanh nghiệp.",
+    title: "Chọn một quy trình đang gây tổn thất cho doanh nghiệp.",
     body: "Trong 30 phút, chúng tôi cùng anh/chị xem AI có phù hợp không, nên đo kết quả kinh doanh nào và có thể thử nghiệm nhỏ ra sao.",
     prep: { t: "Chuẩn bị", items: ["Việc đó, kèm 5–10 ví dụ thật (đã ẩn dữ liệu nhạy cảm)", "Ước tính số lượt mỗi tháng và số phút mỗi lượt", "Phần mềm đang dùng"] },
     after: { t: "Sau buổi trao đổi", items: ["Câu trả lời ban đầu: việc này có phù hợp với AI không?", "Ước tính sơ bộ số giờ và chi phí liên quan", "Nếu phù hợp: bước tiếp theo và cách đo thành công"] },
