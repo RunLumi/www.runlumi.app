@@ -6,7 +6,7 @@
 // booking that holds the slot. The slot index makes a double booking
 // impossible. The invitation email is sent after the commit; if it fails, the
 // booking stands and the ten-minute cron retries it.
-import { newId, normalizePhone, nowIso } from "../crm/core";
+import { newId, normalizePhone } from "../crm/core";
 import { currentLeadProcess } from "../crm/leads";
 import { phoneSuppressed } from "../crm/records";
 import { type BookingMail, composeMail, deliver, manageUrl, meetingLink } from "./mail";
@@ -128,7 +128,7 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
   const emailDnc = await deps.db.prepare("SELECT 1 FROM crm_contacts c JOIN crm_accounts a ON a.id = c.account_id WHERE lower(c.email) = ? AND (c.do_not_contact = 1 OR a.do_not_contact = 1) LIMIT 1").bind(emailNorm).first();
   // A previous opt-out is flagged for the team; this person has just asked for the call.
   const suppressed = !!emailDnc || (phoneNorm ? await phoneSuppressed(deps.db, phoneNorm) : false);
-  const at = nowIso();
+  const at = now.toISOString();
   const bookingId = newId("fde");
   const leadId = newId("lead");
   const inboundId = newId("inb");
