@@ -35,6 +35,9 @@ const service = {
   alternateName: vi ? ["Kỹ sư đồng hành triển khai AI", "Forward-deployed engineering"] : ["Forward-deployed engineering", "Forward-deployed AI engineers"],
   serviceType: vi ? "Triển khai AI cho vận hành doanh nghiệp" : "AI implementation for business operations",
   description: c.meta.description, url: fdeUrl, provider: { "@id": orgId }, areaServed,
+  // Who it is for and how to start, in the page's own words (hero audience line, booking button).
+  audience: { "@type": "BusinessAudience", name: c.hero.trend, geographicArea: areaServed[0] },
+  potentialAction: { "@type": "ReserveAction", name: c.hero.primary, target: { "@type": "EntryPoint", urlTemplate: `${fdeUrl}#book`, inLanguage: lang } },
   hasOfferCatalog: {
     "@type": "OfferCatalog", name: c.offers.title,
     itemListElement: c.offers.items.map((offer) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: offer.t, description: `${offer.time}. ${offer.d}` } })),

@@ -8,7 +8,7 @@
 export type FdeLocale = "en" | "vi";
 
 /** Last substantive content update (ISO date): shown on the page, in JSON-LD and the sitemap. */
-export const fdeUpdated = "2026-11-30";
+export const fdeUpdated = "2026-12-01";
 
 export const fdeRoutes = {
   page: { en: "/fde", vi: "/vi/fde" },
@@ -158,7 +158,7 @@ const vi: typeof en = {
   lang: "vi",
   meta: {
     title: "Lumi FDE – Đội ngũ kỹ sư AI cho doanh nghiệp Việt Nam",
-    description: "Triển khai AI cho doanh nghiệp Việt Nam đang hoạt động ổn định. Kỹ sư Lumi cùng đội ngũ của bạn cải thiện một quy trình trên phần mềm đang dùng và đo kết quả.",
+    description: "Triển khai AI cho doanh nghiệp Việt Nam đang hoạt động ổn định. Kỹ sư Lumi cùng đội ngũ của anh/chị cải thiện một quy trình trên phần mềm đang dùng và đo kết quả.",
   },
   nav: { playbook: "Cách chúng tôi làm", outcomes: "Hiệu quả", savings: "Tiết kiệm", clients: "Khách hàng", book: "Đặt lịch", label: "Trang FDE" },
   hero: {
