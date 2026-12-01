@@ -164,8 +164,8 @@ const yearly = Math.round((hours * example.cost * 12) / 1000) * 1000;
         <h2 id="fde-book">{c.book.title}</h2>
         <p class="fde-book-body">{c.book.body}</p>
         <div class="fde-book-lists">
-          <div><h3>{c.book.prep.t}</h3><ol>{c.book.prep.items.map((item) => <li>{item}</li>)}</ol></div>
-          <div><h3>{c.book.after.t}</h3><ul class="fde-arrows">{c.book.after.items.map((item) => <li>{item}</li>)}</ul></div>
+          <div><h3>{c.book.prep.t}</h3><ul>{c.book.prep.items.map((item) => <li>{item}</li>)}</ul></div>
+          <div><h3>{c.book.after.t}</h3><ul>{c.book.after.items.map((item) => <li>{item}</li>)}</ul></div>
         </div>
         <p class="fde-note">{c.book.email} <a href={`mailto:${company.email}`}>{company.email}</a></p>
         <p class="fde-identity">{c.book.identity}</p>

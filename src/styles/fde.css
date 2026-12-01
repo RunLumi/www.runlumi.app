@@ -72,7 +72,7 @@ html { scroll-padding-top: 112px; }
 .fde-calc-inputs label { display: grid; gap: 8px; font-size: 14px; font-weight: 550; color: var(--color-civic-navy); }
 .fde-calc-out { margin-top: 24px; padding: 24px; background: var(--color-lumi-blue-soft); border-radius: var(--radius-md); }
 .fde-calc-label { font-size: 14px; font-weight: 600; color: var(--color-civic-navy); }
-.fde-calc-hours { margin-block: 4px 8px; font-size: clamp(36px, 3.4vw, 44px); line-height: 1; font-weight: 600; letter-spacing: -0.05em; color: var(--color-civic-navy); font-variant-numeric: tabular-nums; }
+.fde-calc-hours { margin-block: 4px 8px; font-size: clamp(28px, 3.4vw, 44px); line-height: 1; font-weight: 600; letter-spacing: -0.05em; color: var(--color-civic-navy); font-variant-numeric: tabular-nums; }
 .fde-calc-unit { font-size: 22px; letter-spacing: 0; color: var(--color-soft-slate); }
 /* The one Civic Navy inversion: controls. */
 .fde-navy { background: var(--color-civic-navy); color: color-mix(in oklch, white 82%, transparent); }
@@ -89,9 +89,8 @@ html { scroll-padding-top: 112px; }
 .fde-book-side h2, .fde-book-title { margin-block: 0 16px; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.15; letter-spacing: -0.035em; font-weight: 560; color: var(--color-civic-navy); }
 .fde-book-body { font-size: 18px; color: var(--color-ink); }
 .fde-book-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-block: 28px 20px; }
-.fde-book-lists ol, .fde-book-lists ul { margin: 12px 0 0; padding-left: 0; list-style-position: inside; display: grid; gap: 8px; font-size: 15px; }
-.fde-arrows { list-style: none; padding-left: 0 !important; }
-.fde-arrows li::before { content: "→ "; color: var(--color-success-green); font-weight: 650; }
+.fde-book-lists ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; font-size: 15px; border-top: 1px solid var(--color-border); }
+.fde-book-lists li { padding-block: 8px; border-bottom: 1px solid var(--color-border); }
 .fde-form { padding: 28px; display: grid; gap: 24px; }
 .fde-form-title { font-size: 22px; letter-spacing: -0.02em; }
 .fde-form-alert { padding: 12px 16px; border-radius: var(--radius-md); background: var(--color-red-soft); color: var(--color-risk-red); font-weight: 550; border: 1px solid color-mix(in oklch, var(--color-risk-red) 30%, transparent); }
@@ -249,6 +248,11 @@ html { scroll-padding-top: 112px; }
 }
 .fde-steps .mo-pc__steps { margin: 0; padding: 0; list-style: none; }
 main #how.is-live > .mo-pc__grid { align-content: start; }
+#how.is-live .mo-pc__visuals { aspect-ratio: auto; height: min(640px, calc(100svh - 200px)); }
+#how.is-live .fde-draft { max-width: 520px; padding: 30px; gap: 18px; }
+#how.is-live .fde-draft-head { font-size: 16px; }
+#how.is-live .fde-draft-rows div, #how.is-live .fde-draft-verdict { font-size: 15px; }
+#how.is-live .fde-draft-rows div { padding-block: 12px; }
 .fde-steps.is-live .mo-pc__visuals { border-radius: var(--radius-popover); overflow: hidden; }
 .fde-steps .mo-pc__text h2 { margin: 0; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.14; letter-spacing: -0.04em; }
 :lang(vi) .fde-steps .mo-pc__text h2 { line-height: 1.22; letter-spacing: -0.025em; }
@@ -351,14 +355,15 @@ main #how.is-live > .mo-pc__grid { align-content: start; }
 @keyframes fde-score { from { transform: scaleX(0); } to { transform: scaleX(var(--score)); } }
 
 /* The three gains, as a row under the hero. */
-.fde-gains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-bottom: 0; padding-bottom: var(--space-12); border-top: 2px solid var(--color-civic-navy); }
+.fde-gains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: var(--space-20); margin-bottom: 0; padding-bottom: var(--space-12); border-top: 2px solid var(--color-civic-navy); }
 .fde-gains div { padding: 24px 24px 0 0; }
 .fde-gains div + div { padding-left: 24px; border-left: 1px solid var(--color-border); }
 .fde-gains h3 { margin-block: 0 6px; font-size: 19px; line-height: 1.35; letter-spacing: -0.01em; font-weight: 600; }
 .fde-gains p { font-size: 15px; color: var(--color-ink); }
 
 /* Evals: 100 cases against the go-live bar (on the navy section). */
-/* The four controls as one column beside the evals panel. */
+/* The four controls as one column, the evals panel centred beside them. */
+.fde-trust-grid { align-items: center; }
 .fde-trust-grid .fde-controls { grid-template-columns: 1fr; margin: 0; padding-right: 0; }
 .fde-trust-grid .fde-controls li, .fde-trust-grid .fde-controls li + li { padding: 18px 0; border-left: 0; border-bottom: 1px solid color-mix(in oklch, white 14%, transparent); }
 .fde-evals { margin: 0; padding: 22px; border: 1px solid color-mix(in oklch, white 18%, transparent); border-radius: var(--radius-popover); background: color-mix(in oklch, white 5%, transparent); }
@@ -435,6 +440,7 @@ main #how.is-live > .mo-pc__grid { align-content: start; }
 
 /* Where the time goes: one quote, five hand-offs (replaces the AI photo). */
 .fde-handoff { margin: var(--space-12) auto 0; padding-bottom: var(--space-16); }
+.fde-handoff-figure { margin: 0; }
 .fde-handoff-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 20px; }
 .fde-handoff-title { flex: 1; margin: 0; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.14; letter-spacing: -0.04em; font-weight: 560; }
 .fde-handoff-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
