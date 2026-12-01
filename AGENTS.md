@@ -1,34 +1,37 @@
 # AGENTS.md
 
-## Mission and commercial direction (owner-confirmed 2026-11-30)
+## Mission and commercial direction (owner-approved strategy, refined 2026-11-30)
 
-Build Lumi into the trusted forward-deployed AI engineering (FDE) partner for established, owner-led Vietnamese businesses that can pay for meaningful deployments but have **no dedicated internal IT team**. Vietnam first; Southeast Asia is a later expansion. Market leadership is an ambition, not a claim.
+Build Lumi into Vietnam's trusted, vertically specialized forward-deployed AI engineering (FDE) partner for established, owner-led operational businesses that can afford meaningful deployments but **cannot independently design, deploy and operate the target AI workflow**. Vietnam first; Southeast Asia only after repeatability. Market leadership is an ambition, not a claim.
 
 **Lumi is your AI engineering team, without the cost and complexity of building one.** Work beside the people doing the job, integrate into existing software, prove a business outcome, and maintain what works. Sell outcomes, not developer hours, chatbots, generic consulting or a platform subscription.
 
-Read [the FDE strategy](docs/fde/STRATEGY.md) before commercial, marketing, sales, hiring, product or FDE delivery decisions; [the FDE implementation contract](docs/fde/README.md) before changing its surfaces. This direction supersedes conflicting older commercial plans; preserve existing contractual obligations and technical safeguards. Do not revive a legacy sales motion merely because its files exist.
+Read [FDE strategy](docs/fde/STRATEGY.md) before commercial, marketing, sales, hiring, product or FDE delivery decisions; [field operating playbook](docs/fde/FIELD-PLAYBOOK.md) before qualification, proposals or deployments; [process discovery policy](docs/fde/PROCESS-DISCOVERY.md) before recording work; and [FDE implementation contract](docs/fde/README.md) before changing website/booking surfaces. [Research evidence](docs/fde/RESEARCH-2026-11-30.md) explains the hypotheses. This direction supersedes conflicting older commercial plans; preserve existing contractual obligations, frozen CRM records and technical safeguards. Do not revive a legacy sales motion merely because its files exist.
 
 ### Customer selection — hard gates
 
-- Established, financially healthy business with a meaningful budget and repetitive high-value work. The owner or CEO can approve a scoped deployment directly.
-- No dedicated internal IT department or software engineering team. Outsourced IT support, a part-time administrator or a business-side ERP superuser is acceptable. A mature in-house team that can own AI delivery is outside the first ICP.
-- Existing usable digital records (ERP, accounting, spreadsheets, email, Zalo), lawful access, an accountable workflow owner and staff participation. No IT team is an advantage; no digital foundation is not.
-- Disqualify prospects lacking sponsor, budget, usable data or a measurable business outcome. Do not sell basic helpdesk, digitization or ERP replacement disguised as FDE. Avoid banks, tech giants, microbusinesses and lengthy public procurement in the first motion.
+- Established, financially healthy business with a meaningful budget and repetitive, high-value work. The owner or CEO can approve a scoped engagement directly; identify the process owner and any required approvers.
+- No internal team capable of independently owning the target AI deployment end-to-end. **No dedicated IT team is preferred, not required.** A small IT/ERP/generalist team, outsourced support or business-side superuser can improve access and reliability. Confirm actual capability, not job titles or headcount. Mature AI delivery teams are outside the first ICP.
+- Existing usable digital records (ERP, accounting, spreadsheets, email, approved messaging), lawful access, an accountable system owner and staff participation. Missing AI capability is an opportunity; missing digital foundations is not.
+- Reject prospects lacking sponsor, budget, usable data, safe access or measurable economics. No helpdesk, basic digitization, ERP replacement, body-shopping or unlimited custom development disguised as FDE. Avoid banks, tech giants, microbusinesses and lengthy public procurement in the first motion.
 
-### Focus and execution
+### Focus, economics and scaling
 
-- First beachhead hypothesis: industrial B2B distribution, especially technical equipment and materials. Test quote-to-order: RFQ → catalogue/specification match → stock, cost and margin checks → human-approved quote → follow-up/order → ERP/CRM.
-- Adjacent hypotheses: freight forwarding/logistics, MEP, export manufacturing, packaging and other owner-led B2B operators. Expand only after repeatable paid deployments. Revenue, margin, error reduction, service speed, inventory and working capital matter; hours saved alone may not justify fees.
-- Founder-led discovery and trusted ERP/accounting/industry partners before a large sales team. One measured workflow → paid assessment or fixed-scope sprint → ongoing operations only after proof. No free bespoke build, unapproved public pricing or speculative platform.
-- Prefer the smallest production slice, explicit baseline, real-case evaluation, least privilege, human approval for risky actions, audit, rollback, handover and named owners. Reuse only authorized non-confidential components; never pool raw customer data.
-- Measure paid pilots, time to verified value, sustained usage, net benefit, delivery contribution margin, renewal, referral and reusable leverage. A signed quote is not cash; a demo is not production; a lead is not a customer.
-- Before any initiative ask: which qualified buyer, which expensive workflow, why Lumi, how soon can value be verified, what real commitment follows? Defer initiatives without an answer or separate owner-approved obligation.
+- Industrial/technical B2B distribution first; freight forwarding as a bounded parallel discovery cohort; packaging/printing or specialized B2B manufacturing next. Quote-to-order, supplier comparison/procurement, reconciliation and exception handling are competing hypotheses, not a predetermined product. Concentrate delivery on the paid winner; do not scale multiple verticals before repeatability.
+- Founder-led discovery and trusted ERP/accounting/industry partners before a large sales team. One measured workflow → paid assessment or fixed-scope deployment sprint → ongoing operations only after proof. No free bespoke build, unapproved public pricing or speculative platform. A synthetic demonstration is not a free production deployment.
+- Each deployment must validate or strengthen a reusable vertical capability: configuration, authorized generic connectors, workflow primitives, evals, permissions, deployment patterns and runbooks. Engineering hours and risk per comparable deployment must fall. Never pool raw customer records or force existing Lumi products onto a customer.
+- Prioritize incremental contribution margin, revenue throughput, error reduction, inventory/working capital and service speed alongside realizable labor savings. Agree a baseline, conservative customer value model and measurement plan before building. Track fully loaded cost, founder time, utilization, support burden, direct contribution margin, reuse, sustained production use and renewal. A signed quote is not cash; a demo is not production; a lead is not a customer.
+- Prefer the smallest production slice, representative evaluation, deterministic rules where feasible, least privilege, human approval for risky actions, audit, rollback, handover and named owners. No action beyond explicit permission.
+- Follow 7/30/90-day validation and stop gates in the field playbook. Hiring and platform investment follow paid evidence. Three unrelated custom deployments are not scalability validation.
+- Before any initiative ask: which qualified buyer, which expensive repeatable workflow, why Lumi, how will value and safety be verified, what real commitment follows, and what reusable asset results? Defer initiatives without an answer or separately approved obligation.
 
-### Product and brand boundaries
+### Process observation and product boundaries
+
+Interviews, direct shadowing and authorized system logs are default. Optional Screenpipe-like tooling is for narrowly scoped, voluntary, consented process discovery only, subject to license, security and legal review; use approved apps and data flows, minimum retention and participant review. Never covertly monitor employees, intentionally collect credentials or use recordings for productivity scoring. Capture is not authority to execute. Do not deploy or integrate Screenpipe before verifying version-specific commercial rights and actual safety controls. It is not the core product, runtime or moat.
 
 RunLumi remains a separate local-first personal work-memory product in early development; its product source of truth is the `runlumi-core` repo. Preserve opt-in capture, local privacy, design-partner pilot and honest availability. The first proposed paid job is recovering legitimate unlogged billable time. RunLumi Core names only the engine. Workspace, BI and Agents are separate company capabilities; deploy them only when they fit a verified customer job. Never imply automatic sharing from personal memory to company products.
 
-The bilingual FDE page (`/fde`, `/vi/fde`) is the canonical enterprise offer. Make it easy to discover from public pages; the separate personal-product homepage and routes remain until the owner approves a migration. Use plain buyer language and real workflows. Do not claim #1, unverified competitors, results, logos, certifications, integrations or availability. This repository is public: keep named prospect/deal research, confidential customer data and pricing plans in authorized private systems.
+The bilingual FDE page (`/fde`, `/vi/fde`) is the canonical enterprise offer. Make it easy to discover from public pages; the separate personal-product homepage and routes remain until the owner approves a migration. Use plain buyer language and real workflows. Do not claim #1, unverified competitor superiority, results, logos, certifications, integrations or availability. This repository is public: keep named prospect/deal research, confidential customer data and actual pricing plans in authorized private systems. Public research scenarios are not offers, forecasts or observed results.
 
 `AGENTS.md` is the single repository-wide agent contract. `CLAUDE.md` must be a Git symbolic link to `AGENTS.md`, never a copied instruction file. Follow the remaining technical, editorial, privacy, security and release contracts below.
 
