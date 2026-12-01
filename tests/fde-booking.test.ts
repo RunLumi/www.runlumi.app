@@ -11,7 +11,10 @@ import { validatePlaybook } from "../src/lib/crm/playbook.ts";
 import { seedOffers } from "../src/lib/crm/seed.ts";
 import { readFileSync } from "node:fs";
 import { runFdeSweep } from "../src/lib/fde/reminders.ts";
-import { eventCard } from "../src/lib/crm/lark/cards.ts";
+import { ANNOUNCED_KINDS, eventCard } from "../src/lib/crm/lark/cards.ts";
+import { listLeads, readLeadFilters } from "../src/lib/crm/leads.ts";
+import { readFilters } from "../src/lib/crm/records.ts";
+import { OPPORTUNITY_IS_FDE, projectSql } from "../src/lib/crm/projects.ts";
 import { fdeClients } from "../src/data/fde-clients.ts";
 import { sqliteD1 } from "./support/d1-sqlite.ts";
 
@@ -177,6 +180,7 @@ test("booking: one transaction creates the lead, enquiry, Lark event and booking
   assert.equal(lead.source_channel, "inbound_web");
   assert.equal(lead.owner_id, null, "unassigned: the team assigns it");
   assert.equal(lead.next_action_due, "2026-12-02");
+  assert.equal(lead.next_action, "Buổi trao đổi FDE 09:00–09:30 (GMT+7) ngày 02/12, khách tự đặt qua form Lumi FDE");
   assert.match(String(lead.need), /300 email hỏi giá/);
   assert.match(String(lead.need), /Số nhân viên dự kiến dùng AI: 6–20/);
   assert.match(String(lead.need), /Ngân sách AI mỗi tháng \(khách ước tính, không ràng buộc\): 20–50 triệu/);
@@ -277,7 +281,7 @@ test("cancel: frees the slot, notes the lead for the team and sends a calendar c
   assert.match(decode(cancel.attachments![0].content), /METHOD:CANCEL[\s\S]*SEQUENCE:1/);
   const note = db.raw.prepare("SELECT body FROM crm_events WHERE kind = 'lead_note'").get() as { body: string };
   assert.match(JSON.parse(note.body).text, /hủy lịch gọi FDE/);
-  assert.match(String((db.raw.prepare("SELECT next_action FROM crm_lead_records").get() as { next_action: string }).next_action), /cancelled/);
+  assert.match(String((db.raw.prepare("SELECT next_action FROM crm_lead_records").get() as { next_action: string }).next_action), /Khách đã hủy buổi trao đổi FDE/);
   assert.ok((await availableSlots(db, NOW)).some((slot) => slot.start === "2026-12-02T02:00:00.000Z"), "slot is free again");
 });
 
@@ -317,4 +321,41 @@ test("clients: every name has a published source or written permission; logos ex
     if (client.logo) assert.ok(existsSync(new URL(`../public${client.logo.src}`, import.meta.url)), client.logo.src);
   }
   assert.equal(new Set(fdeClients.map((client) => client.name)).size, fdeClients.length, "no duplicates");
+});
+
+// ---------------------------------------------------------------- projects (Dự án)
+
+test("projects: FDE bookings filter as Lumi FDE, everything else as Lumi Local; filters are views, not partitions", async () => {
+  const { db } = await booked();
+  const manager = { id: "u_mgr", name: "M", email: "", manager: true, configure: false, finance: false, fulfillment: false, refer: false, reportPayments: false };
+  db.raw.prepare(`INSERT INTO crm_lead_records (id, state, status_id, process_id, name, company, playbook_key, source_channel, created_by, created_at, updated_at)
+    VALUES ('lead_local', 'open', 'received', 'crm-lead-process@1', 'Anh Ba', 'Gara Ba', '', 'referral', 'u_mgr', ?, ?)`).run(NOW.toISOString(), NOW.toISOString());
+  const companies = async (project: string) => (await listLeads(db, manager, { ...readLeadFilters(new URL(`https://x.test/crm/leads?project=${project}`)) }, 1)).rows.map((row) => row.company).sort();
+  assert.deepEqual(await companies("fde"), ["Công ty TNHH Toàn Tâm"]);
+  assert.deepEqual(await companies("local"), ["Gara Ba"]);
+  assert.deepEqual(await companies(""), ["Công ty TNHH Toàn Tâm", "Gara Ba"]);
+  assert.deepEqual(await companies("nonsense"), ["Công ty TNHH Toàn Tâm", "Gara Ba"], "an unknown project means all");
+  // A lead booked before the product line existed still counts as FDE through its enquiry.
+  db.raw.exec("UPDATE crm_lead_records SET playbook_key = 'lumi-solution' WHERE id != 'lead_local'");
+  assert.deepEqual(await companies("fde"), ["Công ty TNHH Toàn Tâm"]);
+  // The opportunity fragment runs on the real schema.
+  for (const project of ["fde", "local"] as const) {
+    assert.equal((db.raw.prepare(`SELECT COUNT(*) AS n FROM crm_opportunities o WHERE ${projectSql(project, OPPORTUNITY_IS_FDE)}`).get() as { n: number }).n, 0);
+  }
+  assert.equal(readFilters(new URL("https://x.test/crm/pipeline?project=fde")).project, "fde");
+  assert.equal(readFilters(new URL("https://x.test/crm/pipeline?project=x")).project, "");
+});
+
+test("migration 0062: FDE leads on lumi-solution move to lumi-fde once, with a history event and no Lark announcement", async () => {
+  const { db } = await booked();
+  db.raw.exec("UPDATE crm_lead_records SET playbook_key = 'lumi-solution'");
+  const sql = readFileSync(new URL("../migrations/0062_crm_fde_leads_playbook.sql", import.meta.url), "utf8");
+  db.raw.exec(sql);
+  db.raw.exec(sql);
+  const lead = db.raw.prepare("SELECT id, playbook_key, version FROM crm_lead_records").get() as { id: string; playbook_key: string; version: number };
+  assert.equal(lead.playbook_key, "lumi-fde");
+  assert.equal(lead.version, 2, "moved once, version bumped once");
+  const events = db.raw.prepare("SELECT kind, actor_id FROM crm_events WHERE lead_id = ? AND kind = 'lead_updated'").all(lead.id) as { kind: string; actor_id: string }[];
+  assert.deepEqual(events.map((event) => ({ ...event })), [{ kind: "lead_updated", actor_id: "system:migration-0062" }]);
+  assert.ok(!(ANNOUNCED_KINDS as readonly string[]).includes("lead_updated"));
 });

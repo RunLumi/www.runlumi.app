@@ -8,6 +8,7 @@
 //
 // Scope: the team (crm.team) sees every lead; everyone else sees only leads
 // they own. A referrer follows status on the Referrals page, never here.
+import { LEAD_IS_FDE, projectSql, readProject } from "./projects";
 import { type CrmActor, accountEditScope, assignableOwner, contactEditScope } from "./access";
 import { latestPlaybooks } from "./config";
 import {
@@ -174,13 +175,14 @@ function requireOpen(access: LeadAccess): Lead {
 
 // ---------------------------------------------------------------- lists
 
-export interface LeadFilters { state: string; status: string; owner: string; source: string; q: string; city?: string; ward?: string }
-export const leadFilterKeys = ["state", "status", "owner", "source", "q", "city", "ward"] as const;
+export interface LeadFilters { state: string; status: string; owner: string; source: string; project?: string; q: string; city?: string; ward?: string }
+export const leadFilterKeys = ["state", "status", "owner", "source", "project", "q", "city", "ward"] as const;
 
 export function readLeadFilters(url: URL): LeadFilters {
   const get = (key: string) => (url.searchParams.get(key) ?? "").trim().slice(0, 120);
   const filters = Object.fromEntries(leadFilterKeys.map((key) => [key, get(key)])) as unknown as LeadFilters;
   if (!["open", "converted", "disqualified", "all"].includes(filters.state)) filters.state = "open";
+  filters.project = readProject(filters.project);
   return { ...filters, ...areaFilter(filters.city ?? "", filters.ward ?? "") };
 }
 
@@ -192,6 +194,8 @@ function leadWhere(actor: CrmActor, filters: LeadFilters): { sql: string; args: 
   if (filters.state !== "all") add("l.state = ?", filters.state);
   if (filters.status) add("l.status_id = ?", filters.status);
   if (filters.source) add("l.source_channel = ?", filters.source);
+  const project = projectSql(readProject(filters.project), LEAD_IS_FDE);
+  if (project) parts.push(project);
   if (actor.manager && filters.owner === "unassigned") parts.push("l.owner_id IS NULL");
   else if (actor.manager && filters.owner) add("l.owner_id = ?", filters.owner);
   const search = searchSql(["l.name", "l.company"], filters.q);

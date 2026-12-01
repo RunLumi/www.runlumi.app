@@ -45,7 +45,15 @@ const eventText = (kind: string, raw: string): string => {
   const data = body(raw);
   switch (kind) {
     case "lead_created": return vi ? "Tạo Lead" : "Lead created";
-    case "lead_inbound": return vi ? "Yêu cầu gửi tới Lumi từ local.runlumi.app" : "Enquiry sent to Lumi from local.runlumi.app";
+    case "lead_inbound": {
+      // FDE bookings (runlumi.app/fde) carry the call time; other website enquiries come from local.runlumi.app.
+      const context = (data.context ?? {}) as Record<string, unknown>;
+      if (context.page_slug === "fde" || context.cta_intent === "fde-triage") {
+        const at = typeof data.meeting_at === "string" ? ` · ${formatDateTime(data.meeting_at, lang)} (GMT+7)` : "";
+        return vi ? `Đặt lịch trao đổi 30 phút qua form Lumi FDE (runlumi.app/fde)${at}` : `Booked a 30-minute call on the Lumi FDE form (runlumi.app/fde)${at}`;
+      }
+      return vi ? "Yêu cầu gửi tới Lumi từ local.runlumi.app" : "Enquiry sent to Lumi from local.runlumi.app";
+    }
     case "lead_referred": return vi ? "Được giới thiệu cho đội Lumi (đã xác nhận khách đồng ý)" : "Referred to the Lumi team (consent confirmed)";
     case "lead_assigned": return vi ? `Giao cho ${person(String(data.to ?? ""))}` : `Assigned to ${person(String(data.to ?? ""))}`;
     case "lead_status": return `${statusLabel(process, String(data.from ?? ""), vi)} → ${statusLabel(process, String(data.to ?? ""), vi)}`;

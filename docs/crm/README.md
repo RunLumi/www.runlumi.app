@@ -73,6 +73,7 @@ Sources: `RunLumi/local.runlumi` `PRICING.md`, `COPY.md`, `STRATEGY.md` and `doc
 | `local-renewal` | Pending review → Discussed → Proposed → Accepted / Not renewing / On hold | `local-renewal-subdomain`, `local-renewal-domain` |
 | `legacy` (inactive) | The old stages, labelled "legacy, unverified" | none |
 
+- **Projects (Dự án), a light filter:** Leads (list and Kanban) and Pipeline have a "Dự án / Project" filter with Lumi Local and Lumi FDE (`src/lib/crm/projects.ts`, owner 2026-12-01). Lumi FDE is playbook `lumi-fde` or anything that arrived through the runlumi.app/fde booking form (including converted opportunities); Lumi Local is everything else. It is a view, not a partition: companies, contacts, ownership and permissions stay shared across the company, and nothing is stored per project. Migration 0062 moved the open and disqualified FDE-form leads created on `lumi-solution` to `lumi-fde`, with a `lead_updated` history event; converted leads are frozen and are counted through their enquiry.
 - **What a stage can require:** playbook fields, checklist items, or one of three built-ins: `accepted_quote`, `primary_contact`, `next_step`. Visits, owner absences, reschedules and no-shows are task outcomes, not stages.
 - **What admins can configure:** stages, safe field types (`text`, `long_text`, `number`, `money`, `minutes`, `date`, `url`, `select`, `yes_no`), checklists, requirements and allowed offers. They cannot configure SQL, JavaScript or expressions.
 
