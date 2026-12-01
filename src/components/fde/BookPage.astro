@@ -7,6 +7,7 @@ import PublicIcon from "../PublicIcon.astro";
 import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
 import { fdeFormContent } from "../../data/fde-form";
 import type { BookOutcome } from "../../lib/fde/handlers";
+import { FDE_ADS_BOOKED } from "../../lib/fde/analytics";
 
 interface Props { lang: FdeLocale; outcome: Exclude<BookOutcome, { kind: "response" }> }
 const { lang, outcome } = Astro.props;
@@ -34,4 +35,13 @@ const title = outcome.kind === "booked" ? `${r.title} | Lumi FDE` : `${fdeFormCo
       </div>
     )}
   </section>
+  {outcome.kind === "booked" && (
+    <script is:inline define:vars={{ lang, sendTo: FDE_ADS_BOOKED }}>
+      // The booked call for the no-JavaScript path; no personal data (src/lib/fde/analytics.ts).
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "generate_lead", { lead_source: "fde_booking", language: lang, form_path: "no_js" });
+        window.gtag("event", "conversion", { send_to: sendTo });
+      }
+    </script>
+  )}
 </FdeShell>

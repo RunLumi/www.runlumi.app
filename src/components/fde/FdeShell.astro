@@ -5,6 +5,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import CompanyFooter from "../CompanyFooter.astro";
 import PublicIcon from "../PublicIcon.astro";
 import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
+import { FDE_ADS_TAG } from "../../lib/fde/analytics";
 import "../../styles/fde.css";
 
 interface Props {
@@ -29,6 +30,10 @@ const otherPath = (vi ? alternateEnPath : alternateViPath) ?? fdeRoutes.page[oth
 ---
 <BaseLayout lang={lang} title={title} description={description} canonicalPath={canonicalPath} alternateEnPath={alternateEnPath} alternateViPath={alternateViPath} noIndex={noIndex} deferAnalytics image={image} imageAlt={imageAlt}>
   <slot name="head" slot="head" />
+  {/* Google Ads tag for the FDE pages: booked-call conversions and the site-visitor audience.
+      Enhanced conversions stay off: the tag must not scan the page for the booker's email.
+      It rides on the page's deferred gtag.js load (BaseLayout), so it never delays the first paint. */}
+  <script is:inline slot="head" define:vars={{ adsTag: FDE_ADS_TAG }}>if (typeof window.gtag === "function") window.gtag("config", adsTag, { allow_enhanced_conversions: false });</script>
   {/* English FDE pages also set Vietnamese names and addresses (booking, company identity), so the
       Vietnamese subset is fetched in parallel with the Latin one instead of after layout. */}
   {lang === "en" && <link slot="head" rel="preload" href="/fonts/geist-vietnamese.woff2" as="font" type="font/woff2" crossorigin />}
