@@ -36,40 +36,55 @@ below and is deliberately not on the page.
 ## SEO and GEO (2026-11-30)
 
 - **Target:** "FDE / forward-deployed AI engineers" and "triển khai AI" for
-  businesses in Vietnam and Southeast Asia. Never claim "top", "best" or
+  established businesses in Vietnam without independent AI deployment capability
+  (docs/fde/STRATEGY.md); Southeast Asia is a later expansion, not a current
+  claim. Never claim "top", "best" or
   "#1"; rank by being the clearest, most quotable answer.
 - **On the page:** keyword titles and descriptions per locale; an
   answer-first "What is FDE?" as the first FAQ; area served stated in plain
   words; company identity (Singapore entity, HCMC office, tax ID) next to the
   form.
 - **Structured data** (`FdeSchema.astro`): Organization, Service (area
-  served Vietnam, Singapore, Southeast Asia; offer catalog without prices),
+  served Vietnam only; offer catalog without prices),
   WebPage, BreadcrumbList and FAQPage built from the visible FAQ, so the
   markup never says more than the page.
-- **Share images:** `public/fde/og-en.jpg`, `og-vi.jpg` (1600×900).
+- **Share images:** `public/fde/og-en.jpg`, `og-vi.jpg` (1600×900),
+  typography and a five-boxes-to-one-approval diagram on navy, rendered with
+  `sharp` from SVG. No photographs or generated imagery.
 - **AI answer engines:** `public/llms.txt` and `llms-full.txt` describe Lumi
   FDE. Cloudflare AI Crawl Control for runlumi.app allows search, training
   and agent crawlers (changed by the owner on 2026-11-30), so the live
   robots.txt is this repository's `Allow: /`.
-- **Speed:** photos are `astro:assets` sources (`src/assets/fde/`) built into
-  AVIF/WebP at 480–1536 px with `sizes`; Google Analytics loads after the
-  page is idle on FDE pages (`deferAnalytics`). Lighthouse on the production
-  build: 98–100 in performance, accessibility, best practices and SEO, on
-  mobile and desktop.
+- **Speed:** the pages carry no photographs; every visual is HTML and CSS.
+  Stylesheets are inlined into each page (`build.inlineStylesheets:
+  "always"` in `astro.config.mjs`), which removes the render-blocking CSS
+  request that held the Vietnamese mobile LCP (about 60 KB of CSS, about
+  25 KB gzipped in the document). Google Analytics loads after the page is
+  idle on FDE pages (`deferAnalytics`). Open booking times load only when the form comes within about 1.5 screens of view or is touched (`whenNear` in `src/scripts/fde-client.ts`), so the first paint never waits on `/api/fde/availability` and visitors who never reach the form cost no Worker or D1 call. Lighthouse on production (2026-12-01, three mobile runs per page): performance 96–100 on
+  mobile (median 97–98 on `/fde` and `/vi/fde`, 99–100 on the clients pages) and 99–100 on desktop; 100
+  for accessibility, best practices and SEO; CLS 0. Run-to-run spread comes from Lighthouse's simulated
+  slow 4G: observed server response is 65–120 ms, and blocking Cloudflare's injected Web Analytics
+  beacon or `/.webmcp/bridge.js` made no measurable difference.
 
 ## Animations
 
-Three illustrative animations show how the work is done, not decoration
+Three illustrative animations and one diagram show how the work is done, not decoration
 (DESIGN.md §13.1). Each illustrative workflow carries a small
 "Illustration / Minh họa" tag, plays once when it comes into view, uses
 transform and opacity only, and shows its final state with reduced motion
 or without JavaScript (`src/scripts/fde-client.ts`):
 
-- **Agent run (hero, `AgentRun.astro`):** one case moves through read →
-  extract → tool call → confidence against the agreed bar → act → log, then
-  an exception goes to a person. Case IDs and names ("Sen Trading", "Lan")
-  are fictional; "41 s vs about 6 min" is illustrative. A Replay button
-  appears after it finishes.
+- **Agent run (hero, `AgentRun.astro`):** one request for quotation
+  (RFQ-1042) moves through read → extract → `erp.find_item` → confidence
+  against the agreed bar → draft quote waiting for the sales team's approval
+  → log; then RFQ-1043, below the margin floor, goes to a person. IDs, items
+  and names ("Lan") are fictional; "41 s vs about 25 minutes by hand" is
+  illustrative. A Replay button appears after it finishes.
+- **Hand-off diagram (`HandoffDiagram.astro`):** "One quote, five
+  hand-offs": the manual path a quotation takes today (email, Excel, ERP,
+  Zalo, email) as an ordered list, then what changes with AI. It replaced the
+  generated photographs on 2026-11-30 and is plain HTML, readable by screen
+  readers and search engines.
 - **Evals grid (trust section, `EvalsGrid.astro`):** 100 past cases tested
   before launch against the go-live bar; illustrative split 96/4/0.
 - **Savings bars:** minutes per case today and with AI, driven by the
@@ -111,12 +126,11 @@ plans) in a private workspace, not here.
 
 ## Images
 
-- `src/assets/fde/*.jpg` (and the share images in `public/fde/`) are AI-generated images (Codex image generation,
-  2026-11-30). At the owner's request (2026-11-30) the page no longer labels
-  them; instead every caption describes an activity and never claims that a
-  photo shows a real client, office, result or the Lumi team. They show work
-  scenes without faces, brands or readable data. Replace them with real
-  photographs (with permission) when available.
+- The FDE pages use no AI-generated images. The generated work-scene photos
+  used briefly on 2026-11-30 were removed the same day ("no AI slop"): every
+  visual is now an HTML diagram or animation that explains the work. Add
+  photographs only when they are real (Lumi team or clients, with
+  permission).
 - `public/clients/*` are the logos Cloudjet shows on
   https://cjs.vn/products/crm/, downloaded 2026-11-30 and resized; embedded
   bitmaps were extracted from the SVG wrappers to keep the page light.

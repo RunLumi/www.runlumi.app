@@ -135,7 +135,11 @@ function showResult(form: HTMLFormElement, data: BookJson) {
 export function initBookingForms(): void {
   document.querySelectorAll<HTMLFormElement>("form[data-fde-form]").forEach((form) => {
     const picker = setupPicker(form);
-    void picker.refresh();
+    // Open times are fetched only when the form is close to view, so the first
+    // paint never waits on the availability request and visitors who never
+    // reach the form cost no Worker or D1 call. Until then the date and time
+    // fields (the no-JavaScript path) stay usable.
+    whenNear(form, () => void picker.refresh());
     const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
     const idle = submit.textContent ?? "";
     form.addEventListener("submit", async (event) => {
@@ -214,6 +218,19 @@ export function initStickyCta(): void {
 }
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Runs `start` once when `node` comes within about 1.5 screens of view, or on first interaction with it. */
+function whenNear(node: HTMLElement, start: () => void): void {
+  let started = false;
+  const run = () => { if (started) return; started = true; observer?.disconnect(); start(); };
+  const observer = "IntersectionObserver" in window
+    ? new IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) run(); }, { rootMargin: "150% 0px" })
+    : undefined;
+  if (!observer) { run(); return; }
+  observer.observe(node);
+  node.addEventListener("focusin", run, { once: true });
+  node.addEventListener("pointerdown", run, { once: true });
+}
 
 /** Plays `start` once when `node` first comes into view (immediately without IntersectionObserver). */
 function onceInView(node: Element, start: () => void): void {

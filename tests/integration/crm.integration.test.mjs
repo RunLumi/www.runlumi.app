@@ -487,14 +487,32 @@ test("14. commission: proposal is admin-only simulation; approval shows each sel
   const originalSettings = jobs("SELECT version, enabled, legal_entity, purpose, retention_policy, policy_reference, reviewed_by FROM hrm_settings WHERE id = 1")[0], settingsVersion = originalSettings.version;
   assert.equal((await S.admin.post("/hrm/settings", { request_key: `chain_settings_${run}`, version: settingsVersion, legal_entity: entity, purpose: "Synthetic CRM-to-payroll chain test only", retention_policy: "Synthetic records only", policy_reference: "TEST chain", reviewed: "1", enabled: "1" })).status, 303);
   // A free single day inside the handoff month keeps the run within one calendar
-  // month. Locking checks every employee's scheduled work and pending leave, so
-  // the day must have no period, no work-calendar assignment and no pending leave.
+  // month. Locking needs an approved entry for every scheduled shift of every
+  // active employee (expectedEntries in src/lib/hrm/time-leave.ts) and no pending
+  // leave, and a new period may not overlap another. So the day must have no
+  // period, no pending leave and no shift on any active assignment's calendar
+  // (holidays and days without shifts are free). Earlier days are tried first;
+  // later days in the month are the fallback for the 1st (Vietnam time), when the
+  // earlier suites' open-ended assignments leave no earlier day.
   const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
-  const day = Array.from({ length: Number(today.slice(8, 10)) }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`).reverse()
-    .find((date) => jobs(`SELECT
-      (SELECT COUNT(*) FROM hrm_time_periods WHERE starts_on <= ${q(date)} AND ends_on >= ${q(date)})
-      + (SELECT COUNT(*) FROM hrm_work_assignments WHERE effective_from <= ${q(date)} AND (effective_to IS NULL OR effective_to >= ${q(date)}))
-      + (SELECT COUNT(*) FROM hrm_leave_requests WHERE state IN ('pending_approval','cancellation_requested') AND starts_on <= ${q(date)} AND ends_on >= ${q(date)}) AS n`)[0].n === 0);
+  const daysInMonth = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
+  const monthDays = Array.from({ length: daysInMonth }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`);
+  const first = monthDays[0], last = monthDays.at(-1);
+  const isoWeekday = (date) => new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
+  const periods = jobs(`SELECT starts_on, ends_on FROM hrm_time_periods WHERE starts_on <= ${q(last)} AND ends_on >= ${q(first)}`);
+  const pendingLeave = jobs(`SELECT starts_on, ends_on FROM hrm_leave_requests WHERE state IN ('pending_approval','cancellation_requested') AND starts_on <= ${q(last)} AND ends_on >= ${q(first)}`);
+  const assignments = jobs(`SELECT a.effective_from, a.effective_to, e.started_on, e.ended_on, c.schedule_json FROM hrm_work_assignments a
+      JOIN hrm_work_calendar_versions c ON c.id = a.calendar_version_id
+      JOIN hrm_employments e ON e.id = a.employment_id
+      WHERE e.status != 'ended' AND a.effective_from <= ${q(last)} AND (a.effective_to IS NULL OR a.effective_to >= ${q(first)})`)
+    .map((row) => { let calendar = null; try { calendar = JSON.parse(row.schedule_json); } catch { /* unreadable: counts as scheduled */ } return { ...row, calendar }; });
+  const covers = (from, to, date) => (!from || from <= date) && (!to || to >= date);
+  // A calendar the product cannot read (calendar_invalid) blocks the lock too, so it counts as scheduled.
+  const readable = (calendar) => Array.isArray(calendar?.weekdays) && Array.isArray(calendar?.holidays);
+  const hasScheduledWork = (date) => assignments.some((row) => covers(row.effective_from, row.effective_to, date) && covers(row.started_on, row.ended_on, date)
+    && (!readable(row.calendar) || (!row.calendar.holidays.includes(date) && (row.calendar.weekdays.find((weekday) => weekday?.weekday === isoWeekday(date))?.shifts?.length ?? 0) > 0)));
+  const day = [...monthDays.filter((date) => date <= today).reverse(), ...monthDays.filter((date) => date > today)]
+    .find((date) => !periods.some((row) => covers(row.starts_on, row.ends_on, date)) && !pendingLeave.some((row) => covers(row.starts_on, row.ends_on, date)) && !hasScheduledWork(date));
   assert.ok(day, "a free day exists in the handoff month");
   const code = `TEST-CHAIN-${run}`;
   assert.equal((await hrmAdmin.post("/hrm/people/new", { request_key: `chain_person_${run}`, employee_code: code, account_email: S.a.email, legal_name: "TEST Chain Seller", preferred_name: "TEST Chain Seller", work_email: `chain-${run}@work.example.test`, work_phone: "0900000000", department: "TEST Sales", job_title: "TEST Seller", legal_entity: entity, location: "Ho Chi Minh City", manager_user_id: "", status: "active", started_on: day })).status, 303);
