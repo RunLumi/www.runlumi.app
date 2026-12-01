@@ -204,10 +204,10 @@ export function initCalculators(): void {
   });
 }
 
-/** Phone-only "Book" bar: hidden while the hero button or the form is on screen. */
+/** Phone-only "Book" bar: hidden while the hero button, the form or the footer is on screen (so it never covers the footer's links). */
 export function initStickyCta(): void {
   const bar = document.querySelector<HTMLElement>("[data-sticky-cta]");
-  const targets = [document.querySelector(".fde-hero .button"), document.getElementById("book")].filter((node): node is HTMLElement => !!node);
+  const targets = [document.querySelector(".fde-hero .button"), document.getElementById("book"), document.querySelector(".company-footer")].filter((node): node is HTMLElement => !!node);
   if (!bar || !targets.length || !("IntersectionObserver" in window)) return;
   const visible = new Set<Element>();
   const observer = new IntersectionObserver((entries) => {
@@ -218,6 +218,17 @@ export function initStickyCta(): void {
 }
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Keyboard focus scrolls at once: with the site's smooth scrolling, each Tab
+ * would start a glide and the focused control would arrive after the ring.
+ * A pointer click (an anchor link) brings the smooth scroll back.
+ */
+export function initFocusScroll(): void {
+  const root = document.documentElement;
+  window.addEventListener("keydown", (event) => { if (event.key === "Tab") root.style.scrollBehavior = "auto"; }, { capture: true });
+  window.addEventListener("pointerdown", () => root.style.removeProperty("scroll-behavior"), { capture: true, passive: true });
+}
 
 /** Runs `start` once when `node` comes within about 1.5 screens of view, or on first interaction with it. */
 function whenNear(node: HTMLElement, start: () => void): void {
@@ -232,16 +243,12 @@ function whenNear(node: HTMLElement, start: () => void): void {
   node.addEventListener("pointerdown", run, { once: true });
 }
 
-/** Plays `start` once when `node` first comes into view (immediately without IntersectionObserver). */
-function onceInView(node: Element, start: () => void): void {
-  if (!("IntersectionObserver" in window)) { start(); return; }
-  const observer = new IntersectionObserver((entries) => {
-    if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); start(); }
-  }, { threshold: 0.35 });
-  observer.observe(node);
-}
-
-/** Hero agent run: the steps appear in quick succession once in view, then Replay. */
+/**
+ * Hero agent run: the steps appear in quick succession once, on load, when the
+ * sheet is on the first screen (the hero's entrance). Further down (a phone) it
+ * rests complete, since nothing moves just because the page scrolled; its button
+ * plays it on request, then offers Replay.
+ */
 export function initAgentRun(): void {
   document.querySelectorAll<HTMLElement>("[data-agent]").forEach((root) => {
     if (reducedMotion()) return;
@@ -253,20 +260,12 @@ export function initAgentRun(): void {
       root.classList.remove("is-playing");
       void root.offsetWidth; // restart the CSS animations
       root.classList.add("is-armed", "is-playing");
-      if (replay) replay.hidden = true;
+      if (replay) { replay.hidden = true; replay.textContent = replay.dataset.labelReplay ?? replay.textContent; }
       timer = window.setTimeout(() => { if (replay) replay.hidden = false; }, steps * 120 + 400);
     };
-    root.classList.add("is-armed");
+    root.classList.add("is-ready");
     replay?.addEventListener("click", play);
-    onceInView(root, play);
-  });
-}
-
-/** Evals grid: dots fill in once, in order. */
-export function initEvals(): void {
-  document.querySelectorAll<HTMLElement>("[data-evals]").forEach((root) => {
-    if (reducedMotion()) return;
-    root.classList.add("is-armed");
-    onceInView(root, () => root.classList.add("is-playing"));
+    if (root.getBoundingClientRect().top < window.innerHeight) play();
+    else if (replay) replay.hidden = false;
   });
 }

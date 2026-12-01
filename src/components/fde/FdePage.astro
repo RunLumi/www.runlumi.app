@@ -29,6 +29,12 @@ const yearly = Math.round((hours * example.cost * 12) / 1000) * 1000;
 ---
 <FdeShell lang={lang} title={c.meta.title} description={c.meta.description} canonicalPath={fdeRoutes.page[lang]} alternateEnPath={fdeRoutes.page.en} alternateViPath={fdeRoutes.page.vi} current="page" image={`https://runlumi.app/fde/og-${lang}.jpg`} imageAlt={c.meta.title}>
   <FdeSchema lang={lang} page="page" slot="head" />
+  {/* "Ways to start" is the page's one moment (pinned-chapters, from tasteskill's MIT kit in public/assets/moments):
+      its stylesheet loads with the page so the static rows never shift; the loader mounts it after load. */}
+  <link slot="head" rel="stylesheet" href="/assets/moments/pinned-chapters/moment.css" />
+  <link slot="head" rel="modulepreload" href="/assets/moments/moments.js" />
+  <link slot="head" rel="modulepreload" href="/assets/moments/lib.js" />
+  <link slot="head" rel="modulepreload" href="/assets/moments/pinned-chapters/moment.js" />
   <section class="shell fde-hero" aria-labelledby="fde-title">
     <div class="fde-hero-copy">
       <p class="fde-eyebrow fde-audience">{c.hero.trend}</p>
@@ -45,7 +51,7 @@ const yearly = Math.round((hours * example.cost * 12) / 1000) * 1000;
 
   <section class="shell fde-gains" aria-labelledby="fde-gains-title">
     <h2 id="fde-gains-title" class="sr-only">{c.hero.sheetLabel}</h2>
-    {c.hero.gains.map((gain, index) => <div><span class="fde-n">0{index + 1}</span><h3>{gain.t}</h3><p>{gain.d}</p></div>)}
+    {c.hero.gains.map((gain) => <div><h3>{gain.t}</h3><p>{gain.d}</p></div>)}
   </section>
 
   {fdeClients.length > 0 && (
@@ -62,7 +68,7 @@ const yearly = Math.round((hours * example.cost * 12) / 1000) * 1000;
 
   <section class="fde-section fde-band" id="outcomes" aria-labelledby="fde-outcomes">
     <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.outcomes.label}</p><h2 id="fde-outcomes">{c.outcomes.title}</h2><p>{c.outcomes.body}</p></header>
+      <header class="fde-head"><h2 id="fde-outcomes">{c.outcomes.title}</h2><p>{c.outcomes.body}</p></header>
       <div class="fde-outcomes fde-outcomes-full">
         <ul class="fde-outcome-list fde-outcome-grid">
           {c.outcomes.items.map((item) => <li class="sheet"><h3>{item.t}</h3><p>{item.d}</p><p class="fde-win">{item.win}</p></li>)}
@@ -74,7 +80,7 @@ const yearly = Math.round((hours * example.cost * 12) / 1000) * 1000;
 
   <section class="fde-section" id="savings" aria-labelledby="fde-savings">
     <div class="shell fde-split">
-      <header class="fde-head"><p class="section-label">{c.savings.label}</p><h2 id="fde-savings">{c.savings.title}</h2><p>{c.savings.body}</p></header>
+      <header class="fde-head"><h2 id="fde-savings">{c.savings.title}</h2><p>{c.savings.body}</p></header>
       <div class="fde-calc sheet" data-calc data-lang={lang} data-unit={c.savings.unit} data-year={c.savings.year} data-per-case={c.savings.perCase}>
         <div class="fde-calc-inputs">
           <label>{c.savings.cases}<input name="cases" type="number" inputmode="numeric" min="0" max="1000000" step="50" value={example.cases} /></label>
@@ -95,31 +101,39 @@ const yearly = Math.round((hours * example.cost * 12) / 1000) * 1000;
     </div>
   </section>
 
-  <section class="fde-section fde-band" id="how" aria-labelledby="fde-how">
-    <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.offers.label}</p><h2 id="fde-how">{c.offers.title}</h2></header>
-      <ol class="fde-offers">
-        {c.offers.items.map((offer, index) => (
-          <li class:list={["sheet", { "fde-offer-main": index === 1 }]}>
-            <p class="fde-offer-time">{offer.time}</p>
-            <h3>{offer.t}</h3>
-            <p>{offer.d}</p>
-            {offer.steps && <p class="fde-offer-steps">{offer.steps}</p>}
-            <p class="fde-win">{offer.get}</p>
-          </li>
-        ))}
-      </ol>
-      <div class="fde-offers-foot">
-        <div><p class="fde-promise"><span aria-hidden="true" class="fde-rail"></span>{c.offers.promise}</p><p class="fde-note">{c.offers.note}</p></div>
+  {/* The three steps in order; each step's draft deliverable (illustrative) shares one frame while the section holds. */}
+  <section class="fde-section fde-band fde-steps" id="how" data-moment="pinned-chapters" aria-labelledby="fde-how">
+    <div class="shell mo-pc__grid">
+      <div class="mo-pc__text">
+        <h2 id="fde-how">{c.offers.title}</h2>
+        <ol class="mo-pc__steps">
+          {c.offers.items.map((offer) => (
+            <li class="mo-pc__step">
+              <h3>{offer.t} <span class="fde-offer-time">· {offer.time}</span></h3>
+              <p>{offer.d} <span class="fde-win">{offer.get}</span></p>
+              <figure class="mo-pc__visual mo-pc__visual--lit">
+                <div class="fde-draft sheet">
+                  <p class="fde-draft-head"><span>{offer.draft.title}</span><span class="fde-agent-tag">{c.offers.tag}</span></p>
+                  {offer.draft.weeks && <ol class="fde-draft-weeks">{offer.draft.weeks.map((week, index) => <li><span class="fde-n">{index + 1}</span>{week}</li>)}</ol>}
+                  <dl class="fde-draft-rows">{offer.draft.rows.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}</dl>
+                  <p class="fde-draft-verdict">{offer.draft.verdict}</p>
+                </div>
+              </figure>
+            </li>
+          ))}
+        </ol>
+        <p class="fde-promise">{c.offers.promise}</p>
+        <p class="fde-note">{c.offers.note}</p>
       </div>
+      <div class="mo-pc__visuals"></div>
     </div>
   </section>
 
   <section class="fde-section fde-navy" aria-labelledby="fde-trust">
     <div class="shell">
-      <header class="fde-head"><p class="section-label">{c.trust.label}</p><h2 id="fde-trust">{c.trust.title}</h2></header>
+      <header class="fde-head"><h2 id="fde-trust">{c.trust.title}</h2></header>
       <div class="fde-trust-grid">
-        <ul class="fde-controls">{c.trust.items.map((item, index) => <li><span class="fde-n">0{index + 1}</span><h3>{item.t}</h3><p>{item.d}</p></li>)}</ul>
+        <ul class="fde-controls">{c.trust.items.map((item) => <li><h3>{item.t}</h3><p>{item.d}</p></li>)}</ul>
         <EvalsGrid copy={c.evals} />
       </div>
     </div>
@@ -128,20 +142,18 @@ const yearly = Math.round((hours * example.cost * 12) / 1000) * 1000;
   <section class="fde-section" id="playbook" aria-labelledby="fde-playbook">
     <div class="shell fde-playbook">
       <header class="fde-head">
-        <p class="section-label">{c.playbook.label}</p>
         <h2 id="fde-playbook">{c.playbook.title}</h2>
         <p>{c.playbook.body}</p>
       </header>
-      <ol class="fde-principles-list">
-        {c.playbook.principles.map((item, index) => <li><span class="fde-n">0{index + 1}</span><div><h3>{item.t}</h3><p>{item.d}</p></div></li>)}
-      </ol>
+      <ul class="fde-principles-list">
+        {c.playbook.principles.map((item) => <li><h3>{item.t}</h3><p>{item.d}</p></li>)}
+      </ul>
     </div>
   </section>
 
   <section class="fde-section" id="faq" aria-labelledby="fde-faq">
     <div class="shell fde-split">
-      <header class="fde-head"><p class="section-label">{c.faq.label}</p><h2 id="fde-faq">{c.faq.title}</h2>
-      </header>
+      <header class="fde-head"><h2 id="fde-faq">{c.faq.title}</h2></header>
       <div class="fde-faq">{c.faq.items.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
     </div>
   </section>
@@ -149,27 +161,27 @@ const yearly = Math.round((hours * example.cost * 12) / 1000) * 1000;
   <section class="fde-section fde-book" id="book" aria-labelledby="fde-book">
     <div class="shell fde-book-grid">
       <div class="fde-book-side">
-        <p class="section-label">{c.book.label}</p>
         <h2 id="fde-book">{c.book.title}</h2>
         <p class="fde-book-body">{c.book.body}</p>
         <div class="fde-book-lists">
-          <div><h3>{c.book.prep.t}</h3><ol>{c.book.prep.items.map((item) => <li>{item}</li>)}</ol></div>
-          <div><h3>{c.book.after.t}</h3><ul class="fde-arrows">{c.book.after.items.map((item) => <li>{item}</li>)}</ul></div>
+          <div><h3>{c.book.prep.t}</h3><ul>{c.book.prep.items.map((item) => <li>{item}</li>)}</ul></div>
+          <div><h3>{c.book.after.t}</h3><ul>{c.book.after.items.map((item) => <li>{item}</li>)}</ul></div>
         </div>
         <p class="fde-note">{c.book.email} <a href={`mailto:${company.email}`}>{company.email}</a></p>
         <p class="fde-identity">{c.book.identity}</p>
       </div>
       <BookingForm lang={lang} />
     </div>
+    <p class="shell fde-disclaimer">{c.disclaimer} <span class="fde-updated">{c.updated}: <time datetime={fdeUpdated}>{new Intl.DateTimeFormat(vi ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${fdeUpdated}T00:00:00Z`))}</time></span></p>
   </section>
 
-  <p class="shell fde-disclaimer">{c.disclaimer} <span class="fde-updated">{c.updated}: <time datetime={fdeUpdated}>{new Intl.DateTimeFormat(vi ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${fdeUpdated}T00:00:00Z`))}</time></span></p>
   <a class="fde-sticky-cta button" href="#book" data-sticky-cta>{c.hero.primary}<PublicIcon name="arrow" /></a>
   <script>
-    import { initAgentRun, initCalculators, initEvals, initStickyCta } from "../../scripts/fde-client";
+    import { initAgentRun, initCalculators, initFocusScroll, initStickyCta } from "../../scripts/fde-client";
+    initFocusScroll();
     initCalculators();
     initStickyCta();
     initAgentRun();
-    initEvals();
   </script>
+  <script is:inline type="module" src="/assets/moments/moments.js"></script>
 </FdeShell>

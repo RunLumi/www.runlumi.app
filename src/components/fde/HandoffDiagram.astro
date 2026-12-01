@@ -7,16 +7,15 @@ import type { FdeCopy } from "../../data/fde";
 interface Props { copy: FdeCopy["handoff"] }
 const { copy } = Astro.props;
 ---
-<figure class="fde-handoff shell" aria-labelledby="fde-handoff-title">
+<section class="fde-handoff shell" aria-labelledby="fde-handoff-title">
+<figure class="fde-handoff-figure" aria-labelledby="fde-handoff-title">
   <figcaption class="fde-handoff-head">
-    <span class="section-label">{copy.label}</span>
     <h2 id="fde-handoff-title" class="fde-handoff-title">{copy.title}</h2>
     <span class="fde-agent-tag">{copy.tag}</span>
   </figcaption>
   <ol class="fde-handoff-steps">
-    {copy.steps.map((step, index) => (
+    {copy.steps.map((step) => (
       <li>
-        <span class="fde-handoff-n">{index + 1}</span>
         <span class="fde-handoff-tool" translate="no">{step.t}</span>
         <span class="fde-handoff-d">{step.d}</span>
       </li>
@@ -27,3 +26,4 @@ const { copy } = Astro.props;
     <p class="fde-handoff-ai">{copy.ai}</p>
   </div>
 </figure>
+</section>

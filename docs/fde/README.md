@@ -66,29 +66,42 @@ below and is deliberately not on the page.
   slow 4G: observed server response is 65–120 ms, and blocking Cloudflare's injected Web Analytics
   beacon or `/.webmcp/bridge.js` made no measurable difference.
 
-## Animations
+## Motion and the design pass (2026-12-01)
 
-Three illustrative animations and one diagram show how the work is done, not decoration
-(DESIGN.md §13.1). Each illustrative workflow carries a small
-"Illustration / Minh họa" tag, plays once when it comes into view, uses
-transform and opacity only, and shows its final state with reduced motion
-or without JavaScript (`src/scripts/fde-client.ts`):
+The page was reviewed with tasteskill's `design-taste-frontend` checks (copy lint, the
+consistency checker, the finish gate) inside DESIGN.md's contract, which wins where they
+differ. The rule kept from it: nothing moves just because the page scrolled, except the
+one moment in its own section. Every illustrative workflow carries a small
+"Illustration / Example" (Minh họa / Ví dụ) tag, uses transform and opacity only, and shows its
+final state with reduced motion or without JavaScript (`src/scripts/fde-client.ts`):
 
-- **Agent run (hero, `AgentRun.astro`):** one request for quotation
-  (RFQ-1042) moves through read → extract → `erp.find_item` → confidence
-  against the agreed bar → draft quote waiting for the sales team's approval
-  → log; then RFQ-1043, below the margin floor, goes to a person. IDs, items
-  and names ("Lan") are fictional; "41 s vs about 25 minutes by hand" is
-  illustrative. A Replay button appears after it finishes.
-- **Hand-off diagram (`HandoffDiagram.astro`):** "One quote, five
-  hand-offs": the manual path a quotation takes today (email, Excel, ERP,
-  Zalo, email) as an ordered list, then what changes with AI. It replaced the
-  generated photographs on 2026-11-30 and is plain HTML, readable by screen
-  readers and search engines.
-- **Evals grid (trust section, `EvalsGrid.astro`):** 100 past cases tested
-  before launch against the go-live bar; illustrative split 96/4/0.
-- **Savings bars:** minutes per case today and with AI, driven by the
-  calculator inputs.
+- **Agent run (hero, `AgentRun.astro`):** one request for quotation (RFQ-1042) moves
+  through read → extract → `erp.find_item` → confidence against the agreed bar → draft
+  quote waiting for the sales team's approval → log; then RFQ-1043, below the margin floor,
+  goes to a person. IDs, items and names ("Lan") are fictional; "41 s vs about 25 minutes
+  by hand" is illustrative. It plays once on load when it is on the first screen (the
+  hero's entrance); further down (phones) it rests complete with a Play button, then Replay.
+- **Ways to start (`#how`), the page's one moment:** `pinned-chapters` from tasteskill's MIT
+  kit, copied unmodified to `public/assets/moments/` (loader, `lib.js`, the moment's JS and
+  CSS, LICENSE); `fde.css` maps its tokens to Lumi tokens. From 1024px on a screen 640px or
+  taller the section holds for one screen of native scroll while the three steps open in
+  turn beside one frame showing each step's draft deliverable (an assessment sheet, the
+  four-week sprint, a month-3 review; illustrative, tagged "Example"). On phones, tablets,
+  short screens and with reduced motion it is static rows. Its stylesheet loads with the
+  page so nothing shifts when the module mounts.
+- **Hand-off diagram (`HandoffDiagram.astro`):** "One quote, five hand-offs": the manual
+  path a quotation takes today (email, Excel, ERP, Zalo, email) as an ordered list, then
+  what changes with AI. Plain HTML, readable by screen readers and search engines.
+- **Evals grid (trust section, `EvalsGrid.astro`):** 100 past cases tested before launch
+  against the go-live bar; illustrative split 96/4/0. Still: it reads at a glance.
+- **Savings bars:** minutes per case today and with AI, driven by the calculator inputs.
+
+Other rules from the pass: the h1 is the largest type and every h2 shares one size; body
+copy, caveats and hints are in ink (7:1), slate only for labels and notes; section labels
+over headings and numbers on unordered lists were removed; the savings, FAQ, playbook,
+trust and booking splits share one 5/7 column line; keyboard focus scrolls at once
+(`initFocusScroll`) while clicked anchors keep the smooth scroll; the phone booking bar
+also hides over the footer. Gate result and open findings: PR description of 2026-12-01.
 
 ## Market insight (internal, not for the page)
 
