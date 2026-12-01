@@ -27,7 +27,6 @@ const en = {
     budgetOptions: [["lt20", "Under 20 million VND"], ["20-50", "20–50 million VND"], ["50-100", "50–100 million VND"], ["100-300", "100–300 million VND"], ["300+", "Over 300 million VND"], ["unknown", "Not decided yet"]] as [string, string][],
     consent: "I agree that Lumi may store these details to arrange this call and contact me about it by email, phone or Zalo. I can change the time or cancel at any time.",
     submit: "Book the call", submitting: "Booking…",
-    after: "The calendar invitation arrives by email straight away, with a reminder the day before and another an hour before.",
     honeypot: "Leave this empty",
   },
   errors: {
@@ -93,7 +92,6 @@ const vi: typeof en = {
     budgetOptions: [["lt20", "Dưới 20 triệu"], ["20-50", "20–50 triệu"], ["50-100", "50–100 triệu"], ["100-300", "100–300 triệu"], ["300+", "Trên 300 triệu"], ["unknown", "Chưa xác định"]],
     consent: "Tôi đồng ý để Lumi lưu các thông tin này nhằm sắp xếp và liên hệ về buổi trao đổi qua email, điện thoại hoặc Zalo. Tôi có thể đổi giờ hoặc hủy lịch bất cứ lúc nào.",
     submit: "Đặt lịch trao đổi", submitting: "Đang đặt lịch…",
-    after: "Anh/chị sẽ nhận lời mời lịch qua email ngay, kèm nhắc lịch trước một ngày và trước một giờ.",
     honeypot: "Để trống ô này",
   },
   errors: {
