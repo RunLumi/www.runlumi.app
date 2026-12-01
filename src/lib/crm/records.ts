@@ -1,5 +1,6 @@
 // Accounts, contacts and opportunities. Every query that returns a record is
 // scoped by access.ts; a record outside the scope is reported as not found.
+import { OPPORTUNITY_IS_FDE, projectSql, readProject } from "./projects";
 import { type CrmActor, accountScope, assignableOwner, contactScope, opportunityScope, readableScope } from "./access";
 import { getPlaybook, latestPlaybooks } from "./config";
 import {
@@ -406,12 +407,13 @@ export async function moveToAccount(db: D1Database, actor: CrmActor, opportunity
   if (!result.changed) throw new ConflictError();
 }
 
-export interface Filters { playbook: string; stage: string; owner: string; channel: string; cohort: string; industry: string; region: string; offer: string; outcome: string; q: string; city?: string; ward?: string }
-export const filterKeys = ["playbook", "stage", "owner", "channel", "cohort", "industry", "region", "offer", "outcome", "q", "city", "ward"] as const;
+export interface Filters { playbook: string; stage: string; owner: string; channel: string; cohort: string; industry: string; region: string; offer: string; outcome: string; project?: string; q: string; city?: string; ward?: string }
+export const filterKeys = ["playbook", "stage", "owner", "channel", "cohort", "industry", "region", "offer", "outcome", "project", "q", "city", "ward"] as const;
 
 export function readFilters(url: URL): Filters {
   const get = (key: string) => (url.searchParams.get(key) ?? "").trim().slice(0, 120);
   const filters = Object.fromEntries(filterKeys.map((key) => [key, get(key)])) as unknown as Filters;
+  filters.project = readProject(filters.project);
   // Province and ward only from the official post-merger list.
   return { ...filters, ...areaFilter(filters.city ?? "", filters.ward ?? "") };
 }
@@ -422,6 +424,8 @@ export function filterSql(actor: CrmActor, filters: Filters, inactiveOwners: rea
   const args: unknown[] = [...scope.args];
   const add = (sql: string, ...values: unknown[]) => { parts.push(sql); args.push(...values); };
   if (filters.playbook) add("o.playbook_id IN (SELECT id FROM crm_playbooks WHERE playbook_key = ?)", filters.playbook);
+  const project = projectSql(readProject(filters.project), OPPORTUNITY_IS_FDE);
+  if (project) parts.push(project);
   if (filters.stage) add("o.stage_id = ?", filters.stage);
   if (filters.owner === "unassigned" && actor.manager) parts.push("o.owner_id IS NULL");
   else if (filters.owner === "inactive" && actor.manager) {

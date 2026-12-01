@@ -221,7 +221,11 @@ approves, process owner, budget confirmed, records and access, capability gap,
 conservative value model) → Paid assessment★ → Deployment proposal (acceptance
 criteria, stop conditions, capabilities confirmed) → Accepted / Lost / On hold.
 The offer has no list price. Converting a booked lead opens an opportunity on
-this playbook. The business-model canvas (`/crm/model`) does not map
+this playbook. Leads and Pipeline filter by project ("Dự án": Lumi Local, Lumi FDE; see
+docs/crm/README.md §4). Migration 0062 moved FDE-form leads created before
+2026-12-01 from `lumi-solution` to `lumi-fde`. The lead's history shows "Đặt
+lịch trao đổi 30 phút qua form Lumi FDE" with the call time, and its next step
+is written in Vietnamese. The business-model canvas (`/crm/model`) does not map
 `lumi-fde` yet, so such deals show there in the "neither model" count until
 the owner decides which canvas holds them.
 

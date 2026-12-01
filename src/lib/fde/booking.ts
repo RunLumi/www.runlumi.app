@@ -26,6 +26,8 @@ export const SOURCE = "runlumi.app/fde";
 /** The form asks for no personal name; the booking and lead carry this until the team learns it. */
 export const NO_NAME = "—";
 export const LEAD_NO_NAME = "Chưa rõ tên (đặt lịch FDE)";
+/** The lead's next step starts with this, so a cancellation can update it. */
+export const NEXT_ACTION_PREFIX = "Buổi trao đổi FDE";
 /** Per IP: an hour and a Vietnam day (IPv6 counted per /64). */
 export const MAX_PER_IP_PER_HOUR = 3;
 export const MAX_PER_IP_PER_DAY = 10;
@@ -182,8 +184,8 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
     deps.db.prepare(`INSERT INTO crm_lead_records (id, state, status_id, process_id, name, job_title, company, phone, phone_norm, email, need, playbook_key, source_channel, source_detail, owner_id, consent_status, consent_evidence, suppressed, next_action, next_action_due, created_by, created_at, updated_at)
       VALUES (?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inbound_web', ?, NULL, 'granted', ?, ?, ?, ?, ?, ?, ?)`)
       .bind(leadId, process.def.statuses[0].id, process.id, LEAD_NO_NAME, "", input.company, phoneE164, phoneNorm, input.email, need, FDE_PLAYBOOK_KEY,
-        `${context.source} · FDE triage call ${vn.time} ${slot.date}`, consentEvidence, suppressed ? 1 : 0,
-        `FDE triage call ${vn.range} (GMT+7), booked online`, slot.date, actor, at, at),
+        `Form Lumi FDE (${context.source}) · hẹn ${vn.time} ${slot.date.slice(8, 10)}/${slot.date.slice(5, 7)}`, consentEvidence, suppressed ? 1 : 0,
+        `${NEXT_ACTION_PREFIX} ${vn.range} (GMT+7) ngày ${slot.date.slice(8, 10)}/${slot.date.slice(5, 7)}, khách tự đặt qua form Lumi FDE`, slot.date, actor, at, at),
     deps.db.prepare("INSERT INTO crm_inbound (id, idempotency_key, payload_hash, source, payload, opportunity_id, lead_id, suppressed, received_at) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)")
       .bind(inboundId, bookingId, await sha256Hex(payloadText), SOURCE, payloadText, leadId, suppressed ? 1 : 0, at),
     deps.db.prepare("INSERT INTO crm_events (id, lead_id, actor_id, actor_name, kind, body, created_at) VALUES (?, ?, ?, ?, 'lead_inbound', ?, ?)")
@@ -240,8 +242,9 @@ export async function cancelBooking(deps: Pick<BookDeps, "db" | "email" | "meeti
     deps.db.prepare("UPDATE fde_bookings SET status = 'cancelled', sequence = sequence + 1, cancel_notice_state = 'pending', cancelled_at = ?, updated_at = ? WHERE id = ? AND status = 'confirmed'").bind(at, at, booking.id),
     deps.db.prepare("INSERT INTO crm_events (id, lead_id, actor_id, actor_name, kind, body, created_at) SELECT ?, ?, ?, ?, 'lead_note', ?, ? WHERE EXISTS (SELECT 1 FROM fde_bookings WHERE id = ? AND status = 'cancelled' AND cancelled_at = ?)")
       .bind(newId("evt"), booking.lead_id, `intake:${SOURCE}`, "FDE booking", JSON.stringify({ text: `Khách đã hủy lịch gọi FDE ${vn.range} ngày ${vnParts(new Date(booking.starts_at)).date} qua link quản lý lịch.` }), at, booking.id, at),
-    deps.db.prepare("UPDATE crm_lead_records SET next_action = ?, version = version + 1, updated_at = ? WHERE id = ? AND state = 'open' AND next_action LIKE 'FDE triage call%' AND EXISTS (SELECT 1 FROM fde_bookings WHERE id = ? AND status = 'cancelled' AND cancelled_at = ?)")
-      .bind("FDE triage call cancelled by the client: follow up or wait for a new booking", at, booking.lead_id, booking.id, at),
+    // Bookings before 2026-12-01 wrote the next step in English ("FDE triage call …").
+    deps.db.prepare(`UPDATE crm_lead_records SET next_action = ?, version = version + 1, updated_at = ? WHERE id = ? AND state = 'open' AND (next_action LIKE '${NEXT_ACTION_PREFIX}%' OR next_action LIKE 'FDE triage call%') AND EXISTS (SELECT 1 FROM fde_bookings WHERE id = ? AND status = 'cancelled' AND cancelled_at = ?)`)
+      .bind("Khách đã hủy buổi trao đổi FDE: liên hệ lại hoặc chờ khách đặt lịch mới", at, booking.lead_id, booking.id, at),
   ]);
   if (!results[0]?.meta?.changes) return { ok: false, reason: "already_cancelled" };
   return { ok: true, notice: await sendCancelNotice(deps, { ...booking, sequence: booking.sequence + 1 }, now) };
