@@ -8,12 +8,23 @@ Build Lumi into Vietnam's trusted, vertically specialized forward-deployed AI en
 
 Read [FDE strategy](docs/fde/STRATEGY.md) before commercial, marketing, sales, hiring, product or FDE delivery decisions; [field operating playbook](docs/fde/FIELD-PLAYBOOK.md) before qualification, proposals or deployments; [process discovery policy](docs/fde/PROCESS-DISCOVERY.md) before recording work; and [FDE implementation contract](docs/fde/README.md) before changing website/booking surfaces. [Research evidence](docs/fde/RESEARCH-2026-11-30.md) explains the hypotheses. This direction supersedes conflicting older commercial plans; preserve existing contractual obligations, frozen CRM records and technical safeguards. Do not revive a legacy sales motion merely because its files exist.
 
-### Customer selection — hard gates
+### Ideal customer profile (ICP) — qualification gates
 
 - Established, financially healthy business with a meaningful budget and repetitive, high-value work. The owner or CEO can approve a scoped engagement directly; identify the process owner and any required approvers.
 - No internal team capable of independently owning the target AI deployment end-to-end. **No dedicated IT team is preferred, not required.** A small IT/ERP/generalist team, outsourced support or business-side superuser can improve access and reliability. Confirm actual capability, not job titles or headcount. Mature AI delivery teams are outside the first ICP.
 - Existing usable digital records (ERP, accounting, spreadsheets, email, approved messaging), lawful access, an accountable system owner and staff participation. Missing AI capability is an opportunity; missing digital foundations is not.
 - Reject prospects lacking sponsor, budget, usable data, safe access or measurable economics. No helpdesk, basic digitization, ERP replacement, body-shopping or unlimited custom development disguised as FDE. Avoid banks, tech giants, microbusinesses and lengthy public procurement in the first motion.
+
+### ICP priorities and screening signals (research hypotheses)
+
+- Primary buyer: owner/CEO with direct budget authority; operational sponsor: sales, procurement, finance or operations leader who owns a recurring costly workflow. The customer must have a real capability gap for that deployment, not necessarily a staffing gap.
+- Preferred profile: privately owned, established Vietnamese B2B operator, approximately 40–300 staff, VND 100–1,500 billion annual revenue, 0–3 IT/ERP generalists, usable digital records, decision within 30 days and first measurable value within 30–45 days. These are screening hypotheses, never strict headcount/revenue cutoffs or proof of budget.
+- Strong fit: a business with no IT department or a small IT/ERP team unable to own the AI workflow independently. A small team with good system access and data ownership may be the better customer. An IT department's existence alone is never a disqualifier; assess actual AI delivery capacity and decision friction. An established mature AI delivery team, basic digitization need or absent economic case is outside the first motion.
+- Prioritize technical/industrial distributors, with freight forwarding as a comparison discovery cohort; packaging/printing and specialized B2B manufacturing are next hypotheses. Qualify the workflow and economics before building. Do not claim these verticals are proven markets.
+
+### Public positioning is not the internal qualification checklist
+
+Write buyer-facing copy around the positive job: established Vietnamese business owners want to put AI to work in their existing operations, with an engineering partner and measurable outcomes. Never make “no IT department” or “no AI engineering team” a public eligibility requirement. Do not exclude prospects merely because they have IT, ERP, software or some AI staff. Explicitly welcome collaboration with existing IT/ERP teams in the FAQ. Test actual capability, authority, budget, records and repeatability in discovery. Apply the same meaning in English and Vietnamese across FDE hero, metadata, FAQ/structured data, homepage, company descriptions and AI-readable files; do not revive obsolete headcount-based positioning.
 
 ### Focus, economics and scaling
 

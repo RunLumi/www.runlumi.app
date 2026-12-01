@@ -26,12 +26,12 @@ const en = {
   lang: "en" as FdeLocale,
   meta: {
     title: "Lumi FDE: Your AI engineering team in Vietnam",
-    description: "AI deployment for established businesses without an internal AI engineering team. Lumi engineers improve one costly workflow on your existing software. Book a free call.",
+    description: "AI deployment for established Vietnamese businesses. Lumi engineers work with your team to improve one costly workflow on your existing software and measure the result.",
   },
   nav: { playbook: "How we work", outcomes: "Outcomes", savings: "Savings", clients: "Clients", book: "Book a call", label: "FDE page" },
   hero: {
     eyebrow: "Lumi FDE · AI applied to real work",
-    trend: "For business owners in Vietnam without an internal AI engineering team",
+    trend: "For Vietnamese business owners ready to put AI to work",
     lines: ["Your AI engineering team.", "Without hiring one.", "Start with one important workflow."],
     body: "Our engineers work beside your team to improve a costly business workflow on the software you already use. Measure the result, then maintain and expand what works.",
     primary: "Book a free 30-minute call", secondary: "See how it works",
@@ -128,7 +128,7 @@ const en = {
     label: "Questions", title: "What people ask before they book.",
     items: [
       { q: "What is FDE (forward-deployed engineering)?", a: "A Lumi engineer works inside your operations, beside the people who do a task, and builds AI into that task on the software you already use, then measures the result. Lumi offers FDE to established businesses in Vietnam, from Ho Chi Minh City." },
-      { q: "Do we need our own IT team?", a: "No. Lumi is designed for established businesses whose owner or CEO can approve a deployment and whose staff use existing software or digital records, but who lack an internal team capable of independently deploying and operating AI. A small IT or ERP team is welcome; we work alongside them and the process owner." },
+      { q: "Do we need our own IT team?", a: "No. If you already have IT or ERP staff, we work alongside them. Lumi is a fit for established businesses that need an engineering partner to deploy and operate an AI workflow on their existing systems. We agree the scope with your decision-maker and process owner." },
       { q: "What does the first call cost?", a: "Nothing. In 30 minutes we decide together whether a next step makes sense for your business." },
       { q: "What does it cost after the call?", a: "Each step has a fixed scope and price, quoted in writing before work starts. After each step you decide whether to continue." },
       { q: "Do we have to replace our software?", a: "No. We connect what you already use: email, spreadsheets, chat, your ERP or CRM. If a system can't be connected, we tell you on the call." },
@@ -154,12 +154,12 @@ const vi: typeof en = {
   lang: "vi",
   meta: {
     title: "Lumi FDE – Đội ngũ kỹ sư AI cho doanh nghiệp Việt Nam",
-    description: "Triển khai AI cho doanh nghiệp đã hoạt động ổn định nhưng chưa có đội ngũ kỹ sư AI riêng. Kỹ sư Lumi cải thiện một quy trình trên phần mềm đang dùng. Đặt lịch miễn phí.",
+    description: "Triển khai AI cho doanh nghiệp Việt Nam đang hoạt động ổn định. Kỹ sư Lumi cùng đội ngũ của bạn cải thiện một quy trình trên phần mềm đang dùng và đo kết quả.",
   },
   nav: { playbook: "Cách chúng tôi làm", outcomes: "Hiệu quả", savings: "Tiết kiệm", clients: "Khách hàng", book: "Đặt lịch", label: "Trang FDE" },
   hero: {
     eyebrow: "Lumi FDE · Đưa AI vào việc thật",
-    trend: "Dành cho chủ doanh nghiệp tại Việt Nam chưa có đội ngũ kỹ sư AI riêng",
+    trend: "Dành cho chủ doanh nghiệp Việt Nam muốn đưa AI vào vận hành",
     lines: ["Đội ngũ kỹ sư AI của doanh nghiệp.", "Không cần tự tuyển cả đội.", "Bắt đầu từ một quy trình quan trọng."],
     body: "Kỹ sư Lumi làm việc cùng đội ngũ của anh/chị, cải thiện một quy trình tốn kém ngay trên phần mềm đang dùng. Đo kết quả thực tế trước, rồi duy trì và mở rộng phần có hiệu quả.",
     primary: "Đặt lịch trao đổi miễn phí 30 phút", secondary: "Xem cách triển khai",
@@ -256,7 +256,7 @@ const vi: typeof en = {
     label: "Câu hỏi thường gặp", title: "Những điều khách hỏi trước khi đặt lịch.",
     items: [
       { q: "FDE là gì?", a: "FDE (forward-deployed engineering) là mô hình kỹ sư đồng hành triển khai: kỹ sư Lumi làm việc ngay trong vận hành của doanh nghiệp, cạnh người đang làm một việc, đưa AI vào chính việc đó trên phần mềm đang dùng, rồi đo kết quả. Lumi cung cấp FDE cho doanh nghiệp đang vận hành tại Việt Nam, từ TP. Hồ Chí Minh." },
-      { q: "Doanh nghiệp có cần phòng IT riêng không?", a: "Không. Lumi dành cho doanh nghiệp đã hoạt động ổn định, chủ doanh nghiệp hoặc CEO có thể quyết định triển khai, đội ngũ đang dùng phần mềm hoặc dữ liệu số nhưng chưa có đội ngũ kỹ sư AI riêng. Chúng tôi phối hợp với người phụ trách quy trình, đội IT hoặc ERP hiện có và nhà cung cấp phần mềm nếu cần." },
+      { q: "Doanh nghiệp có cần phòng IT riêng không?", a: "Không cần. Nếu doanh nghiệp đã có đội IT hoặc ERP, Lumi sẽ phối hợp với đội ngũ đó. Chúng tôi phù hợp với doanh nghiệp đang hoạt động ổn định, cần đối tác kỹ thuật để triển khai và vận hành AI trên hệ thống hiện có. Phạm vi được thống nhất với người quyết định và người phụ trách quy trình." },
       { q: "Buổi trao đổi đầu tiên tốn phí không?", a: "Không. Trong 30 phút, chúng ta cùng xem có nên làm bước tiếp theo cho doanh nghiệp của anh/chị hay không." },
       { q: "Sau buổi trao đổi, chi phí thế nào?", a: "Mỗi bước có phạm vi và giá cố định, báo bằng văn bản trước khi bắt đầu. Sau mỗi bước, anh/chị quyết định có làm tiếp hay không." },
       { q: "Có phải thay phần mềm đang dùng không?", a: "Không. Chúng tôi kết nối với thứ anh/chị đang dùng: email, bảng tính, chat, ERP hoặc CRM. Hệ thống nào không kết nối được, chúng tôi nói rõ ngay trong buổi trao đổi." },
