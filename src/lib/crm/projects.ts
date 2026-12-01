@@ -40,3 +40,15 @@ export function projectSql(project: Project | "", isFde: string): string | null 
   if (project === "local") return `NOT ${isFde}`;
   return null;
 }
+
+/** The project of one lead (already access-checked by the caller). */
+export async function leadProject(db: D1Database, leadId: string): Promise<Project> {
+  const row = await db.prepare(`SELECT ${LEAD_IS_FDE} AS fde FROM crm_lead_records l WHERE l.id = ?`).bind(leadId).first<{ fde: number }>();
+  return row?.fde ? "fde" : "local";
+}
+
+/** The project of one opportunity (already access-checked by the caller). */
+export async function opportunityProject(db: D1Database, opportunityId: string): Promise<Project> {
+  const row = await db.prepare(`SELECT ${OPPORTUNITY_IS_FDE} AS fde FROM crm_opportunities o WHERE o.id = ?`).bind(opportunityId).first<{ fde: number }>();
+  return row?.fde ? "fde" : "local";
+}

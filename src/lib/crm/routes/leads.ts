@@ -1,3 +1,4 @@
+import { type Project, leadProject } from "../projects";
 import type { AstroGlobal } from "astro";
 import { type UsedArea, usedAreas } from "../stats";
 import { type OwnerOption, displayNames, ownerOptions } from "../access";
@@ -56,6 +57,8 @@ export async function leadsRoute(astro: AstroGlobal, lang: Lang): Promise<LeadsP
 }
 
 export interface LeadProps {
+  /** Lumi Local or Lumi FDE (src/lib/crm/projects.ts): shown on the record, never an access boundary. */
+  project: Project;
   ctx: Ctx; state: FormState; lead: Lead; canEdit: boolean; process: LeadProcess; owners: OwnerOption[]; names: Record<string, { name: string; active: boolean }>;
   events: Awaited<ReturnType<typeof leadEvents>>; playbooks: Playbook[]; matches: ConversionMatches;
   convert: boolean; contactsFor: { id: string; name: string; role: string }[]; convertAccount: string; companies: { id: string; name: string; region: string }[];
@@ -85,6 +88,7 @@ export async function leadRoute(astro: AstroGlobal, lang: Lang, id: string): Pro
   const events = await leadEvents(ctx.db, id);
   const nameIds = [access.lead.owner_id, access.lead.referrer_id, access.lead.converted_by].filter((value): value is string => !!value);
   return {
+    project: await leadProject(ctx.db, id),
     ctx, state: posted ?? emptyState, lead: access.lead, canEdit: access.canEdit, process, events, matches, convert, convertAccount,
     owners: ctx.actor.manager ? await ownerOptions(ctx.db, ctx.contentDb, ctx.actor) : [],
     names: await displayNames(ctx.contentDb, nameIds),

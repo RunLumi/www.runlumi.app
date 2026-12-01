@@ -1,4 +1,5 @@
 import type { AstroGlobal } from "astro";
+import { type Project, opportunityProject } from "../projects";
 import { sourceLead } from "../leads";
 import { type OwnerOption, displayNames, ownerOptions } from "../access";
 import {
@@ -21,6 +22,8 @@ import { visibleContacts } from "../directory";
 import { type CostRow, type Task, createTask, logCost, opportunityCosts, opportunityTasks, updateTask } from "../tasks";
 
 export interface OppProps {
+  /** Lumi Local or Lumi FDE (src/lib/crm/projects.ts): shown on the record, never an access boundary. */
+  project: Project;
   ctx: Ctx; state: FormState; access: Access; playbook: Playbook; transitions: Record<string, TransitionCheck>;
   offers: Offer[]; quoteOffers: Record<string, Offer>; quotes: Quote[]; ledger: LedgerRow[]; summary: LedgerSummary; payment: PaymentState;
   credit: CreditDecision | null; fulfillment: Fulfillment | null; tasks: Task[]; costs: CostRow[]; contacts: Contact[];
@@ -102,7 +105,7 @@ export async function opportunityRoute(astro: AstroGlobal, lang: Lang): Promise<
   const stageNames: StageNames = {};
   for (const version of versions) for (const stage of version.def.stages) stageNames[`${version.id}:${stage.id}`] = lang === "vi" ? stage.vi : stage.en;
   return {
-    fromLead, stageNames,
+    fromLead, stageNames, project: await opportunityProject(ctx.db, access.opportunity.id),
     ctx, state: posted ?? emptyState, access, playbook, transitions, offers, quoteOffers, quotes, ledger, summary, payment: paymentState(summary), credit,
     fulfillment, tasks, costs, contacts, related, events, names: await displayNames(ctx.contentDb, people),
     owners: ctx.actor.manager ? await ownerOptions(ctx.db, ctx.contentDb, ctx.actor) : [],
