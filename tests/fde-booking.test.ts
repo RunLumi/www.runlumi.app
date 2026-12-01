@@ -14,7 +14,7 @@ import { runFdeSweep } from "../src/lib/fde/reminders.ts";
 import { ANNOUNCED_KINDS, eventCard } from "../src/lib/crm/lark/cards.ts";
 import { listLeads, readLeadFilters } from "../src/lib/crm/leads.ts";
 import { readFilters } from "../src/lib/crm/records.ts";
-import { OPPORTUNITY_IS_FDE, projectSql } from "../src/lib/crm/projects.ts";
+import { OPPORTUNITY_IS_FDE, leadProject, opportunityProject, projectSql } from "../src/lib/crm/projects.ts";
 import { fdeClients } from "../src/data/fde-clients.ts";
 import { sqliteD1 } from "./support/d1-sqlite.ts";
 
@@ -358,4 +358,14 @@ test("migration 0062: FDE leads on lumi-solution move to lumi-fde once, with a h
   const events = db.raw.prepare("SELECT kind, actor_id FROM crm_events WHERE lead_id = ? AND kind = 'lead_updated'").all(lead.id) as { kind: string; actor_id: string }[];
   assert.deepEqual(events.map((event) => ({ ...event })), [{ kind: "lead_updated", actor_id: "system:migration-0062" }]);
   assert.ok(!(ANNOUNCED_KINDS as readonly string[]).includes("lead_updated"));
+});
+
+test("projects: the record pages read the project of one lead or opportunity", async () => {
+  const { db } = await booked();
+  const lead = db.raw.prepare("SELECT id FROM crm_lead_records").get() as { id: string };
+  assert.equal(await leadProject(db, lead.id), "fde");
+  db.raw.exec("UPDATE crm_lead_records SET playbook_key = 'lumi-solution'");
+  assert.equal(await leadProject(db, lead.id), "fde", "through its runlumi.app/fde enquiry");
+  assert.equal(await leadProject(db, "lead_missing"), "local");
+  assert.equal(await opportunityProject(db, "opp_missing"), "local");
 });

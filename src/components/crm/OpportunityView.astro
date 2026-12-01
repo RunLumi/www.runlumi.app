@@ -3,6 +3,7 @@
 // with key fields and guidance, Related/Details tabs on the left and Activity
 // on the right. Every edit opens a sheet (or the close dialog); none needs
 // client script. Behaviour, permissions and versions are unchanged.
+import { projectLabel } from "../../lib/crm/projects";
 import CrmShell from "../../layouts/CrmShell.astro";
 import FormNotices from "./FormNotices.astro";
 import Hidden from "./Hidden.astro";
@@ -34,7 +35,7 @@ import "../../styles/record.css";
 
 type Props = OppProps;
 const p = Astro.props;
-const { ctx, state, access, playbook, payment, fulfillment, transitions, contacts, related, costs, names, owners, cohorts, linkPlaybooks, allVersions, playbookNames, stageNames, events, tasks } = p;
+const { project, ctx, state, access, playbook, payment, fulfillment, transitions, contacts, related, costs, names, owners, cohorts, linkPlaybooks, allVersions, playbookNames, stageNames, events, tasks } = p;
 const { lang, vi, base } = ctx;
 const actor = ctx.actor;
 const opp = access.opportunity;
@@ -143,6 +144,7 @@ const moreActions = access.canEdit ? [
       ]}>
       <p slot="sub" class="rec-badges">
         <span class="ws-badge info">{stageLabel(def, opp.stage_id, vi)}</span>
+        <a class="ws-badge" href={`${base}/pipeline?playbook=all&project=${project}`} title={vi ? "Dự án" : "Project"}>{vi ? "Dự án" : "Project"}: {projectLabel(project, lang)}</a>
         <span class:list={["ws-badge", paymentTone[payment]]}>{label(lang, "payment", payment)}</span>
         {fulfillment ? <span class:list={["ws-badge", fulfillment.blocked ? "bad" : ""]}>{fulfillment.blocked ? (vi ? "Bàn giao bị chặn" : "Delivery blocked") : label(lang, "fulfillment", fulfillment.status)}</span> : <span class="ws-badge">{vi ? "Chưa bàn giao" : "No handoff"}</span>}
       </p>
@@ -197,6 +199,7 @@ const moreActions = access.canEdit ? [
             <dl class="rec-fields">
               <div><dt>{vi ? "Người phụ trách hiện tại" : "Current owner"}</dt><dd>{opp.owner_id ? person(opp.owner_id) : (vi ? "Chưa phân công" : "Unassigned")}</dd></div>
               <div><dt>{vi ? "Người bán (ghi công)" : "Seller (attribution)"}</dt><dd>{person(opp.seller_id)}</dd></div>
+              <div><dt>{vi ? "Dự án" : "Project"}</dt><dd>{projectLabel(project, lang)}</dd></div>
               <div><dt>{vi ? "Kênh" : "Channel"}</dt><dd>{label(lang, "channel", opp.source_channel)}</dd></div>
               <div><dt>{vi ? "Giới thiệu" : "Referred by"}</dt><dd>{opp.referrer_id ? person(opp.referrer_id) : opp.referrer || "—"}</dd></div>
               <div><dt>{vi ? "Chi tiết nguồn" : "Source detail"}</dt><dd>{opp.source_detail || "—"}</dd></div>

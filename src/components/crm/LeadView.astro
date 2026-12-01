@@ -2,6 +2,7 @@
 // LeadRecord and LeadConvert boards. Highlights, the lead-process path with
 // key fields and guidance, Activity/Details tabs and a related column. Every
 // write opens in a sheet (or the conversion dialog); none needs client script.
+import { projectLabel } from "../../lib/crm/projects";
 import CrmShell from "../../layouts/CrmShell.astro";
 import Field from "./Field.astro";
 import AreaFields from "./AreaFields.astro";
@@ -24,7 +25,7 @@ import "../../styles/record.css";
 import { areaLabel } from "../../lib/crm/area";
 
 type Props = LeadProps;
-const { ctx, state, lead, canEdit, process, owners, names, events, playbooks, matches, convert, contactsFor, convertAccount, companies } = Astro.props;
+const { project, ctx, state, lead, canEdit, process, owners, names, events, playbooks, matches, convert, contactsFor, convertAccount, companies } = Astro.props;
 const { lang, vi, base } = ctx;
 const here = `${base}/leads/${lead.id}`;
 const tab = Astro.url.searchParams.get("tab") === "details" ? "details" : "activity";
@@ -90,7 +91,7 @@ const dupCount = matches.accounts.length + matches.contacts.length;
         { label: vi ? "Nguồn Lead" : "Lead source", value: label(lang, "channel", lead.source_channel) },
         { label: vi ? "Người phụ trách" : "Owner", value: person(lead.owner_id), tone: lead.owner_id ? undefined : "warn" },
       ]}>
-      <p slot="sub" class="rec-badges"><span class:list={["ws-badge", lead.state === "converted" ? "ok" : lead.state === "disqualified" ? "warn" : "info"]}>{stateName[lead.state][vi ? 1 : 0]}</span></p>
+      <p slot="sub" class="rec-badges"><span class:list={["ws-badge", lead.state === "converted" ? "ok" : lead.state === "disqualified" ? "warn" : "info"]}>{stateName[lead.state][vi ? 1 : 0]}</span><a class="ws-badge" href={`${base}/leads?project=${project}`} title={vi ? "Dự án" : "Project"}>{vi ? "Dự án" : "Project"}: {projectLabel(project, lang)}</a></p>
       <ButtonGroup slot="actions" label={vi ? "Thao tác" : "Actions"} more={moreActions}>
         {canEdit && lead.state === "open" && <a class="ws-btn" href="?convert=1#convert">{vi ? "Chuyển đổi" : "Convert"}</a>}
         {canEdit && <a class="ws-btn" href="#sheet-edit">{vi ? "Sửa" : "Edit"}</a>}
@@ -119,6 +120,7 @@ const dupCount = matches.accounts.length + matches.contacts.length;
         <h2>{vi ? `Trường quan trọng · ${current ? current.vi : ""}` : `Key fields · ${current ? current.en : ""}`}{canEdit && <a class="ws-btn sm" href="#sheet-edit">{vi ? "Sửa" : "Edit"}</a>}</h2>
         <dl class="rec-fields">
           <div><dt>{vi ? "Nhu cầu" : "Need"}</dt><dd>{lead.need || <span class="rec-unknown">{unknown}</span>}</dd></div>
+          <div><dt>{vi ? "Dự án" : "Project"}</dt><dd>{projectLabel(project, lang)}</dd></div>
           <div><dt>Playbook</dt><dd>{lead.playbook_key ? playbookName(lead.playbook_key) || lead.playbook_key : <span class="rec-unknown">{vi ? "Chưa rõ" : "Not known yet"}</span>}</dd></div>
           <div><dt>{vi ? "Bước tiếp theo" : "Next step"}</dt><dd>{lead.next_action || <span class="rec-unknown">{vi ? "Chưa đặt" : "Not set"}</span>}</dd></div>
           <div><dt>{vi ? "Hạn" : "Due"}</dt><dd>{lead.next_action_due ? formatDate(lead.next_action_due, lang) : <span class="rec-unknown">{vi ? "Chưa đặt" : "Not set"}</span>}</dd></div>
@@ -160,6 +162,7 @@ const dupCount = matches.accounts.length + matches.contacts.length;
             </dl>
             <h3 class="rec-sec">{vi ? "Thông tin hệ thống" : "System information"}</h3>
             <dl class="rec-fields">
+              <div><dt>{vi ? "Dự án" : "Project"}</dt><dd>{projectLabel(project, lang)}</dd></div>
               <div><dt>{vi ? "Tình trạng" : "State"}</dt><dd>{stateName[lead.state][vi ? 1 : 0]}{lead.state === "open" ? ` · ${statusLabel(process, lead.status_id, vi)}` : ""}</dd></div>
               <div><dt>{vi ? "Phiên bản quy trình Lead" : "Lead process version"}</dt><dd>v{process.version}</dd></div>
               <div><dt>{vi ? "Tạo lúc" : "Created"}</dt><dd>{formatDateTime(lead.created_at, lang)}</dd></div>
