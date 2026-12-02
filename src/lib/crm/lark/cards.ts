@@ -155,7 +155,17 @@ export function eventCard(facts: EventFacts): Record<string, unknown> | null {
       const title = facts.kind === "lead_inbound" ? `Lead mới từ website: ${lead.company}` : facts.kind === "lead_referred" ? `Lead được giới thiệu: ${lead.company}` : `Lead mới: ${lead.company}`;
       // FDE bookings carry the triage call time (Vietnam time) so the team can plan who joins.
       const meeting: Field[] = typeof body.meeting_at === "string" && !Number.isNaN(Date.parse(body.meeting_at)) ? [["Lịch gọi FDE (30 phút)", vnTime(body.meeting_at)]] : [];
-      return card(title, facts.kind === "lead_created" ? "blue" : "orange", [["Công ty", text(lead.company)], ["Nguồn", label("vi", "channel", lead.channel)], ["Trạng thái", text(lead.status)], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ...meeting, ...fdeQualification(body)], footer(facts), leadLink(lead));
+      return card(title, facts.kind === "lead_created" ? "blue" : "orange", [["Công ty", text(lead.company)], ["Nguồn", label("vi", "channel", lead.channel)], ["Trạng thái", text(lead.status)], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ...meeting, ...(body.review === "pending" ? [["Lịch", "Chờ duyệt trong CRM, khách chưa nhận email"] as Field] : []), ...fdeQualification(body)], footer(facts), leadLink(lead));
+    }
+    case "fde_approved": case "fde_rejected": case "fde_expired": case "fde_review_overdue": {
+      const lead = facts.lead;
+      if (!lead) return null;
+      const when = typeof body.meeting_at === "string" && !Number.isNaN(Date.parse(body.meeting_at)) ? vnTime(body.meeting_at) : "—";
+      const [title, template, note] = facts.kind === "fde_approved" ? [`Đã duyệt lịch FDE: ${lead.company}`, "green", "Đã gửi lời mời lịch cho khách"]
+        : facts.kind === "fde_rejected" ? [`Đã từ chối lịch FDE: ${lead.company}`, "grey", "Khách không nhận email nào"]
+        : facts.kind === "fde_expired" ? [`Lịch FDE hết hạn vì chưa duyệt: ${lead.company}`, "red", "Đã nhả giờ; khách không nhận email nào"]
+        : [`Lịch FDE chờ duyệt hơn 1 ngày: ${lead.company}`, "orange", "Mở Lead để Duyệt hoặc Từ chối"];
+      return card(title, template as Template, [["Công ty", text(lead.company)], ["Lịch gọi FDE (30 phút)", when], ["Ghi chú", note], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"]], footer(facts), leadLink(lead));
     }
     case "lead_assigned":
       return facts.lead ? card(`Đã giao Lead: ${facts.lead.company}`, "indigo", [["Công ty", text(facts.lead.company)], ["Từ", facts.ownerFrom ? text(facts.ownerFrom) : "Chưa phân công"], ["Cho", text(facts.ownerTo ?? "—")]], footer(facts), leadLink(facts.lead)) : null;
@@ -218,6 +228,7 @@ export const ANNOUNCED_KINDS = [
   "handoff_created", "fulfillment_status", "fulfillment_blocked", "fulfillment_unblocked", "owner_approval", "delivery_accepted",
   "account_created", "contact_added", "account_owner_changed", "do_not_contact_set",
   "lead_inbound", "lead_referred", "lead_created", "lead_assigned", "lead_status", "lead_note", "lead_disqualified", "lead_converted",
+  "fde_approved", "fde_rejected", "fde_expired", "fde_review_overdue",
 ] as const;
 
 export interface DigestItem { id: string; title: string; ownerName: string | null; due: string | null }

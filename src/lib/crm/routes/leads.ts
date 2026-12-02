@@ -1,4 +1,7 @@
+import { env } from "cloudflare:workers";
 import { type Project, leadProject } from "../projects";
+import { ConflictError, ForbiddenError } from "../core";
+import { type LeadBooking, approveBooking, bookingForLead, rejectBooking } from "../../fde/booking";
 import type { AstroGlobal } from "astro";
 import { type UsedArea, usedAreas } from "../stats";
 import { type OwnerOption, displayNames, ownerOptions } from "../access";
@@ -59,6 +62,8 @@ export async function leadsRoute(astro: AstroGlobal, lang: Lang): Promise<LeadsP
 export interface LeadProps {
   /** Lumi Local or Lumi FDE (src/lib/crm/projects.ts): shown on the record, never an access boundary. */
   project: Project;
+  /** The FDE call booked through runlumi.app/fde, if any; Sales Managers and Admins approve or reject it here. */
+  booking: LeadBooking | null;
   ctx: Ctx; state: FormState; lead: Lead; canEdit: boolean; process: LeadProcess; owners: OwnerOption[]; names: Record<string, { name: string; active: boolean }>;
   events: Awaited<ReturnType<typeof leadEvents>>; playbooks: Playbook[]; matches: ConversionMatches;
   convert: boolean; contactsFor: { id: string; name: string; role: string }[]; convertAccount: string; companies: { id: string; name: string; region: string }[];
@@ -72,6 +77,13 @@ export async function leadRoute(astro: AstroGlobal, lang: Lang, id: string): Pro
   const { map } = await processMap(ctx.db);
   const process = map.get(access.lead.process_id) ?? await currentLeadProcess(ctx.db);
   const here = `${ctx.base}/leads/${id}`;
+  /** Only team-wide roles review, and only the booking that belongs to this lead. */
+  const reviewable = async (form: FormData): Promise<LeadBooking> => {
+    if (!ctx.actor.manager) throw new ForbiddenError();
+    const booking = await bookingForLead(ctx.db, id);
+    if (!booking || booking.id !== String(form.get("booking_id") ?? "")) throw new ConflictError();
+    return booking;
+  };
   const posted = await handlePost(astro, ctx, {
     lead_save: async (form) => { await saveLead(ctx.db, ctx.actor, access, form); return here; },
     lead_status: async (form) => { await setLeadStatus(ctx.db, ctx.actor, access, process, form); return here; },
@@ -80,15 +92,30 @@ export async function leadRoute(astro: AstroGlobal, lang: Lang, id: string): Pro
     lead_disqualify: async (form) => { await disqualifyLead(ctx.db, ctx.actor, access, process, form); return here; },
     lead_reopen: async (form) => { await reopenLead(ctx.db, ctx.actor, access, await currentLeadProcess(ctx.db), form); return here; },
     lead_convert: async (form) => { await convertLead(ctx.db, ctx.actor, access, form); return `${here}/converted`; },
+    // FDE call review (owner, 2026-12-02): nothing is emailed to the person until a manager approves here.
+    fde_approve: async (form) => {
+      const booking = await reviewable(form);
+      const bindings = env as unknown as Env;
+      const result = await approveBooking({ db: ctx.db, email: bindings.EMAIL, meetingUrl: bindings.FDE_MEETING_URL }, ctx.actor, booking.id);
+      if (!result.ok) throw new ConflictError();
+      return `${here}#fde-call`;
+    },
+    fde_reject: async (form) => {
+      const booking = await reviewable(form);
+      if (!(await rejectBooking({ db: ctx.db }, ctx.actor, booking.id)).ok) throw new ConflictError();
+      return `${here}#fde-call`;
+    },
   });
   if (posted instanceof Response) return posted;
   const convert = astro.url.searchParams.has("convert") || (posted?.intent === "lead_convert");
   const convertAccount = posted?.intent === "lead_convert" ? posted.values.account_id ?? "" : (astro.url.searchParams.get("account_id") ?? "");
   const matches = access.canEdit ? await conversionMatches(ctx.db, ctx.actor, access.lead) : { accounts: [], contacts: [] };
   const events = await leadEvents(ctx.db, id);
-  const nameIds = [access.lead.owner_id, access.lead.referrer_id, access.lead.converted_by].filter((value): value is string => !!value);
+  const booking = await bookingForLead(ctx.db, id);
+  const nameIds = [access.lead.owner_id, access.lead.referrer_id, access.lead.converted_by, booking?.reviewed_by ?? null].filter((value): value is string => !!value);
   return {
     project: await leadProject(ctx.db, id),
+    booking,
     ctx, state: posted ?? emptyState, lead: access.lead, canEdit: access.canEdit, process, events, matches, convert, convertAccount,
     owners: ctx.actor.manager ? await ownerOptions(ctx.db, ctx.contentDb, ctx.actor) : [],
     names: await displayNames(ctx.contentDb, nameIds),

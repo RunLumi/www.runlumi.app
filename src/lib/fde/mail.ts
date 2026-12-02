@@ -1,5 +1,7 @@
 // Emails to people who book an FDE triage call: the invitation (with a
-// calendar attachment), two reminders and a cancellation. Sent through the
+// calendar attachment), two reminders and a cancellation. Nothing is sent
+// before the team approves the booking in the CRM (owner, 2026-12-02): the
+// invitation is the first email the person gets. Sent through the
 // Cloudflare Email Service binding `EMAIL` from hi@runlumi.app. These are
 // transactional messages to the person who asked for the call; Workspace
 // notifications to staff go through src/lib/workspace/email.ts instead.
@@ -46,7 +48,7 @@ const copy = {
     leaveTitle: "You will leave with:",
     leave: ["A first answer: is this task a good fit for AI?", "A rough range of the hours and cost at stake", "If it fits, the next step and how success will be measured"],
     manage: "Need another time? Cancel or rebook", reply: "Questions? Reply to this email.", sign: "The Lumi team · runlumi.app",
-    invite: { subject: (day: string, time: string) => `Confirmed: your call with Lumi, ${day} at ${time} (GMT+7)`, lead: "Your 30-minute call is booked. The calendar invitation is attached." },
+    invite: { subject: (day: string, time: string) => `Confirmed: your call with Lumi, ${day} at ${time} (GMT+7)`, lead: "Your 30-minute call is confirmed. The calendar invitation is attached." },
     reminder_day: { subject: (_day: string, time: string) => `Tomorrow at ${time}: your call with Lumi`, lead: "A reminder that your call is tomorrow." },
     reminder_hour: { subject: (_day: string, time: string) => `In one hour (${time}): your call with Lumi`, lead: "Your call starts in about an hour." },
     cancel: { subject: (day: string, time: string) => `Cancelled: your call with Lumi, ${day} at ${time}`, lead: "Your call has been cancelled and removed from your calendar.", rebook: "Book another time" },
@@ -61,7 +63,7 @@ const copy = {
     leaveTitle: "Sau buổi trao đổi, anh/chị sẽ có:",
     leave: ["Câu trả lời ban đầu: việc này có phù hợp với AI không?", "Ước tính sơ bộ số giờ và chi phí liên quan", "Nếu phù hợp: bước tiếp theo và cách đo thành công"],
     manage: "Cần đổi giờ? Hủy hoặc đặt lại lịch", reply: "Có câu hỏi? Anh/chị chỉ cần trả lời email này.", sign: "Đội ngũ Lumi · runlumi.app",
-    invite: { subject: (day: string, time: string) => `Đã xác nhận: trao đổi với Lumi, ${time} ${day} (GMT+7)`, lead: "Buổi trao đổi 30 phút của anh/chị đã được đặt. Lời mời lịch được đính kèm." },
+    invite: { subject: (day: string, time: string) => `Đã xác nhận: trao đổi với Lumi, ${time} ${day} (GMT+7)`, lead: "Buổi trao đổi 30 phút của anh/chị đã được xác nhận. Lời mời lịch được đính kèm." },
     reminder_day: { subject: (_day: string, time: string) => `Ngày mai lúc ${time}: buổi trao đổi với Lumi`, lead: "Nhắc lịch: buổi trao đổi của anh/chị diễn ra vào ngày mai." },
     reminder_hour: { subject: (_day: string, time: string) => `Còn một giờ (${time}): buổi trao đổi với Lumi`, lead: "Buổi trao đổi của anh/chị bắt đầu sau khoảng một giờ nữa." },
     cancel: { subject: (day: string, time: string) => `Đã hủy: buổi trao đổi với Lumi, ${time} ${day}`, lead: "Buổi trao đổi đã được hủy và gỡ khỏi lịch của anh/chị.", rebook: "Đặt giờ khác" },

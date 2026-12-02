@@ -5,7 +5,7 @@
 import { reportFdeLead } from "../lib/fde/analytics";
 
 interface SlotJson { start: string; date: string; time: string }
-interface BookJson { ok: boolean; when?: string; email?: string; invite?: "sent" | "failed"; errors?: Record<string, string>; copy?: Record<string, string> }
+interface BookJson { ok: boolean; when?: string; email?: string; errors?: Record<string, string>; copy?: Record<string, string> }
 
 const ZONE = "Asia/Ho_Chi_Minh";
 
@@ -127,7 +127,6 @@ function showResult(form: HTMLFormElement, data: BookJson) {
   const mark = el("p", { className: "fde-result-mark" }, "✓");
   mark.setAttribute("aria-hidden", "true");
   add(panel, mark, el("h3", {}, copy.title ?? ""), el("p", { className: "fde-result-lead" }, copy.lead ?? ""));
-  if (data.invite === "failed" && copy.inviteFailed) add(panel, el("p", { className: "fde-result-warn" }, copy.inviteFailed));
   add(panel, el("p", { className: "fde-hint" }, copy.reminders ?? ""));
   form.replaceWith(panel);
   panel.focus();
