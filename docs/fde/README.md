@@ -30,9 +30,10 @@ below and is deliberately not on the page.
   sponsor and capability. A phone-only "Book" bar hides while the hero button
   or the form is on screen.
 - **Spam control kept light (team decision 2026-12-01):** traffic is low, so
-  per-IP limits, a honeypot and the rules below are enough. Not built from the
-  spec, on purpose: email confirmation before the slot is held, manual
-  approval before the invitation, Turnstile, signed form timestamps,
+  per-IP limits, a honeypot and the rules below are enough. Manual approval in
+  the CRM before the invitation was added on 2026-12-02 (see "What happens when
+  someone books"); nothing is emailed before it. Not built from the spec, on
+  purpose: email confirmation before the slot is held, Turnstile, signed form timestamps,
   disposable-email and MX checks, a 20-a-day cap and Google Calendar busy
   times. Revisit if abuse or slot clashes actually appear.
 - Market research on FDE acquisitions informed the positioning but is not
@@ -168,29 +169,44 @@ plans) in a private workspace, not here.
 2. `POST /fde/book` (or `/vi/fde/book`) checks the origin, validates, and in
    **one D1 transaction** writes:
    - an unassigned CRM **lead** (`crm_lead_records`: source `inbound_web`,
-     product line `lumi-fde`, next step = the call, due on the call date, so
-     it also appears on the CRM calendar). The lead's need holds the task,
-     headcount, budget and whether the email is a company domain or a free
-     mailbox; the phone is stored in E.164 (`+84…`);
+     product line `lumi-fde`, next step "Duyệt lịch trao đổi FDE …" due
+     today). The lead's need holds the task, headcount, budget and whether
+     the email is a company domain or a free mailbox; the phone is stored in
+     E.164 (`+84…`);
    - the website-enquiry row (`crm_inbound`, source `runlumi.app/fde`);
    - a `lead_inbound` event, which the Lark bot announces to the sales group
-     with the call time, budget, headcount and email type (no phone numbers or
-     emails in Lark);
-   - the booking (`fde_bookings`). A unique index on confirmed slots makes a
-     double booking impossible.
-3. After the commit, the invitation goes out from `hi@runlumi.app` with an
-   `invite.ics` (METHOD:REQUEST) so it lands in the person's calendar. It
-   contains a private manage link (only its SHA-256 is stored) to cancel. The
-   link is in the email body only, never in the calendar entry.
-4. The ten-minute cron (`src/worker.ts`, `src/lib/fde/reminders.ts`) sends a
-   reminder the day before (26 to 3 hours ahead) and one an hour before
-   (70 to 10 minutes ahead), and retries invitations that failed for a reason
-   that can fix itself or were interrupted mid-request (three attempts at
-   most). Retried invitations carry no manage link (it is not stored); the
-   person can reply to the email to change the time. Each send is claimed first,
-   so overlapping runs never send twice; a claim left in `sending` is not
-   retried automatically.
-5. Cancelling from the manage link frees the slot, emails a calendar
+     with the call time, "waiting for approval in the CRM", budget, headcount
+     and email type (no phone numbers or emails in Lark);
+   - the booking (`fde_bookings`, `review_state = 'pending'`). It holds the
+     slot at once; a unique index on held slots makes a double booking
+     impossible.
+3. **Nothing is emailed at booking time** (owner, 2026-12-02). The page says
+   the time is held and the team will reply within one working day.
+4. **Review in the CRM.** The lead page shows the call with "Approve and send
+   invitation" and "Reject" to Sales Managers and Admins (`crm.team`; checked
+   on the server, `src/lib/crm/routes/leads.ts`).
+   - Approve issues a new private manage link (only its SHA-256 is stored),
+     sends the invitation from `hi@runlumi.app` with an `invite.ics`
+     (METHOD:REQUEST) and records a `fde_approved` event. The invitation is
+     the first email the person gets; the manage link is in its body only,
+     never in the calendar entry.
+   - Reject frees the slot, records `fde_rejected` and sends nothing; the
+     team follows up itself if it wants to.
+5. The ten-minute cron (`src/worker.ts`, `src/lib/fde/reminders.ts`):
+   - announces a request still waiting 24 hours after booking again in Lark
+     (`fde_review_overdue`, once);
+   - lets a request expire, freeing the slot and emailing nothing, when it is
+     still unapproved an hour before the call or 48 hours after booking
+     (`fde_expired`). Not 12 hours before: slots start the next working day,
+     so an evening booking would expire before anyone opened the CRM;
+   - for approved calls only, sends a reminder the day before (26 to 3 hours
+     ahead) and one an hour before (70 to 10 minutes ahead), and retries
+     invitations that failed for a reason that can fix itself or were
+     interrupted mid-request (three attempts at most). Retried invitations
+     carry no manage link (it is not stored); the person can reply to the
+     email to change the time. Each send is claimed first, so overlapping runs
+     never send twice; a claim left in `sending` is not retried automatically.
+6. Cancelling from the manage link frees the slot, emails a calendar
    cancellation (METHOD:CANCEL), adds a note to the lead (announced in Lark)
    and changes the lead's next step.
 
@@ -208,9 +224,10 @@ relationship.
 | Closed days | `CLOSED_DATES` in `slots.ts` | Fixed holidays are built in (1/1, 30/4, 1/5, 1–2/9). **Add Tết, Hùng Kings' day and company days off each year.** |
 | Limits | `src/lib/fde/booking.ts` | 3 bookings per connection per hour and 10 per Vietnam day (IPv6 counted per /64); 8 bookings per hour site-wide; one upcoming booking per email address and per phone number; honeypot field; no links in the company or task; a short spam-topic word list (SEO, backlink, casino, crypto, cá cược, vay tiền) answered with the generic "try again" message. No email verification or CAPTCHA: if the form is abused, add Turnstile or hold bookings until an emailed link is confirmed. |
 
-Migrations `0060_fde_bookings.sql` and `0061_crm_lumi_fde.sql` (the `lumi-fde`
-playbook and offer, and the booking's phone, headcount and budget columns) are
-additive. Production applies them through `npm run release` after merge.
+Migrations `0060_fde_bookings.sql`, `0061_crm_lumi_fde.sql` (the `lumi-fde`
+playbook and offer, and the booking's phone, headcount and budget columns) and
+`0063_fde_booking_review.sql` (review state; existing bookings count as
+approved because they were already invited) are additive. Production applies them through `npm run release` after merge.
 
 ## CRM product line
 

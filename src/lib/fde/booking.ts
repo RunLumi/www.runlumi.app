@@ -4,8 +4,14 @@
 // inbound_web, product line `lumi-fde`), the website-enquiry row, the
 // `lead_inbound` event that announces it in the team's Lark group, and the
 // booking that holds the slot. The slot index makes a double booking
-// impossible. The invitation email is sent after the commit; if it fails, the
-// booking stands and the ten-minute cron retries it.
+// impossible.
+//
+// Nothing is emailed at booking time (owner, 2026-12-02). The booking waits
+// for review: a Sales Manager or Admin approves or rejects it on the lead page
+// in the CRM. Approval sends the calendar invitation (the first email the
+// person gets, with a fresh private manage link); rejection frees the slot and
+// sends nothing. The ten-minute sweep reminds the team in Lark and lets
+// unreviewed requests expire (src/lib/fde/reminders.ts).
 //
 // The form (owner spec 2026-12-01) has seven required answers: slot, company,
 // work email, Vietnamese phone/Zalo, the task, staff who would use AI and the
@@ -26,8 +32,11 @@ export const SOURCE = "runlumi.app/fde";
 /** The form asks for no personal name; the booking and lead carry this until the team learns it. */
 export const NO_NAME = "—";
 export const LEAD_NO_NAME = "Chưa rõ tên (đặt lịch FDE)";
-/** The lead's next step starts with this, so a cancellation can update it. */
+/** The lead's next step starts with one of these, so later changes can update it. */
 export const NEXT_ACTION_PREFIX = "Buổi trao đổi FDE";
+export const REVIEW_ACTION_PREFIX = "Duyệt lịch trao đổi FDE";
+export const OWNED_NEXT_ACTION = `(next_action LIKE '${REVIEW_ACTION_PREFIX}%' OR next_action LIKE '${NEXT_ACTION_PREFIX}%' OR next_action LIKE 'FDE triage call%')`;
+const ddmm = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
 /** Per IP: an hour and a Vietnam day (IPv6 counted per /64). */
 export const MAX_PER_IP_PER_HOUR = 3;
 export const MAX_PER_IP_PER_DAY = 10;
@@ -121,12 +130,12 @@ export function newToken(): string {
 }
 
 export type BookResult =
-  | { ok: true; bookingId: string; token: string; slot: Slot; invite: "sent" | "failed"; duplicate: boolean }
+  | { ok: true; bookingId: string; slot: Slot }
   | { ok: false; status: 409 | 422 | 429 | 503; errors: FieldErrors };
 
 export interface BookDeps { db: D1Database; email?: Pick<SendEmail, "send">; meetingUrl?: string; ip?: string; now?: Date }
 
-/** Stores the booking and its CRM lead, then sends the invitation. */
+/** Stores the booking (waiting for review) and its CRM lead. Sends nothing. */
 export async function book(deps: BookDeps, input: BookingInput): Promise<BookResult> {
   const now = deps.now ?? new Date();
   // Abuse limits first, so nothing else is revealed to a flooding client.
@@ -161,8 +170,8 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
   const bookingId = newId("fde");
   const leadId = newId("lead");
   const inboundId = newId("inb");
-  const token = newToken();
-  const tokenHash = await sha256Hex(token);
+  // The private manage link is only emailed after approval, which issues a new one; this placeholder is never sent.
+  const tokenHash = await sha256Hex(newToken());
   const vn = formatSlot(slot.start, "vi");
   const actor = `intake:${SOURCE}`;
   const consentEvidence = `Booked an FDE triage call on ${SOURCE} (${input.locale}, consent text ${CONSENT_VERSION}) at ${at}`;
@@ -178,20 +187,20 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
   const context = { page_slug: "fde", source: input.locale === "vi" ? "/vi/fde" : "/fde", cta_intent: "fde-triage", offer_interest: FDE_OFFER_KEY };
   const payload = { business: input.company, phone: phoneE164, email: input.email, note: input.task, headcount, budget, locale: input.locale, consent: true, consent_text_version: CONSENT_VERSION, context, meeting_at: slot.start };
   const payloadText = JSON.stringify(payload);
-  // Booked less than a day ahead: the day-before reminder would arrive after the booking email.
+  // Booked less than a day ahead: the day-before reminder would arrive after the invitation.
   const dayState = new Date(slot.start).getTime() - now.getTime() < 26 * 3_600_000 ? "skipped" : "pending";
   const statements = [
     deps.db.prepare(`INSERT INTO crm_lead_records (id, state, status_id, process_id, name, job_title, company, phone, phone_norm, email, need, playbook_key, source_channel, source_detail, owner_id, consent_status, consent_evidence, suppressed, next_action, next_action_due, created_by, created_at, updated_at)
       VALUES (?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inbound_web', ?, NULL, 'granted', ?, ?, ?, ?, ?, ?, ?)`)
       .bind(leadId, process.def.statuses[0].id, process.id, LEAD_NO_NAME, "", input.company, phoneE164, phoneNorm, input.email, need, FDE_PLAYBOOK_KEY,
         `Form Lumi FDE (${context.source}) · hẹn ${vn.time} ${slot.date.slice(8, 10)}/${slot.date.slice(5, 7)}`, consentEvidence, suppressed ? 1 : 0,
-        `${NEXT_ACTION_PREFIX} ${vn.range} (GMT+7) ngày ${slot.date.slice(8, 10)}/${slot.date.slice(5, 7)}, khách tự đặt qua form Lumi FDE`, slot.date, actor, at, at),
+        `${REVIEW_ACTION_PREFIX} ${vn.range} (GMT+7) ngày ${ddmm(slot.date)}: bấm Duyệt để gửi lời mời cho khách, hoặc Từ chối`, vnParts(now).date, actor, at, at),
     deps.db.prepare("INSERT INTO crm_inbound (id, idempotency_key, payload_hash, source, payload, opportunity_id, lead_id, suppressed, received_at) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)")
       .bind(inboundId, bookingId, await sha256Hex(payloadText), SOURCE, payloadText, leadId, suppressed ? 1 : 0, at),
     deps.db.prepare("INSERT INTO crm_events (id, lead_id, actor_id, actor_name, kind, body, created_at) VALUES (?, ?, ?, ?, 'lead_inbound', ?, ?)")
-      .bind(newId("evt"), leadId, actor, "FDE booking", JSON.stringify({ inbound_id: inboundId, locale: input.locale, context, suppressed, meeting_at: slot.start, headcount, budget, email_kind: kind }), at),
-    deps.db.prepare(`INSERT INTO fde_bookings (id, lead_id, manage_token_hash, starts_at, ends_at, locale, name, email, email_norm, company, phone_norm, headcount, budget, reminder_day_state, ip_hash, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(newId("evt"), leadId, actor, "FDE booking", JSON.stringify({ inbound_id: inboundId, locale: input.locale, context, suppressed, meeting_at: slot.start, headcount, budget, email_kind: kind, review: "pending" }), at),
+    deps.db.prepare(`INSERT INTO fde_bookings (id, lead_id, manage_token_hash, starts_at, ends_at, locale, name, email, email_norm, company, phone_norm, headcount, budget, reminder_day_state, ip_hash, review_state, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`)
       .bind(bookingId, leadId, tokenHash, slot.start, slot.end, input.locale, NO_NAME, input.email, emailNorm, input.company, phoneE164, headcount, budget, dayState, ipHash, at, at),
   ];
   try {
@@ -202,14 +211,75 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
     if (raced) return { ok: false, status: 409, errors: { slot: "taken" } };
     throw error;
   }
-  // The booking is committed: an email failure must not turn it into an error page.
-  const invite = await sendInvite(deps, { id: bookingId, name: NO_NAME, email: input.email, company: input.company, locale: input.locale, starts_at: slot.start, ends_at: slot.end, sequence: 0 }, token, now).catch(() => "failed" as const);
-  return { ok: true, bookingId, token, slot, invite, duplicate: false };
+  return { ok: true, bookingId, slot };
 }
 
-/** Sends (or re-sends) the invitation and records the outcome. The manage token exists only at booking time. */
+export interface ReviewActor { id: string; name: string }
+export interface LeadBooking extends ManagedBooking { review_state: "pending" | "approved" | "rejected" | "expired"; reviewed_by: string | null; reviewed_at: string | null; invite_state: string; headcount: string; budget: string; created_at: string }
+
+/** The FDE booking behind a lead (the caller has already checked access to the lead). */
+export async function bookingForLead(db: D1Database, leadId: string): Promise<LeadBooking | null> {
+  return db.prepare(`SELECT id, lead_id, starts_at, ends_at, locale, name, email, company, status, sequence, review_state, reviewed_by, reviewed_at, invite_state, headcount, budget, created_at
+    FROM fde_bookings WHERE lead_id = ? ORDER BY created_at DESC LIMIT 1`).bind(leadId).first<LeadBooking>();
+}
+
+export type ReviewResult = { ok: true; invite?: "sent" | "failed"; token?: string } | { ok: false; reason: "not_found" | "not_pending" | "past" };
+
+/**
+ * Approves a booking waiting for review: issues a new private manage link,
+ * then sends the calendar invitation. Only for Sales Managers and Admins (the
+ * caller checks); the same booking cannot be approved twice.
+ */
+export async function approveBooking(deps: Pick<BookDeps, "db" | "email" | "meetingUrl" | "now">, actor: ReviewActor, bookingId: string): Promise<ReviewResult> {
+  const now = deps.now ?? new Date();
+  const booking = await deps.db.prepare("SELECT id, lead_id, starts_at, ends_at, locale, name, email, company, status, sequence, review_state FROM fde_bookings WHERE id = ?").bind(bookingId)
+    .first<ManagedBooking & { review_state: string }>();
+  if (!booking) return { ok: false, reason: "not_found" };
+  if (booking.status !== "confirmed" || booking.review_state !== "pending") return { ok: false, reason: "not_pending" };
+  if (new Date(booking.starts_at).getTime() <= now.getTime()) return { ok: false, reason: "past" };
+  const at = now.toISOString();
+  const token = newToken();
+  const date = vnParts(new Date(booking.starts_at)).date;
+  const vn = formatSlot(booking.starts_at, "vi");
+  const done = "EXISTS (SELECT 1 FROM fde_bookings WHERE id = ? AND review_state = 'approved' AND reviewed_at = ?)";
+  const results = await deps.db.batch([
+    deps.db.prepare(`UPDATE fde_bookings SET review_state = 'approved', reviewed_by = ?, reviewed_at = ?, manage_token_hash = ?, invite_state = 'pending',
+        reminder_day_state = CASE WHEN reminder_day_state = 'pending' AND starts_at < ? THEN 'skipped' ELSE reminder_day_state END, updated_at = ?
+      WHERE id = ? AND status = 'confirmed' AND review_state = 'pending' AND starts_at > ?`)
+      .bind(actor.id, at, await sha256Hex(token), new Date(now.getTime() + 26 * 3_600_000).toISOString(), at, bookingId, at),
+    deps.db.prepare(`INSERT INTO crm_events (id, lead_id, actor_id, actor_name, kind, body, created_at) SELECT ?, ?, ?, ?, 'fde_approved', ?, ? WHERE ${done}`)
+      .bind(newId("evt"), booking.lead_id, actor.id, actor.name, JSON.stringify({ booking_id: bookingId, meeting_at: booking.starts_at }), at, bookingId, at),
+    deps.db.prepare(`UPDATE crm_lead_records SET next_action = ?, next_action_due = ?, version = version + 1, updated_at = ? WHERE id = ? AND state = 'open' AND ${OWNED_NEXT_ACTION} AND ${done}`)
+      .bind(`${NEXT_ACTION_PREFIX} ${vn.range} (GMT+7) ngày ${ddmm(date)}: đã duyệt, đã gửi lời mời cho khách`, date, at, booking.lead_id, bookingId, at),
+  ]);
+  if (!results[0]?.meta?.changes) return { ok: false, reason: "not_pending" };
+  const invite = await sendInvite(deps, booking, token, now).catch(() => "failed" as const);
+  return { ok: true, invite, token };
+}
+
+/** Rejects a booking waiting for review: frees the slot. Nothing is emailed; the team follows up itself if it wants to. */
+export async function rejectBooking(deps: Pick<BookDeps, "db" | "now">, actor: ReviewActor, bookingId: string): Promise<ReviewResult> {
+  const now = deps.now ?? new Date();
+  const booking = await deps.db.prepare("SELECT lead_id, starts_at, status, review_state FROM fde_bookings WHERE id = ?").bind(bookingId).first<{ lead_id: string; starts_at: string; status: string; review_state: string }>();
+  if (!booking) return { ok: false, reason: "not_found" };
+  if (booking.status !== "confirmed" || booking.review_state !== "pending") return { ok: false, reason: "not_pending" };
+  const at = now.toISOString();
+  const vn = formatSlot(booking.starts_at, "vi");
+  const done = "EXISTS (SELECT 1 FROM fde_bookings WHERE id = ? AND review_state = 'rejected' AND reviewed_at = ?)";
+  const results = await deps.db.batch([
+    deps.db.prepare("UPDATE fde_bookings SET status = 'cancelled', review_state = 'rejected', reviewed_by = ?, reviewed_at = ?, cancelled_at = ?, updated_at = ? WHERE id = ? AND status = 'confirmed' AND review_state = 'pending'")
+      .bind(actor.id, at, at, at, bookingId),
+    deps.db.prepare(`INSERT INTO crm_events (id, lead_id, actor_id, actor_name, kind, body, created_at) SELECT ?, ?, ?, ?, 'fde_rejected', ?, ? WHERE ${done}`)
+      .bind(newId("evt"), booking.lead_id, actor.id, actor.name, JSON.stringify({ booking_id: bookingId, meeting_at: booking.starts_at }), at, bookingId, at),
+    deps.db.prepare(`UPDATE crm_lead_records SET next_action = ?, version = version + 1, updated_at = ? WHERE id = ? AND state = 'open' AND ${OWNED_NEXT_ACTION} AND ${done}`)
+      .bind(`Đã từ chối lịch FDE ${vn.range} ngày ${ddmm(vnParts(new Date(booking.starts_at)).date)} (khách chưa nhận email nào): liên hệ khách nếu cần`, at, booking.lead_id, bookingId, at),
+  ]);
+  return results[0]?.meta?.changes ? { ok: true } : { ok: false, reason: "not_pending" };
+}
+
+/** Sends (or re-sends) the invitation of an approved booking and records the outcome. The manage token exists only at approval time. */
 export async function sendInvite(deps: Pick<BookDeps, "db" | "email" | "meetingUrl">, booking: BookingMail, token: string | null, now = new Date()): Promise<"sent" | "failed"> {
-  const claimed = await deps.db.prepare("UPDATE fde_bookings SET invite_state = 'sending', invite_attempts = invite_attempts + 1, updated_at = ? WHERE id = ? AND status = 'confirmed' AND invite_state IN ('pending', 'failed')")
+  const claimed = await deps.db.prepare("UPDATE fde_bookings SET invite_state = 'sending', invite_attempts = invite_attempts + 1, updated_at = ? WHERE id = ? AND status = 'confirmed' AND review_state = 'approved' AND invite_state IN ('pending', 'failed')")
     .bind(now.toISOString(), booking.id).run();
   if (!claimed.meta.changes) return "failed";
   const mail = composeMail("invite", booking, { meeting: meetingLink(deps.meetingUrl), manage: token ? manageUrl(token, booking.locale) : null, now });
@@ -243,7 +313,7 @@ export async function cancelBooking(deps: Pick<BookDeps, "db" | "email" | "meeti
     deps.db.prepare("INSERT INTO crm_events (id, lead_id, actor_id, actor_name, kind, body, created_at) SELECT ?, ?, ?, ?, 'lead_note', ?, ? WHERE EXISTS (SELECT 1 FROM fde_bookings WHERE id = ? AND status = 'cancelled' AND cancelled_at = ?)")
       .bind(newId("evt"), booking.lead_id, `intake:${SOURCE}`, "FDE booking", JSON.stringify({ text: `Khách đã hủy lịch gọi FDE ${vn.range} ngày ${vnParts(new Date(booking.starts_at)).date} qua link quản lý lịch.` }), at, booking.id, at),
     // Bookings before 2026-12-01 wrote the next step in English ("FDE triage call …").
-    deps.db.prepare(`UPDATE crm_lead_records SET next_action = ?, version = version + 1, updated_at = ? WHERE id = ? AND state = 'open' AND (next_action LIKE '${NEXT_ACTION_PREFIX}%' OR next_action LIKE 'FDE triage call%') AND EXISTS (SELECT 1 FROM fde_bookings WHERE id = ? AND status = 'cancelled' AND cancelled_at = ?)`)
+    deps.db.prepare(`UPDATE crm_lead_records SET next_action = ?, version = version + 1, updated_at = ? WHERE id = ? AND state = 'open' AND ${OWNED_NEXT_ACTION} AND EXISTS (SELECT 1 FROM fde_bookings WHERE id = ? AND status = 'cancelled' AND cancelled_at = ?)`)
       .bind("Khách đã hủy buổi trao đổi FDE: liên hệ lại hoặc chờ khách đặt lịch mới", at, booking.lead_id, booking.id, at),
   ]);
   if (!results[0]?.meta?.changes) return { ok: false, reason: "already_cancelled" };

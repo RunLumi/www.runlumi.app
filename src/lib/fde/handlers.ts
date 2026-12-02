@@ -33,7 +33,7 @@ export function errorCopy(lang: Lang, errors: FieldErrors): Record<string, strin
 export type BookOutcome =
   | { kind: "response"; response: Response }
   | { kind: "form"; status: number; values: Partial<BookingInput>; errors: FieldErrors; date: string; time: string }
-  | { kind: "booked"; when: string; email: string; invite: "sent" | "failed" };
+  | { kind: "booked"; when: string; email: string };
 
 export async function handleBook(request: Request, lang: Lang): Promise<BookOutcome> {
   const page = lang === "vi" ? "/vi/fde" : "/fde";
@@ -68,9 +68,9 @@ export async function handleBook(request: Request, lang: Lang): Promise<BookOutc
   const when = `${slot.day}, ${slot.range}`;
   if (asJson) {
     const r = fdeFormContent[formLang].result;
-    return { kind: "response", response: json(201, { ok: true, invite: result.invite, copy: { title: r.title, lead: r.lead(when, parsed.input.email), inviteFailed: r.inviteFailed(parsed.input.email), reminders: r.reminders } }) };
+    return { kind: "response", response: json(201, { ok: true, copy: { title: r.title, lead: r.lead(when, parsed.input.email), reminders: r.reminders } }) };
   }
-  return { kind: "booked", when, email: parsed.input.email, invite: result.invite };
+  return { kind: "booked", when, email: parsed.input.email };
 }
 
 export async function handleAvailability(): Promise<Response> {

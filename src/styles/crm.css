@@ -143,6 +143,9 @@ details.crm-disclosure > summary { cursor: pointer; color: var(--crm-blue); font
 .crm-notice { padding: 14px 16px; border: 1px solid var(--crm-line); border-left: 3px solid var(--crm-blue); border-radius: var(--crm-radius); background: var(--crm-blue-soft); color: var(--crm-navy); margin-bottom: 18px; }
 .crm-notice.good { border-left-color: var(--crm-green); background: var(--crm-green-soft); color: #174a34; }
 .crm-notice.warn { border-left-color: var(--color-signal-amber, #f4a62a); background: var(--crm-amber-soft); color: #5c3700; }
+.crm-notice.fde-call { display: grid; gap: 8px; }
+.fde-review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.fde-review-actions form { margin: 0; }
 .crm-notice.bad { border-left-color: var(--crm-red); background: var(--crm-red-soft); color: #7e2d12; }
 .crm-notice strong { display: block; }
 .crm-policy-version { overflow-wrap: anywhere; word-break: break-all; }

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { CLOSED_EVERY_YEAR, HORIZON_DAYS, MAX_PER_DAY, SLOT_TIMES, candidateSlots, formatSlot, offeredSlot, vnInstant, vnParts } from "../src/lib/fde/slots.ts";
 import { buildIcs, foldLine, icsText } from "../src/lib/fde/ics.ts";
 import { composeMail, deliver, greetingName, meetingLink } from "../src/lib/fde/mail.ts";
-import { MAX_PER_IP_PER_DAY, MAX_PER_IP_PER_HOUR, availableSlots, book, bookingByToken, cancelBooking, ipKey, parseBooking } from "../src/lib/fde/booking.ts";
+import { MAX_PER_IP_PER_DAY, MAX_PER_IP_PER_HOUR, approveBooking, availableSlots, book, bookingByToken, bookingForLead, cancelBooking, ipKey, parseBooking, rejectBooking, sendInvite } from "../src/lib/fde/booking.ts";
 import { containsUrl, emailKind, vnPhoneE164 } from "../src/lib/fde/qualify.ts";
 import { FDE_OFFER_KEY, fdeOffer, fdePlaybook } from "../src/lib/crm/fde-product.ts";
 import { validatePlaybook } from "../src/lib/crm/playbook.ts";
@@ -160,14 +160,21 @@ test("CRM product line: the lumi-fde playbook and offer are valid and installed 
 
 // ---------------------------------------------------------------- booking, cancel, reminders
 
-async function booked(db = sqliteD1("jobs"), box = mailbox(), slot = "2026-12-02T02:00:00.000Z") {
+const MANAGER = { id: "u_mgr", name: "Quản lý" };
+
+/** Books a slot and, unless told not to, approves it in the CRM (which sends the invitation). */
+async function booked(db = sqliteD1("jobs"), box = mailbox(), slot = "2026-12-02T02:00:00.000Z", approve = true) {
   const parsed = parseBooking(valid(slot));
   assert.ok(parsed.ok);
-  const result = await book({ db, email: box.binding, meetingUrl: "https://meet.example/lumi", ip: "203.0.113.9", now: NOW }, parsed.input);
-  return { db, box, result };
+  const deps = { db, email: box.binding, meetingUrl: "https://meet.example/lumi", ip: "203.0.113.9", now: NOW };
+  const made = await book(deps, parsed.input);
+  if (!made.ok || !approve) return { db, box, result: { ...made, token: "", invite: undefined } as never as { ok: boolean; token: string; invite?: string; bookingId: string } };
+  const approved = await approveBooking(deps, MANAGER, made.bookingId);
+  assert.ok(approved.ok);
+  return { db, box, result: { ...made, token: approved.ok ? approved.token ?? "" : "", invite: approved.ok ? approved.invite : undefined } };
 }
 
-test("booking: one transaction creates the lead, enquiry, Lark event and booking, then emails the invitation", async () => {
+test("booking: one transaction creates the lead, enquiry, Lark event and booking; approval emails the invitation", async () => {
   const { db, box, result } = await booked();
   assert.ok(result.ok);
   if (!result.ok) return;
@@ -180,7 +187,7 @@ test("booking: one transaction creates the lead, enquiry, Lark event and booking
   assert.equal(lead.source_channel, "inbound_web");
   assert.equal(lead.owner_id, null, "unassigned: the team assigns it");
   assert.equal(lead.next_action_due, "2026-12-02");
-  assert.equal(lead.next_action, "Buổi trao đổi FDE 09:00–09:30 (GMT+7) ngày 02/12, khách tự đặt qua form Lumi FDE");
+  assert.equal(lead.next_action, "Buổi trao đổi FDE 09:00–09:30 (GMT+7) ngày 02/12: đã duyệt, đã gửi lời mời cho khách");
   assert.match(String(lead.need), /300 email hỏi giá/);
   assert.match(String(lead.need), /Số nhân viên dự kiến dùng AI: 6–20/);
   assert.match(String(lead.need), /Ngân sách AI mỗi tháng \(khách ước tính, không ràng buộc\): 20–50 triệu/);
@@ -189,6 +196,7 @@ test("booking: one transaction creates the lead, enquiry, Lark event and booking
   const event = db.raw.prepare("SELECT kind, body FROM crm_events WHERE lead_id = ?").get(lead.id as string) as { kind: string; body: string };
   assert.equal(event.kind, "lead_inbound");
   assert.deepEqual((({ meeting_at, headcount, budget, email_kind }) => ({ meeting_at, headcount, budget, email_kind }))(JSON.parse(event.body)), { meeting_at: "2026-12-02T02:00:00.000Z", headcount: "6-20", budget: "20-50", email_kind: "company" });
+  assert.equal(JSON.parse(event.body).review, "pending");
   const row = db.raw.prepare("SELECT email_norm, phone_norm, headcount, budget, invite_state, invite_message_id, manage_token_hash, ip_hash FROM fde_bookings").get() as Record<string, string>;
   assert.equal(row.email_norm, "lan@example.test");
   assert.deepEqual([row.phone_norm, row.headcount, row.budget], ["+84912345678", "6-20", "20-50"]);
@@ -347,7 +355,7 @@ test("projects: FDE bookings filter as Lumi FDE, everything else as Lumi Local; 
 });
 
 test("migration 0062: FDE leads on lumi-solution move to lumi-fde once, with a history event and no Lark announcement", async () => {
-  const { db } = await booked();
+  const { db } = await booked(undefined, undefined, undefined, false);
   db.raw.exec("UPDATE crm_lead_records SET playbook_key = 'lumi-solution'");
   const sql = readFileSync(new URL("../migrations/0062_crm_fde_leads_playbook.sql", import.meta.url), "utf8");
   db.raw.exec(sql);
@@ -368,4 +376,80 @@ test("projects: the record pages read the project of one lead or opportunity", a
   assert.equal(await leadProject(db, lead.id), "fde", "through its runlumi.app/fde enquiry");
   assert.equal(await leadProject(db, "lead_missing"), "local");
   assert.equal(await opportunityProject(db, "opp_missing"), "local");
+});
+
+// ---------------------------------------------------------------- review in the CRM (owner, 2026-12-02)
+
+test("review: booking sends nothing; the slot is held; the team is told it waits for approval", async () => {
+  const { db, box, result } = await booked(undefined, undefined, undefined, false);
+  assert.ok(result.ok);
+  assert.equal(box.sent.length, 0, "no email before approval");
+  assert.ok(!(await availableSlots(db, NOW)).some((slot) => slot.start === "2026-12-02T02:00:00.000Z"), "slot held while waiting");
+  const row = db.raw.prepare("SELECT review_state, invite_state, status FROM fde_bookings").get() as Record<string, string>;
+  assert.deepEqual({ ...row }, { review_state: "pending", invite_state: "pending", status: "confirmed" });
+  const lead = db.raw.prepare("SELECT id, next_action, next_action_due FROM crm_lead_records").get() as Record<string, string>;
+  assert.match(lead.next_action, /^Duyệt lịch trao đổi FDE 09:00–09:30 \(GMT\+7\) ngày 02\/12: bấm Duyệt/);
+  assert.equal(lead.next_action_due, "2026-12-01", "due today: the review is the next step");
+  // An unapproved booking can never get an invitation, even from the retry path.
+  assert.equal(await sendInvite({ db, email: box.binding }, { id: result.bookingId, name: "—", email: "lan@example.test", company: "x", locale: "vi", starts_at: "2026-12-02T02:00:00.000Z", ends_at: "2026-12-02T02:30:00.000Z", sequence: 0 }, null, NOW), "failed");
+  const sweep = await runFdeSweep({ db, email: box.binding, now: new Date(NOW.getTime() + 20 * 60_000) });
+  assert.equal(sweep.invites + sweep.reminders, 0);
+  assert.equal(box.sent.length, 0, "the sweep sends nothing for an unapproved booking");
+  const card = JSON.stringify(eventCard({ kind: "lead_inbound", body: { meeting_at: "2026-12-02T02:00:00.000Z", review: "pending" }, actorName: "FDE booking", createdAt: NOW.toISOString(), opportunity: null, accountId: null, accountName: null, lead: { id: lead.id, company: "Toàn Tâm", channel: "inbound_web", status: "Đã tiếp nhận", ownerName: null } } as never));
+  assert.match(card, /Chờ duyệt trong CRM, khách chưa nhận email/);
+  assert.equal((await bookingForLead(db, lead.id))?.review_state, "pending");
+});
+
+test("review: approval sends the invitation with a fresh manage link, once", async () => {
+  const { db, box, result } = await booked(undefined, undefined, undefined, false);
+  assert.ok(result.ok);
+  const deps = { db, email: box.binding, meetingUrl: "https://meet.example/lumi", now: NOW };
+  const approved = await approveBooking(deps, MANAGER, result.bookingId);
+  assert.ok(approved.ok && approved.invite === "sent" && approved.token);
+  assert.deepEqual(await approveBooking(deps, MANAGER, result.bookingId), { ok: false, reason: "not_pending" });
+  assert.deepEqual(await rejectBooking(deps, MANAGER, result.bookingId), { ok: false, reason: "not_pending" }, "an approved call is not rejected here");
+  assert.equal(box.sent.length, 1);
+  assert.match(box.sent[0].subject, /Đã xác nhận/);
+  assert.match(box.sent[0].text, new RegExp(`/vi/fde/booking/${approved.ok ? approved.token : "x"}`));
+  assert.ok(await bookingByToken(db, approved.ok ? approved.token! : ""), "the emailed link manages the booking");
+  const row = db.raw.prepare("SELECT review_state, reviewed_by, invite_state FROM fde_bookings").get() as Record<string, string>;
+  assert.deepEqual({ ...row }, { review_state: "approved", reviewed_by: "u_mgr", invite_state: "sent" });
+  const events = db.raw.prepare("SELECT kind, actor_id FROM crm_events WHERE kind LIKE 'fde_%'").all() as Record<string, string>[];
+  assert.deepEqual(events.map((event) => ({ ...event })), [{ kind: "fde_approved", actor_id: "u_mgr" }]);
+  assert.deepEqual(await approveBooking(deps, MANAGER, "fde_missing"), { ok: false, reason: "not_found" });
+});
+
+test("review: rejection frees the slot and emails nothing", async () => {
+  const { db, box, result } = await booked(undefined, undefined, undefined, false);
+  assert.ok(result.ok);
+  assert.deepEqual(await rejectBooking({ db, now: NOW }, MANAGER, result.bookingId), { ok: true });
+  assert.equal(box.sent.length, 0);
+  assert.ok((await availableSlots(db, NOW)).some((slot) => slot.start === "2026-12-02T02:00:00.000Z"), "slot free again");
+  const row = db.raw.prepare("SELECT status, review_state FROM fde_bookings").get() as Record<string, string>;
+  assert.deepEqual({ ...row }, { status: "cancelled", review_state: "rejected" });
+  assert.match(String((db.raw.prepare("SELECT next_action FROM crm_lead_records").get() as { next_action: string }).next_action), /^Đã từ chối lịch FDE .*khách chưa nhận email nào/);
+  assert.deepEqual(await approveBooking({ db, email: box.binding, now: NOW }, MANAGER, result.bookingId), { ok: false, reason: "not_pending" });
+  assert.ok(ANNOUNCED_KINDS.includes("fde_rejected" as never));
+});
+
+test("review: the sweep nudges the team after a day and expires unreviewed requests", async () => {
+  const box = mailbox();
+  const db = sqliteD1("jobs");
+  // A call a week out, and one tomorrow morning.
+  const far = await booked(db, box, "2026-12-08T02:00:00.000Z", false);
+  const near = parseBooking(valid("2026-12-02T02:30:00.000Z", someone(7)));
+  assert.ok(far.result.ok && near.ok);
+  const nearBooked = await book({ db, email: box.binding, now: NOW }, near.input);
+  assert.ok(nearBooked.ok);
+  const at = (iso: string) => runFdeSweep({ db, email: box.binding, now: new Date(iso) });
+  assert.deepEqual((({ nudged, expired }) => ({ nudged, expired }))(await at("2026-12-01T12:00:00.000Z")), { nudged: 0, expired: 0 }, "an evening booking for tomorrow does not expire at once");
+  assert.deepEqual((({ nudged, expired }) => ({ nudged, expired }))(await at("2026-12-02T01:40:00.000Z")), { nudged: 1, expired: 1 }, "tomorrow's call expires an hour before; the week-out one is nudged after a day");
+  assert.deepEqual((({ nudged, expired }) => ({ nudged, expired }))(await at("2026-12-02T03:00:00.000Z")), { nudged: 0, expired: 0 }, "each once");
+  assert.equal((await at("2026-12-03T01:10:00.000Z")).expired, 1, "two days without review expires the week-out call");
+  assert.equal(box.sent.length, 0, "nothing is ever emailed for unreviewed requests");
+  const kinds = (db.raw.prepare("SELECT kind FROM crm_events WHERE kind LIKE 'fde_%' ORDER BY kind").all() as { kind: string }[]).map((row) => row.kind);
+  assert.deepEqual(kinds, ["fde_expired", "fde_expired", "fde_review_overdue"]);
+  assert.equal((db.raw.prepare("SELECT COUNT(*) AS n FROM fde_bookings WHERE status = 'confirmed'").get() as { n: number }).n, 0, "both slots released");
+  const card = JSON.stringify(eventCard({ kind: "fde_review_overdue", body: { meeting_at: "2026-12-08T02:00:00.000Z" }, actorName: "Hệ thống", createdAt: NOW.toISOString(), opportunity: null, accountId: null, accountName: null, lead: { id: "lead_1", company: "Toàn Tâm", channel: "inbound_web", status: "Đã tiếp nhận", ownerName: null } } as never));
+  assert.match(card, /Lịch FDE chờ duyệt hơn 1 ngày/);
 });

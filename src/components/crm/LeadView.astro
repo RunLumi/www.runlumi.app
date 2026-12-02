@@ -25,7 +25,7 @@ import "../../styles/record.css";
 import { areaLabel } from "../../lib/crm/area";
 
 type Props = LeadProps;
-const { project, ctx, state, lead, canEdit, process, owners, names, events, playbooks, matches, convert, contactsFor, convertAccount, companies } = Astro.props;
+const { project, booking, ctx, state, lead, canEdit, process, owners, names, events, playbooks, matches, convert, contactsFor, convertAccount, companies } = Astro.props;
 const { lang, vi, base } = ctx;
 const here = `${base}/leads/${lead.id}`;
 const tab = Astro.url.searchParams.get("tab") === "details" ? "details" : "activity";
@@ -63,9 +63,24 @@ const eventText = (kind: string, raw: string): string => {
     case "lead_disqualified": return `${vi ? "Không tiếp tục" : "Disqualified"}: ${reasonLabel(process, String(data.reason_id ?? ""), vi)}${data.note ? ` — ${String(data.note)}` : ""}`;
     case "lead_reopened": return `${vi ? "Mở lại" : "Reopened"}: ${String(data.reason ?? "")}`;
     case "lead_converted": return vi ? "Chuyển thành cơ hội" : "Converted to an opportunity";
+    case "fde_approved": return vi ? "Đã duyệt lịch trao đổi FDE, gửi lời mời lịch cho khách" : "FDE call approved; calendar invitation sent";
+    case "fde_rejected": return vi ? "Đã từ chối lịch trao đổi FDE (khách không nhận email nào)" : "FDE call rejected (no email to the person)";
+    case "fde_expired": return vi ? "Lịch trao đổi FDE hết hạn vì chưa được duyệt, đã nhả giờ" : "FDE call expired without approval; time released";
+    case "fde_review_overdue": return vi ? "Lịch trao đổi FDE chờ duyệt hơn 1 ngày" : "FDE call waiting for approval for over a day";
     default: return kind;
   }
 };
+// The FDE call booked on runlumi.app/fde: nothing reaches the person until a manager approves it here.
+const call = booking ? (() => {
+  const pending = booking.status === "confirmed" && booking.review_state === "pending";
+  const future = new Date(booking.starts_at).getTime() > Date.now();
+  const label = booking.review_state === "pending" ? (booking.status === "confirmed" ? (vi ? "Chờ duyệt: khách chưa nhận email nào" : "Waiting for approval: nothing sent to the person yet") : (vi ? "Khách đã hủy" : "Cancelled by the person"))
+    : booking.review_state === "approved" ? (booking.status === "cancelled" ? (vi ? "Đã duyệt, sau đó khách hủy" : "Approved, then cancelled by the person") : booking.invite_state === "sent" ? (vi ? "Đã duyệt, đã gửi lời mời lịch" : "Approved; invitation sent") : (vi ? "Đã duyệt, lời mời đang gửi lại" : "Approved; invitation being retried"))
+    : booking.review_state === "rejected" ? (vi ? "Đã từ chối, đã nhả giờ (không gửi email)" : "Rejected; time released (no email sent)")
+    : (vi ? "Hết hạn vì chưa duyệt, đã nhả giờ (không gửi email)" : "Expired without approval; time released (no email sent)");
+  return { pending, canReview: pending && future && ctx.actor.manager, label, when: `${formatDateTime(booking.starts_at, lang)} (GMT+7)`,
+    reviewer: booking.reviewed_by ? `${person(booking.reviewed_by)} · ${formatDateTime(booking.reviewed_at ?? "", lang)}` : "" };
+})() : null;
 const feedGroups = monthGroups(events, vi).map((group) => ({ label: group.label, items: group.items.map((event) => ({ title: eventText(event.kind, event.body), meta: event.actor_name, when: formatDateTime(event.created_at, lang), kind: (event.kind === "lead_note" ? "note" : event.kind === "lead_disqualified" ? "warn" : "event") as "note" | "warn" | "event" })) }));
 const convertErrors = state.intent === "lead_convert" ? state.errors : {};
 const accountMode = v("lead_convert", "account_mode", convertAccount ? "existing" : (matches.accounts.length ? "existing" : "new"));
@@ -107,6 +122,20 @@ const dupCount = matches.accounts.length + matches.contacts.length;
     {lead.state === "converted" && <div class="crm-notice good" role="status">{vi ? `Đã chuyển đổi ${formatDate(lead.converted_at, lang)}. Lead chỉ còn để đọc.` : `Converted on ${formatDate(lead.converted_at, lang)}. This lead is now read-only.`}</div>}
     {lead.state === "disqualified" && <div class="crm-notice" role="status"><strong>{vi ? "Không tiếp tục" : "Disqualified"}: {reasonLabel(process, lead.disqualify_reason_id, vi)}</strong>{lead.disqualify_note}</div>}
     {lead.state === "open" && !lead.owner_id && <div class="crm-notice warn" role="status">{vi ? "Lead đang chờ quản lý bán hàng phân công. Chỉ chuyển đổi được khi đã có người phụ trách." : "This lead is waiting for a Sales Manager to assign it. It can be converted once it has an owner."}</div>}
+
+    {booking && call && (
+      <section id="fde-call" class:list={["crm-notice", "fde-call", call.pending ? "warn" : booking.review_state === "approved" && booking.status === "confirmed" ? "good" : ""]} aria-labelledby="fde-call-title">
+        <strong id="fde-call-title">{vi ? "Lịch trao đổi FDE (30 phút)" : "FDE call (30 minutes)"}: {call.when}</strong>
+        <span>{call.label}{call.reviewer ? ` · ${call.reviewer}` : ""}</span>
+        {call.canReview && (
+          <span class="fde-review-actions">
+            <form method="post"><Hidden intent="fde_approve" state={state} /><input type="hidden" name="booking_id" value={booking.id} /><button class="ws-btn primary" type="submit">{vi ? "Duyệt và gửi lời mời" : "Approve and send invitation"}</button></form>
+            <form method="post"><Hidden intent="fde_reject" state={state} /><input type="hidden" name="booking_id" value={booking.id} /><button class="ws-btn" type="submit">{vi ? "Từ chối (nhả giờ, không gửi email)" : "Reject (release time, no email)"}</button></form>
+          </span>
+        )}
+        {call.pending && !ctx.actor.manager && <span>{vi ? "Quản lý bán hàng hoặc Admin duyệt lịch này." : "A Sales Manager or Admin approves this call."}</span>}
+      </section>
+    )}
 
     {lead.state === "open" && <RecordPath vi={vi} label={vi ? `Trạng thái Lead (quy trình v${process.version})` : `Lead status (process v${process.version})`}
       steps={statuses.map((item, index) => ({ label: vi ? item.vi : item.en, state: item.id === lead.status_id ? "current" : currentIndex >= 0 && index < currentIndex ? "done" : "todo" }))}>
