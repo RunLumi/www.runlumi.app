@@ -1,13 +1,12 @@
-// Browser enhancements for /fde: the open-time picker, in-place submission of
-// the booking form, and the savings calculator. Everything here is optional:
-// without JavaScript the form posts to /fde/book and the calculator shows its
-// worked example.
-import { reportFdeLead } from "../lib/fde/analytics";
+// Browser enhancements for /fde: in-place submission of the booking form, its
+// Google Analytics funnel (no personal data), and the savings calculator.
+// Everything here is optional: without JavaScript the form posts to /fde/book
+// and the calculator shows its worked example. The open-time picker was
+// removed on 2026-12-03: the CRM team agrees the time by phone or Zalo.
+import { FDE_FUNNEL_EVENTS, type FdeFunnelField, errorFieldsParam, isFunnelField, reportFdeFunnel, reportFdeLead } from "../lib/fde/analytics";
+import type { FdeLocale } from "../data/fde";
 
-interface SlotJson { start: string; date: string; time: string }
-interface BookJson { ok: boolean; when?: string; email?: string; errors?: Record<string, string>; copy?: Record<string, string> }
-
-const ZONE = "Asia/Ho_Chi_Minh";
+interface BookJson { ok: boolean; email?: string; errors?: Record<string, string>; copy?: Record<string, string> }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, text?: string): HTMLElementTagNameMap[K] {
   const node = Object.assign(document.createElement(tag), props);
@@ -18,84 +17,6 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
 /** appendChild for several nodes (Worker types shadow DOM `append`). */
 function add(parent: HTMLElement, ...children: HTMLElement[]): void {
   for (const child of children) parent.appendChild(child);
-}
-
-function fields(root: HTMLElement): (HTMLInputElement | HTMLSelectElement)[] {
-  return [...root.querySelectorAll("input, select")] as (HTMLInputElement | HTMLSelectElement)[];
-}
-
-function dayLabel(date: string, lang: string): { weekday: string; day: string } {
-  const at = new Date(`${date}T05:00:00Z`);
-  const locale = lang === "vi" ? "vi-VN" : "en-GB";
-  return {
-    weekday: new Intl.DateTimeFormat(locale, { timeZone: ZONE, weekday: "short" }).format(at),
-    day: new Intl.DateTimeFormat(locale, { timeZone: ZONE, day: "numeric", month: "short" }).format(at),
-  };
-}
-
-function setupPicker(form: HTMLFormElement): { refresh: () => Promise<void> } {
-  const lang = form.dataset.lang ?? "en";
-  const picker = form.querySelector<HTMLElement>("[data-picker]")!;
-  const manual = form.querySelector<HTMLElement>("[data-manual]")!;
-  const status = form.querySelector<HTMLElement>("[data-picker-status]")!;
-  const days = form.querySelector<HTMLElement>("[data-days]")!;
-  const times = form.querySelector<HTMLElement>("[data-times]")!;
-  const chosen = form.querySelector<HTMLElement>("[data-chosen]")!;
-  const slotInput = form.querySelector<HTMLInputElement>("[data-slot-input]")!;
-  const noSlots = form.querySelector<HTMLElement>("[data-no-slots]")!;
-  const texts = JSON.parse(form.dataset.texts ?? "{}") as Record<string, string>;
-  let byDay = new Map<string, SlotJson[]>();
-
-  const select = (slot: SlotJson) => {
-    slotInput.value = slot.start;
-    times.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.start === slot.start)));
-    const { weekday, day } = dayLabel(slot.date, lang);
-    chosen.hidden = false;
-    chosen.textContent = `${texts.chosen ?? ""}: ${weekday} ${day}, ${slot.time} (GMT+7)`;
-    form.querySelector<HTMLElement>('[data-error-for="slot"]')!.hidden = true;
-  };
-  const showDay = (date: string) => {
-    days.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.date === date)));
-    times.replaceChildren(...(byDay.get(date) ?? []).map((slot) => {
-      const button = el("button", { type: "button", className: "fde-time" }, slot.time);
-      button.dataset.start = slot.start;
-      button.setAttribute("aria-pressed", String(slotInput.value === slot.start));
-      button.addEventListener("click", () => select(slot));
-      return button;
-    }));
-  };
-  const refresh = async () => {
-    picker.hidden = false;
-    status.hidden = false;
-    try {
-      const response = await fetch("/api/fde/availability", { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error(String(response.status));
-      const data = await response.json() as { slots: SlotJson[] };
-      byDay = new Map();
-      for (const slot of data.slots) byDay.set(slot.date, [...(byDay.get(slot.date) ?? []), slot]);
-      if (!data.slots.length) { picker.hidden = true; noSlots.hidden = false; manual.hidden = true; return; }
-      manual.hidden = true;
-      fields(manual).forEach((field) => { field.value = ""; field.disabled = true; });
-      status.hidden = true;
-      days.replaceChildren(...[...byDay.keys()].map((date) => {
-        const { weekday, day } = dayLabel(date, lang);
-        const button = el("button", { type: "button", className: "fde-day" });
-        button.dataset.date = date;
-        add(button, el("span", { className: "fde-day-week" }, weekday), el("span", { className: "fde-day-date" }, day), el("span", { className: "fde-day-count" }, `${byDay.get(date)!.length} ${texts.open ?? ""}`.trim()));
-        button.addEventListener("click", () => showDay(date));
-        return button;
-      }));
-      const keep = slotInput.value && [...byDay.values()].flat().find((slot) => slot.start === slotInput.value);
-      if (keep) { showDay(keep.date); select(keep); } else { slotInput.value = ""; chosen.hidden = true; showDay([...byDay.keys()][0]); }
-    } catch {
-      picker.hidden = true;
-      manual.hidden = false;
-      fields(manual).forEach((field) => { field.disabled = false; });
-      const hint = manual.querySelector<HTMLElement>(".fde-hint");
-      if (hint && texts.loadFailed) hint.textContent = texts.loadFailed;
-    }
-  };
-  return { refresh };
 }
 
 function showErrors(form: HTMLFormElement, errors: Record<string, string>, copy: Record<string, string>) {
@@ -110,7 +31,6 @@ function showErrors(form: HTMLFormElement, errors: Record<string, string>, copy:
     const fold = input?.closest("details");
     if (fold) fold.setAttribute("open", "");
     if (input) { input.setAttribute("aria-invalid", "true"); first ??= input; }
-    if (field === "slot") first ??= form.querySelector<HTMLElement>(".fde-day, .fde-time, #bk-date");
   }
   const alert = form.querySelector<HTMLElement>("[data-form-alert]")!;
   alert.textContent = copy.form ?? copy.summary ?? "";
@@ -132,27 +52,69 @@ function showResult(form: HTMLFormElement, data: BookJson) {
   panel.focus();
 }
 
+/**
+ * The form funnel: view, start, each field filled once, submit, server
+ * errors, and leaving the page after starting without a successful
+ * submission (with the last field touched). Field names and error codes only.
+ */
+function trackFunnel(form: HTMLFormElement, lang: FdeLocale): { submitted: () => void; refused: (errors: Record<string, string>) => void; done: () => void } {
+  const filled = new Set<FdeFunnelField>();
+  let started = false;
+  let finished = false;
+  let last = "";
+  const filledParams = () => ({ filled_fields: [...filled].join(","), filled_count: filled.size });
+  const nameOf = (target: EventTarget | null) => (target instanceof HTMLElement ? target.getAttribute("name") ?? "" : "");
+  const hasValue = (field: Element) => field instanceof HTMLInputElement && field.type === "checkbox" ? field.checked : (field as HTMLInputElement).value.trim() !== "";
+  const start = () => { if (started) return; started = true; reportFdeFunnel(FDE_FUNNEL_EVENTS.start, lang); };
+  const note = (event: Event) => {
+    const name = nameOf(event.target);
+    if (!isFunnelField(name)) return;
+    start();
+    last = name;
+    if (!filled.has(name) && hasValue(event.target as Element)) { filled.add(name); reportFdeFunnel(FDE_FUNNEL_EVENTS.field, lang, { field_name: name, filled_count: filled.size }); }
+  };
+  form.addEventListener("focusin", (event) => { const name = nameOf(event.target); if (isFunnelField(name)) { start(); last = name; } });
+  form.addEventListener("change", note);
+  form.addEventListener("focusout", note);
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); reportFdeFunnel(FDE_FUNNEL_EVENTS.view, lang); }
+    }, { threshold: 0.5 });
+    observer.observe(form);
+  }
+  const leave = () => {
+    if (!started || finished) return;
+    finished = true;
+    reportFdeFunnel(FDE_FUNNEL_EVENTS.abandon, lang, { last_field: last, ...filledParams() });
+  };
+  window.addEventListener("pagehide", leave);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") leave(); });
+  return {
+    submitted: () => reportFdeFunnel(FDE_FUNNEL_EVENTS.submit, lang, filledParams()),
+    refused: (errors) => reportFdeFunnel(FDE_FUNNEL_EVENTS.error, lang, { error_fields: errorFieldsParam(errors), error_count: Object.keys(errors).length }),
+    done: () => { finished = true; },
+  };
+}
+
 export function initBookingForms(): void {
   document.querySelectorAll<HTMLFormElement>("form[data-fde-form]").forEach((form) => {
-    const picker = setupPicker(form);
-    // Open times are fetched only when the form is close to view, so the first
-    // paint never waits on the availability request and visitors who never
-    // reach the form cost no Worker or D1 call. Until then the date and time
-    // fields (the no-JavaScript path) stay usable.
-    whenNear(form, () => void picker.refresh());
+    const lang: FdeLocale = form.dataset.lang === "vi" ? "vi" : "en";
+    const funnel = trackFunnel(form, lang);
     const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
     const idle = submit.textContent ?? "";
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      funnel.submitted();
       submit.disabled = true;
       submit.textContent = submit.dataset.busy ?? idle;
       try {
         const response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
         const data = await response.json() as BookJson;
-        if (data.ok) { showResult(form, data); reportFdeLead(form.dataset.lang === "vi" ? "vi" : "en", "in_page"); return; }
+        if (data.ok) { funnel.done(); showResult(form, data); reportFdeLead(lang, "in_page"); return; }
+        funnel.refused(data.errors ?? {});
         showErrors(form, data.errors ?? {}, data.copy ?? {});
-        if (data.errors?.slot) await picker.refresh();
       } catch {
+        funnel.refused({ form: "network" });
         const copy = JSON.parse(form.dataset.errors ?? "{}") as Record<string, string>;
         showErrors(form, {}, { form: copy.server ?? "" });
       } finally {
@@ -228,19 +190,6 @@ export function initFocusScroll(): void {
   const root = document.documentElement;
   window.addEventListener("keydown", (event) => { if (event.key === "Tab") root.style.scrollBehavior = "auto"; }, { capture: true });
   window.addEventListener("pointerdown", () => root.style.removeProperty("scroll-behavior"), { capture: true, passive: true });
-}
-
-/** Runs `start` once when `node` comes within about 1.5 screens of view, or on first interaction with it. */
-function whenNear(node: HTMLElement, start: () => void): void {
-  let started = false;
-  const run = () => { if (started) return; started = true; observer?.disconnect(); start(); };
-  const observer = "IntersectionObserver" in window
-    ? new IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) run(); }, { rootMargin: "150% 0px" })
-    : undefined;
-  if (!observer) { run(); return; }
-  observer.observe(node);
-  node.addEventListener("focusin", run, { once: true });
-  node.addEventListener("pointerdown", run, { once: true });
 }
 
 /**

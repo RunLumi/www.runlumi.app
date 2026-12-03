@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { CLOSED_EVERY_YEAR, HORIZON_DAYS, MAX_PER_DAY, SLOT_TIMES, candidateSlots, formatSlot, offeredSlot, vnInstant, vnParts } from "../src/lib/fde/slots.ts";
 import { buildIcs, foldLine, icsText } from "../src/lib/fde/ics.ts";
 import { composeMail, deliver, greetingName, meetingLink } from "../src/lib/fde/mail.ts";
-import { MAX_PER_IP_PER_DAY, MAX_PER_IP_PER_HOUR, approveBooking, availableSlots, book, bookingByToken, bookingForLead, cancelBooking, ipKey, parseBooking, rejectBooking, sendInvite } from "../src/lib/fde/booking.ts";
+import { CALLBACK_ACTION, MAX_PER_HOUR, MAX_PER_IP_PER_DAY, MAX_PER_IP_PER_HOUR, approveBooking, availableSlots, book, bookingByToken, bookingForLead, cancelBooking, ipKey, parseBooking, rejectBooking, requestCall, sendInvite } from "../src/lib/fde/booking.ts";
+import { FDE_FUNNEL_EVENTS, errorFieldsParam, reportFdeFunnel } from "../src/lib/fde/analytics.ts";
 import { containsUrl, emailKind, vnPhoneE164 } from "../src/lib/fde/qualify.ts";
 import { FDE_OFFER_KEY, fdeOffer, fdePlaybook } from "../src/lib/crm/fde-product.ts";
 import { validatePlaybook } from "../src/lib/crm/playbook.ts";
@@ -107,14 +108,16 @@ test("email: greeting drops links, meeting link must be https, errors say whethe
 
 // ---------------------------------------------------------------- form
 
-test("form: seven required answers, Vietnamese phone, task length, no links, consent and a slot from date + time", () => {
+test("form: six required answers (no time since 2026-12-03), Vietnamese phone, task length, no links, consent; a legacy date + time is still read", () => {
   const bad = parseBooking(form({ email: "not-an-email", task: "short", phone: "12" }));
   assert.equal(bad.ok, false);
   if (!bad.ok) {
-    assert.deepEqual({ ...bad.errors }, { company: "required", email: "invalid", phone: "invalid", task: "short", headcount: "required", budget: "required", slot: "required", consent: "required" });
+    assert.deepEqual({ ...bad.errors }, { company: "required", email: "invalid", phone: "invalid", task: "short", headcount: "required", budget: "required", consent: "required" });
   }
   const ok = parseBooking(valid("2026-12-02T02:00:00.000Z"));
   assert.ok(ok.ok && ok.input.headcount === "6-20" && ok.input.budget === "20-50");
+  const noTime = parseBooking(valid(""));
+  assert.ok(noTime.ok && noTime.input.slot === "", "the form no longer asks for a time");
   assert.equal(parseBooking(valid("", { email: "lan@exämple.test" })).ok, false);
   const errorsOf = (extra: Record<string, string>) => { const parsed = parseBooking(valid("2026-12-02T02:00:00.000Z", extra)); return parsed.ok ? {} : { ...parsed.errors }; };
   assert.deepEqual(errorsOf({ task: `${TASK} Xem https://example.test/a` }), { task: "url" });
@@ -122,6 +125,8 @@ test("form: seven required answers, Vietnamese phone, task length, no links, con
   assert.deepEqual(errorsOf({ company: "abc.xyz/landing" }), { company: "url" });
   assert.deepEqual(errorsOf({ company: "A" }), { company: "company_short" });
   assert.deepEqual(errorsOf({ task: "x".repeat(801) }), { task: "long" });
+  assert.deepEqual(errorsOf({ task: "Báo giá thủ công" }), {}, "a short real task (15+ characters) is enough for cold search visitors");
+  assert.deepEqual(errorsOf({ task: "Báo giá thủ cô" }), { task: "short" }, "under 15 characters is still too short");
   assert.deepEqual(errorsOf({ phone: "" }), { phone: "required" });
   assert.deepEqual(errorsOf({ budget: "999" }), { budget: "required" }, "only the listed options");
   assert.deepEqual(errorsOf({ task: `${TASK} Dịch vụ SEO backlink giá rẻ` }), { form: "rate_limited" }, "spam topics get the generic message");
@@ -452,4 +457,76 @@ test("review: the sweep nudges the team after a day and expires unreviewed reque
   assert.equal((db.raw.prepare("SELECT COUNT(*) AS n FROM fde_bookings WHERE status = 'confirmed'").get() as { n: number }).n, 0, "both slots released");
   const card = JSON.stringify(eventCard({ kind: "fde_review_overdue", body: { meeting_at: "2026-12-08T02:00:00.000Z" }, actorName: "Hệ thống", createdAt: NOW.toISOString(), opportunity: null, accountId: null, accountName: null, lead: { id: "lead_1", company: "Toàn Tâm", channel: "inbound_web", status: "Đã tiếp nhận", ownerName: null } } as never));
   assert.match(card, /Lịch FDE chờ duyệt hơn 1 ngày/);
+});
+
+// ---------------------------------------------------------------- call requests (no calendar, 2026-12-03)
+
+test("call request: one transaction creates the lead, enquiry, Lark event and request; no booking, no email", async () => {
+  const db = sqliteD1("jobs");
+  const parsed = parseBooking(valid(""));
+  assert.ok(parsed.ok);
+  const made = await requestCall({ db, ip: "203.0.113.9", now: NOW }, parsed.input);
+  assert.ok(made.ok);
+  const lead = db.raw.prepare("SELECT * FROM crm_lead_records").get() as Record<string, unknown>;
+  assert.equal(lead.id, made.ok ? made.leadId : "");
+  assert.equal(lead.playbook_key, "lumi-fde");
+  assert.equal(lead.owner_id, null, "unassigned: the team assigns it");
+  assert.equal(lead.phone, "+84912345678");
+  assert.equal(lead.next_action, CALLBACK_ACTION, "the team calls to agree the time");
+  assert.equal(lead.next_action_due, "2026-12-01", "due today");
+  assert.match(String(lead.source_detail), /chờ hẹn giờ/);
+  assert.match(String(lead.consent_evidence), /consent text fde-2026-12-03/);
+  assert.match(String(lead.need), /Số nhân viên dự kiến dùng AI: 6–20/);
+  const event = db.raw.prepare("SELECT kind, body FROM crm_events WHERE lead_id = ?").get(lead.id as string) as { kind: string; body: string };
+  assert.equal(event.kind, "lead_inbound");
+  const body = JSON.parse(event.body);
+  assert.equal(body.schedule, "callback");
+  assert.equal(body.meeting_at, undefined);
+  const inbound = db.raw.prepare("SELECT source, lead_id, payload FROM crm_inbound").get() as Record<string, string>;
+  assert.deepEqual([inbound.source, inbound.lead_id], ["runlumi.app/fde", lead.id]);
+  assert.equal(JSON.parse(inbound.payload).schedule, "callback");
+  assert.equal((db.raw.prepare("SELECT COUNT(*) AS n FROM fde_bookings").get() as { n: number }).n, 0, "no slot is held");
+  const row = db.raw.prepare("SELECT email_norm, phone_norm, ip_hash, locale FROM fde_call_requests").get() as Record<string, string>;
+  assert.deepEqual([row.email_norm, row.phone_norm, row.locale], ["lan@example.test", "+84912345678", "vi"]);
+  assert.ok(row.ip_hash && !row.ip_hash.includes("203.0.113.9"));
+  assert.equal(await bookingForLead(db, lead.id as string), null, "the lead page shows no review panel");
+  const card = JSON.stringify(eventCard({ kind: "lead_inbound", body, actorName: "FDE call request", createdAt: NOW.toISOString(), opportunity: null, accountId: null, accountName: null, lead: { id: lead.id, company: "Toàn Tâm", channel: "inbound_web", status: "Đã tiếp nhận", ownerName: null } } as never));
+  assert.match(card, /Khách chưa chọn giờ: gọi hoặc nhắn Zalo/);
+  assert.doesNotMatch(card, /@|\+84/);
+});
+
+test("call request: one open request per email or phone for a week", async () => {
+  const db = sqliteD1("jobs");
+  const ask = async (extra: Record<string, string>, now = NOW) => { const parsed = parseBooking(valid("", extra)); assert.ok(parsed.ok); return requestCall({ db, now }, parsed.input); };
+  assert.ok((await ask({})).ok);
+  assert.deepEqual(await ask({}), { ok: false, status: 409, errors: { form: "already_requested" } });
+  assert.deepEqual(await ask({ email: "other@example.test" }), { ok: false, status: 409, errors: { form: "already_requested" } }, "same phone");
+  assert.deepEqual(await ask({ phone: "0900 111 222" }), { ok: false, status: 409, errors: { form: "already_requested" } }, "same email");
+  assert.ok((await ask(someone(1))).ok, "someone else");
+  assert.ok((await ask({}, new Date(NOW.getTime() + 8 * 86_400_000))).ok, "a week later it is a new request");
+});
+
+test("call request: per connection 3 an hour and 10 a Vietnam day; site-wide per hour", async () => {
+  const db = sqliteD1("jobs");
+  const hour = (h: number, m = 0) => new Date(NOW.getTime() + h * 3_600_000 + m * 60_000);
+  let n = 0;
+  const ask = async (at: Date, ip = "198.51.100.7") => { const parsed = parseBooking(valid("", someone(++n))); assert.ok(parsed.ok); return requestCall({ db, ip, now: at }, parsed.input); };
+  for (let i = 0; i < MAX_PER_IP_PER_HOUR; i++) assert.ok((await ask(hour(0, i))).ok);
+  assert.deepEqual(await ask(hour(0, 10)), { ok: false, status: 429, errors: { form: "rate_limited" } });
+  assert.ok((await ask(hour(0, 11), "203.0.113.50")).ok, "another connection");
+  const other = sqliteD1("jobs");
+  for (let i = 0; i < MAX_PER_HOUR; i++) { const parsed = parseBooking(valid("", someone(100 + i))); assert.ok(parsed.ok); assert.ok((await requestCall({ db: other, ip: `192.0.2.${i}`, now: hour(0, i) }, parsed.input)).ok); }
+  const parsed = parseBooking(valid("", someone(200)));
+  assert.ok(parsed.ok);
+  assert.deepEqual(await requestCall({ db: other, ip: "192.0.2.99", now: hour(0, 30) }, parsed.input), { ok: false, status: 429, errors: { form: "rate_limited" } });
+});
+
+test("funnel: field names and error codes only, never what was typed; no gtag, no throw", () => {
+  const calls: unknown[][] = [];
+  const target = { gtag: (...args: unknown[]) => { calls.push(args); } };
+  assert.ok(reportFdeFunnel(FDE_FUNNEL_EVENTS.field, "vi", { field_name: "phone", filled_count: 3 }, target));
+  assert.deepEqual(calls[0], ["event", "fde_form_field", { lead_source: "fde_booking", language: "vi", field_name: "phone", filled_count: 3, transport_type: "beacon" }]);
+  assert.equal(errorFieldsParam({ task: "short", phone: "invalid", email: "lan@example.test", form: "already_requested", website: "spam" }), "phone:invalid,task:short,form:already_requested", "unknown fields and non-code values are dropped");
+  assert.equal(reportFdeFunnel(FDE_FUNNEL_EVENTS.view, "en", {}, {}), false);
+  assert.equal(reportFdeFunnel(FDE_FUNNEL_EVENTS.view, "en", {}, { gtag: () => { throw new Error("blocked"); } }), false);
 });

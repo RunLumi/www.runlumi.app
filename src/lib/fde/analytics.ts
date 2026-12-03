@@ -38,3 +38,53 @@ export function reportFdeLead(lang: FdeLocale, formPath: FdeFormPath, target: { 
     return false;
   }
 }
+
+// ---------------------------------------------------------------- form funnel
+//
+// Why visitors leave the booking form (owner, 2026-12-03). Each event carries
+// only field names, counts and the server's error codes, never what was typed.
+// In GA4, register `field_name`, `error_fields`, `last_field`,
+// `filled_fields` and `filled_count` as event-scoped custom dimensions or
+// metrics to break the events down in reports.
+
+/** The form fields the funnel names, in form order. Anything else (honeypot, locale) is never reported. */
+export const FDE_FUNNEL_FIELDS = ["company", "email", "phone", "task", "headcount", "budget", "consent"] as const;
+export type FdeFunnelField = (typeof FDE_FUNNEL_FIELDS)[number];
+
+export const FDE_FUNNEL_EVENTS = {
+  /** The form is at least half on screen (once per page view). */
+  view: "fde_form_view",
+  /** First focus or input inside the form. */
+  start: "fde_form_start",
+  /** A field holds a value for the first time (once per field). */
+  field: "fde_form_field",
+  /** The submit button was pressed. */
+  submit: "fde_form_submit",
+  /** The server refused the submission; `error_fields` lists `field:code`. */
+  error: "fde_form_error",
+  /** The page was left after starting the form and before a successful submission. */
+  abandon: "fde_form_abandon",
+} as const;
+
+export const isFunnelField = (name: string): name is FdeFunnelField => (FDE_FUNNEL_FIELDS as readonly string[]).includes(name);
+
+/** `field:code` pairs for known fields and form-level codes, in form order; never a value the person typed. */
+export function errorFieldsParam(errors: Readonly<Record<string, string>>): string {
+  const order = [...FDE_FUNNEL_FIELDS, "slot", "form"];
+  return Object.entries(errors)
+    .filter(([field, code]) => order.includes(field) && /^[a-z_]{1,40}$/.test(code))
+    .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
+    .map(([field, code]) => `${field}:${code}`)
+    .join(",");
+}
+
+/** Sends one funnel event if the page's gtag stub is present; never throws. */
+export function reportFdeFunnel(name: (typeof FDE_FUNNEL_EVENTS)[keyof typeof FDE_FUNNEL_EVENTS], lang: FdeLocale, params: Readonly<Record<string, string | number>> = {}, target: { gtag?: unknown } = globalThis as { gtag?: unknown }): boolean {
+  if (typeof target.gtag !== "function") return false;
+  try {
+    (target.gtag as (command: "event", name: string, params: Readonly<Record<string, string | number>>) => void)("event", name, { lead_source: "fde_booking", language: lang, ...params, transport_type: "beacon" });
+    return true;
+  } catch {
+    return false;
+  }
+}
