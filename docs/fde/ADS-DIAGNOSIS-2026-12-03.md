@@ -65,13 +65,28 @@ Google Ads có ghi nhận lượt chuyển đổi trong 24–48 giờ không.
    chọn số người dùng AI, chọn ngân sách và tick đồng ý. Server không ghi lại
    các lượt gửi bị từ chối vì validate, nên hiện không đo được bao nhiêu người
    đã bắt đầu điền rồi bỏ dở.
-4. **Display Network đang bật** (phát hiện 3/12, chưa có số liệu riêng). Lúc
-   6:16 PM ngày 1/12 giờ Thái Bình Dương, Auto-apply đã tự áp đề xuất "Display
-   expansion". Cài đặt Networks hiện là Search, Search partners và Display
-   Network. Quảng cáo Search hiển thị trên Display thường mang về click rẻ và
-   kém chất lượng. Mục này cần xem kỹ trước tiên (báo cáo theo network: Segment →
-   Network).
-5. **Mẫu nhỏ và thời điểm gắn thẻ.** 13 click là quá ít. Với dịch vụ B2B giá
+4. **Search partners mang về phần lớn click** (đính chính 3/12, sau khi
+   segment theo network). Bản trước nghi Display là nguồn chính, nhưng thực
+   tế Display chỉ có 1 click. Lúc 6:16 PM ngày 1/12 giờ Thái Bình Dương,
+   Auto-apply đã bật "Display expansion". Số liệu từ đầu chiến dịch đến sáng
+   3/12 giờ Thái Bình Dương: 170 click, 0 chuyển đổi, trong đó:
+   - **Search partners: 138 click (81%)**, khoảng một nửa chi phí. CTR 10%,
+     cao gấp đôi Google Search, còn CPC chỉ bằng khoảng một phần tư.
+   - Google Search: 31 click. Display: 1 click.
+   - Từ khoá đối sánh rộng **"ai automation"** chiếm 123/170 click. Trên di
+     động, CTR của nó là 43%. Mức này bất thường với quảng cáo B2B, nhiều khả
+     năng là bấm nhầm trên app hoặc site đối tác. Đây là suy luận từ số liệu:
+     Google ẩn phần lớn site đối tác nên không kiểm chứng trực tiếp được.
+   - "Tối đa hoá lượt nhấp" dồn tiền về nơi có click rẻ nhất, nên click tăng
+     vọt từ ngày 2/12 (13 → 116 click/ngày).
+5. **Nhu cầu tìm "thuê người triển khai AI" rất ít.** Chiến dịch đã có sẵn
+   các từ khoá đúng ý định ở đối sánh cụm từ/chính xác ("triển khai ai cho
+   doanh nghiệp", "thuê kỹ sư ai", "giải pháp ai cho doanh nghiệp", "ai agent
+   cho doanh nghiệp"…), nhưng chúng gần như không có hiển thị, và nhiều từ bị
+   Google báo "Low search volume". Gần như toàn bộ traffic đến từ từ khoá đối
+   sánh rộng và tên phần mềm (odoo, bitrix24, lark, base, 1office, misa, erp,
+   crm…), tức người tìm phần mềm có sẵn, không phải người thuê đội triển khai.
+6. **Mẫu nhỏ và thời điểm gắn thẻ.** 13 click là quá ít. Với dịch vụ B2B giá
    trị cao, tỷ lệ 2–5% nghĩa là cần khoảng 20–50 click đúng đối tượng mới
    có lead đầu tiên. Commit gắn thẻ chuyển đổi (`063de20`) lúc 21:21 ngày 1/12
    giờ Việt Nam, nên các lượt đặt lịch trước giờ đó, nếu có, sẽ không được
@@ -108,20 +123,46 @@ Google Ads có ghi nhận lượt chuyển đổi trong 24–48 giờ không.
 
 ### Trong tài khoản Google Ads (làm tay, không có trong code)
 
+**Đã áp dụng chiều 3/12 (giờ Việt Nam), theo yêu cầu của owner:**
+
+- Tắt **Google search partners**. Networks còn Google Search và Display.
+- Tạm dừng 3 từ khoá đối sánh rộng: `ai automation`, `ai agents`, `ai agent`.
+- Thêm 8 từ loại trừ ở cấp chiến dịch (37 → 45): `careers`, `miễn phí`,
+  `free`, `"làm bài"`, `chấm công`, `github`, `download`, `tải`.
+- Thêm từ khoá đối sánh cụm từ:
+  - Nhóm VI: "tư vấn ai cho doanh nghiệp", "dịch vụ triển khai ai", "công ty
+    triển khai ai", "dịch vụ ai automation", "tự động hóa quy trình bằng ai",
+    "tích hợp ai vào phần mềm", "thuê đội triển khai ai". Cả 7 từ bị Google
+    báo "Low search volume" ngay khi lưu.
+  - Nhóm EN: "ai consulting company", "hire ai engineers", "ai integration
+    services", "ai automation services", "ai implementation partner" (đang chờ
+    duyệt), và "ai development company vietnam" (Low search volume).
+- Lưu ý: từ loại trừ `miễn phí` sẽ chặn luôn từ khoá đang chạy "phần mềm quản
+  lý công nợ miễn phí". Đây là chủ ý, vì đó cũng là ý định tìm đồ miễn phí.
+
+Hệ quả cần biết: khi bỏ Search partners và các từ rộng nhất, số click và chi
+phí sẽ giảm mạnh, vì nhu cầu tìm đúng dịch vụ FDE rất nhỏ (nguyên nhân 5).
+Đó là kết quả mong muốn: ít click hơn nhưng đúng người hơn. Nếu sau 1–2 tuần
+vẫn quá ít hiển thị, cần xét kênh khác (LinkedIn, giới thiệu trực tiếp,
+nội dung) thay vì nới từ khoá trở lại.
+
+**Còn lại, chưa làm:**
+
 0. **Tắt Display Network và Auto-apply** cho chiến dịch Search này, sau khi
    thống nhất với người đang quản lý chiến dịch, vì đã có người khác chỉnh
-   chiến dịch ngày 1/12.
+   chiến dịch ngày 1/12. Display hiện chỉ có 1 click nên không gấp.
+   **Rà các từ khoá đối sánh rộng theo tên phần mềm** (odoo, bitrix24, lark,
+   base, 1office, misa, erp, crm, chấm công…): tạm dừng hoặc chuyển sang đối
+   sánh cụm từ. Chúng kéo về người tìm phần mềm chứ không phải người thuê
+   triển khai.
 1. **Bổ sung từ khoá loại trừ còn thiếu** (đối sánh cụm từ) ở cấp chiến dịch:
-   đối chiếu với 36 từ và shared list đang có, rồi thêm những từ chưa có trong
-   các nhóm `miễn phí`, `free`, `bài tập`, `ôn thi`, `viết văn`, `video`,
-   `trò chuyện`, `chấm công`, `misa`, `base`, `hrm`, `thực tập`, `tải`, `app`.
-   Mỗi tuần xem lại báo cáo cụm tìm kiếm và bổ sung.
-2. **Chuyển từ khoá sang đối sánh cụm từ hoặc chính xác**, xoay quanh ý định
-   thuê người triển khai: "triển khai ai cho doanh nghiệp", "thuê kỹ sư ai",
-   "ứng dụng ai trong doanh nghiệp", "tự động hoá quy trình doanh nghiệp",
-   "ai agent cho doanh nghiệp". Không chạy lại "phần mềm trí tuệ nhân tạo"
-   ở đối sánh rộng.
-3. **Giữ "Tối đa hoá lượt nhấp" nhưng đặt giới hạn CPC** cho đến khi có
+   phần lớn đã thêm ngày 3/12 (xem trên). Còn có thể thêm `bài tập`, `ôn thi`,
+   `video`, `trò chuyện`, `hrm`, `thực tập`, `app` nếu chúng xuất hiện trong báo
+   cáo cụm tìm kiếm. Mỗi tuần xem lại báo cáo này và bổ sung.
+2. **Từ khoá đúng ý định ở đối sánh cụm từ/chính xác** đã có sẵn và đã được
+   bổ sung ngày 3/12. Không chạy lại "phần mềm trí tuệ nhân tạo" ở đối sánh
+   rộng.
+3. **Giữ "Tối đa hoá lượt nhấp" với giới hạn CPC** (đã có giới hạn từ 2/12) cho đến khi có
    khoảng 15–30 lượt đặt lịch được ghi nhận, sau đó chuyển sang "Tối đa hoá lượt
    chuyển đổi". Không đổi chiến lược giữa chừng trong 4 ngày học còn lại nếu
    không thật cần, vì mỗi lần đổi lớn lại bắt đầu học từ đầu.
