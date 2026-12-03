@@ -39,7 +39,13 @@ Google Ads có ghi nhận lượt chuyển đổi trong 24–48 giờ không.
    người sẽ đặt lịch. Hành động chuyển đổi mới tạo ngày 1/12, chưa có dữ
    liệu nào, nên dù có đổi chiến lược thì Google cũng chưa có tín hiệu để
    tối ưu theo lead.
-2. **Từ khoá rộng, chưa có danh sách loại trừ.** Cụm tìm kiếm thực tế (trích
+2. **Từ khoá rộng, danh sách loại trừ chưa đủ.** (Đính chính 3/12: bản đầu
+   ghi "chưa có danh sách loại trừ" là sai, vì khi đó chưa kiểm tra. Lúc kiểm
+   tra lại, chiến dịch có 36 từ loại trừ ở cấp chiến dịch, ví dụ `học`, `tập`,
+   `việc làm`, `tuyển dụng`, `chatgpt`, `"ai viết văn"`, `"bảng chấm công trên
+   điện thoại"`, cùng shared list "negative kw" được áp lúc 5:55 PM ngày 1/12
+   giờ Thái Bình Dương. Vẫn chưa rõ từng từ được thêm trước hay sau các cụm
+   tìm kiếm dưới đây.) Cụm tìm kiếm thực tế (trích
    từ báo cáo Searches) phần lớn không phải nhu cầu thuê đội kỹ sư AI:
    - Người tìm đồ miễn phí hoặc học sinh: *ai miễn phí, hỏi ai miễn phí, ai làm
      bài tập, ai ôn thi, ai học bài, ai viết văn, cách tạo video ai miễn phí,
@@ -59,7 +65,13 @@ Google Ads có ghi nhận lượt chuyển đổi trong 24–48 giờ không.
    chọn số người dùng AI, chọn ngân sách và tick đồng ý. Server không ghi lại
    các lượt gửi bị từ chối vì validate, nên hiện không đo được bao nhiêu người
    đã bắt đầu điền rồi bỏ dở.
-4. **Mẫu nhỏ và thời điểm gắn thẻ.** 13 click là quá ít. Với dịch vụ B2B giá
+4. **Display Network đang bật** (phát hiện 3/12, chưa có số liệu riêng). Lúc
+   6:16 PM ngày 1/12 giờ Thái Bình Dương, Auto-apply đã tự áp đề xuất "Display
+   expansion". Cài đặt Networks hiện là Search, Search partners và Display
+   Network. Quảng cáo Search hiển thị trên Display thường mang về click rẻ và
+   kém chất lượng. Mục này cần xem kỹ trước tiên (báo cáo theo network: Segment →
+   Network).
+5. **Mẫu nhỏ và thời điểm gắn thẻ.** 13 click là quá ít. Với dịch vụ B2B giá
    trị cao, tỷ lệ 2–5% nghĩa là cần khoảng 20–50 click đúng đối tượng mới
    có lead đầu tiên. Commit gắn thẻ chuyển đổi (`063de20`) lúc 21:21 ngày 1/12
    giờ Việt Nam, nên các lượt đặt lịch trước giờ đó, nếu có, sẽ không được
@@ -96,11 +108,14 @@ Google Ads có ghi nhận lượt chuyển đổi trong 24–48 giờ không.
 
 ### Trong tài khoản Google Ads (làm tay, không có trong code)
 
-1. **Thêm từ khoá loại trừ** (đối sánh cụm từ) ở cấp chiến dịch: `miễn phí`,
-   `free`, `bài tập`, `ôn thi`, `học bài`, `học tập`, `viết văn`, `video`,
-   `trò chuyện`, `nói chuyện`, `chấm công`, `misa`, `base`, `hrm`, `tuyển`,
-   `thực tập`, `việc làm`, `tải`, `app`. Mỗi tuần xem lại báo cáo cụm tìm kiếm
-   và bổ sung.
+0. **Tắt Display Network và Auto-apply** cho chiến dịch Search này, sau khi
+   thống nhất với người đang quản lý chiến dịch, vì đã có người khác chỉnh
+   chiến dịch ngày 1/12.
+1. **Bổ sung từ khoá loại trừ còn thiếu** (đối sánh cụm từ) ở cấp chiến dịch:
+   đối chiếu với 36 từ và shared list đang có, rồi thêm những từ chưa có trong
+   các nhóm `miễn phí`, `free`, `bài tập`, `ôn thi`, `viết văn`, `video`,
+   `trò chuyện`, `chấm công`, `misa`, `base`, `hrm`, `thực tập`, `tải`, `app`.
+   Mỗi tuần xem lại báo cáo cụm tìm kiếm và bổ sung.
 2. **Chuyển từ khoá sang đối sánh cụm từ hoặc chính xác**, xoay quanh ý định
    thuê người triển khai: "triển khai ai cho doanh nghiệp", "thuê kỹ sư ai",
    "ứng dụng ai trong doanh nghiệp", "tự động hoá quy trình doanh nghiệp",
@@ -115,8 +130,9 @@ Google Ads có ghi nhận lượt chuyển đổi trong 24–48 giờ không.
    nghiệp" ngay ở tiêu đề để lọc người tìm đồ miễn phí trước khi họ click.
 5. **Dọn mục tiêu chuyển đổi**: mục "Sign-up" đang báo *Misconfigured*, còn các
    mục Downloads/Engagement của Locuno đang là Primary trong mục tiêu mặc định
-   của tài khoản. Hãy đặt chiến dịch FDE chỉ dùng mục tiêu "Book appointment"
-   (Campaign settings → Goals) để Google không tối ưu theo hành động khác.
+   của tài khoản. Cài đặt chiến dịch đã ghi "optimized to drive Book
+   appointments" (kiểm tra 3/12), nên chỉ cần dọn các mục tiêu lỗi ở cấp tài
+   khoản.
 
 ## Cách đo sau khi áp dụng
 
