@@ -79,6 +79,21 @@ Google Ads có ghi nhận lượt chuyển đổi trong 24–48 giờ không.
   giữ chặn link, danh sách từ spam và giới hạn tần suất.
 - Thêm test biên: 16 ký tự hợp lệ, 14 ký tự báo `short`.
 
+- **Bỏ bước chọn giờ trên form** (owner quyết định ngày 3/12: "phần lịch sẽ
+  do đội quản lý CRM làm, không phải logic form"). Form còn 6 câu và ô đồng
+  ý. Khi gửi, server tạo lead trong CRM với bước tiếp theo là "Gọi hoặc nhắn
+  Zalo cho khách để hẹn buổi trao đổi FDE 30 phút", lead hạn trong ngày và
+  được báo vào Lark. Không giữ slot, không gửi email. Luồng slot cũ (duyệt,
+  lời mời, nhắc hẹn, hủy) giữ nguyên cho các lịch đã đặt trước đó. Giới hạn
+  chống spam chuyển sang bảng mới `fde_call_requests` (migration 0064, chỉ
+  thêm). Chi tiết ở [README.md](README.md), mục "What happens when someone
+  requests a call".
+- **Đo funnel của form bằng GA4**, không gửi dữ liệu cá nhân, chỉ tên trường,
+  số đếm và mã lỗi: `fde_form_view`, `fde_form_start`, `fde_form_field`,
+  `fde_form_submit`, `fde_form_error`, `fde_form_abandon`. Cần đăng ký custom
+  dimensions trong GA4 (danh sách trong README, mục "Ads measurement") thì mới
+  xem được tham số trong báo cáo.
+
 ### Trong tài khoản Google Ads (làm tay, không có trong code)
 
 1. **Thêm từ khoá loại trừ** (đối sánh cụm từ) ở cấp chiến dịch: `miễn phí`,
@@ -108,9 +123,9 @@ Google Ads có ghi nhận lượt chuyển đổi trong 24–48 giờ không.
 - Sau 7 ngày: tỷ lệ cụm tìm kiếm phù hợp (tự gắn nhãn trong báo cáo Searches),
   số lượt đặt lịch trong CRM (Dự án: Lumi FDE) so với lượt chuyển đổi trên
   Google Ads. Hai số này phải khớp.
-- Nếu vẫn 0 lead sau khoảng 50 click đúng đối tượng: đề xuất tiếp theo là
-  thêm lối vào nhẹ (chỉ để lại SĐT/Zalo để đội gọi lại) và một hành động
-  chuyển đổi riêng cho nó. Việc này cần một PR riêng vì phải thêm bảng và
-  luồng CRM.
-- Có thể thêm ghi log ẩn danh cho các lượt gửi bị từ chối (chỉ mã lỗi theo
-  trường, không ghi dữ liệu người dùng) để biết người ta bỏ cuộc ở đâu.
+- Nếu vẫn 0 lead sau khoảng 50 click đúng đối tượng: xem `fde_form_abandon`
+  để biết trường nào làm khách dừng (thường là ngân sách hoặc mô tả việc), rồi
+  cân nhắc bỏ bớt trường đó.
+- Dùng funnel GA4 (view → start → từng trường → submit → lỗi hoặc
+  `generate_lead`, và `fde_form_abandon` kèm `last_field`) để biết khách bỏ ở
+  bước nào. Người chặn Analytics sẽ không được đếm.

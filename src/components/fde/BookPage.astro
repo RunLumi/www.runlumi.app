@@ -21,7 +21,7 @@ const title = outcome.kind === "booked" ? `${r.title} | Lumi FDE` : `${fdeFormCo
       <div class="fde-result sheet">
         <p class="fde-result-mark" aria-hidden="true">✓</p>
         <h1 id="fde-book-title">{r.title}</h1>
-        <p class="fde-result-lead">{r.lead(outcome.when, outcome.email)}</p>
+        <p class="fde-result-lead">{r.lead(outcome.email)}</p>
         <p class="fde-hint">{r.reminders}</p>
         <h2 class="fde-result-next">{r.next}</h2>
         <ol>{c.book.prep.items.map((item) => <li>{item}</li>)}</ol>
@@ -30,7 +30,7 @@ const title = outcome.kind === "booked" ? `${r.title} | Lumi FDE` : `${fdeFormCo
     ) : (
       <div class="fde-book-grid">
         <div class="fde-book-side"><h1 id="fde-book-title" class="fde-book-title">{c.book.title}</h1><p class="fde-book-body">{c.book.body}</p></div>
-        <BookingForm lang={lang} values={outcome.values} errors={outcome.errors} date={outcome.date} time={outcome.time} />
+        <BookingForm lang={lang} values={outcome.values} errors={outcome.errors} />
       </div>
     )}
   </section>

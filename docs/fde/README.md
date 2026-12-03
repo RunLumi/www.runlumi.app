@@ -20,8 +20,11 @@ below and is deliberately not on the page.
 - **Objections answered on the page:** FAQ on cost of the call, replacing
   software, data, AI mistakes and time to results; trust points include
   testing on real cases before launch (evals) and no lock-in to one AI model.
-- **Booking form (owner spec 2026-12-01):** seven required answers: time,
-  company, work email, Vietnamese phone/Zalo, the most effortful repetitive
+- **Booking form (owner spec 2026-12-01; calendar removed 2026-12-03):**
+  the form no longer offers times. The owner decided the CRM team agrees the
+  time with the person by phone or Zalo ("phần lịch sẽ do đội quản lý CRM
+  làm, không phải logic form"); see "What happens when someone requests a
+  call". Six required answers remain: company, work email, Vietnamese phone/Zalo, the most effortful repetitive
   task (15–800 characters, no links; lowered from 40 on 2026-12-03, see [ADS-DIAGNOSIS-2026-12-03.md](ADS-DIAGNOSIS-2026-12-03.md)), staff expected to use AI and the rough
   monthly AI budget (both non-binding estimates, labelled so on the form),
   plus consent. The budget and headcount help the team prioritise; they are
@@ -73,7 +76,7 @@ below and is deliberately not on the page.
   "always"` in `astro.config.mjs`), which removes the render-blocking CSS
   request that held the Vietnamese mobile LCP (about 60 KB of CSS, about
   25 KB gzipped in the document). Google Analytics loads after the page is
-  idle on FDE pages (`deferAnalytics`). Open booking times load only when the form comes within about 1.5 screens of view or is touched (`whenNear` in `src/scripts/fde-client.ts`), so the first paint never waits on `/api/fde/availability` and visitors who never reach the form cost no Worker or D1 call. Lighthouse on production (2026-12-01, three mobile runs per page): performance 96–100 on
+  idle on FDE pages (`deferAnalytics`). The form makes no request until it is submitted (the open-time picker that loaded `/api/fde/availability` was removed on 2026-12-03). Lighthouse on production (2026-12-01, three mobile runs per page): performance 96–100 on
   mobile (median 97–98 on `/fde` and `/vi/fde`, 99–100 on the clients pages) and 99–100 on desktop; 100
   for accessibility, best practices and SEO; CLS 0. Run-to-run spread comes from Lighthouse's simulated
   slow 4G: observed server response is 65–120 ms, and blocking Cloudflare's injected Web Analytics
@@ -161,11 +164,41 @@ plans) in a private workspace, not here.
   https://cjs.vn/products/crm/, downloaded 2026-11-30 and resized; embedded
   bitmaps were extracted from the SVG wrappers to keep the page light.
 
-## What happens when someone books
+## What happens when someone requests a call (since 2026-12-03)
 
-1. The visitor picks an open slot (Vietnam time) and answers a short form. The
-   form works without JavaScript; with it, open times load from
-   `GET /api/fde/availability` and the form submits in place.
+1. The visitor answers the six questions and consent. No time is chosen. The
+   form works without JavaScript; with it, it submits in place and sends the
+   Analytics funnel events (see "Ads measurement").
+2. `POST /fde/book` (or `/vi/fde/book`) checks the origin, validates, and
+   `requestCall` (`src/lib/fde/booking.ts`) writes in **one D1 transaction**:
+   - an unassigned CRM **lead** (source `inbound_web`, product line
+     `lumi-fde`, source detail "… · chờ hẹn giờ", next step
+     `CALLBACK_ACTION` "Gọi hoặc nhắn Zalo cho khách để hẹn buổi trao đổi FDE
+     30 phút …" due today), with the same need text as before;
+   - the website-enquiry row (`crm_inbound`, payload `schedule: "callback"`);
+   - a `lead_inbound` event (`schedule: "callback"`), announced in Lark with
+     "Khách chưa chọn giờ: gọi hoặc nhắn Zalo để hẹn …";
+   - an `fde_call_requests` row (migration 0064), used only for the limits.
+3. Nothing is emailed. The page says the team will call or message on Zalo
+   within one working day to agree the time.
+4. The CRM team assigns the lead, calls, agrees the time and sends the meeting
+   link itself (CRM tasks/calendar). No slot is held, so there is no review
+   panel, invitation, reminder or manage link for these leads.
+
+Limits for requests: 3 per connection per hour and 10 per Vietnam day, 8 per
+hour site-wide, and one request per email or phone within
+`REQUEST_OPEN_DAYS` (7 days); a repeat is answered "already_requested" (we
+already have your request). Honeypot, no links and the spam-word list as
+before. `GET /api/fde/availability` still answers, so a page cached before
+the change keeps working; nothing on the current page calls it.
+
+## Bookings made before 2026-12-03 (slot flow)
+
+Kept unchanged so existing bookings finish their review, invitation,
+reminders and cancellation. New submissions no longer create bookings.
+
+1. The visitor picked an open slot (Vietnam time) and answered a short form.
+   Open times came from `GET /api/fde/availability`.
 2. `POST /fde/book` (or `/vi/fde/book`) checks the origin, validates, and in
    **one D1 transaction** writes:
    - an unassigned CRM **lead** (`crm_lead_records`: source `inbound_web`,
@@ -222,12 +255,13 @@ relationship.
 | `FDE_MEETING_URL` | `infra/workspace.manifest.mjs` production vars | The Google Meet room https://meet.google.com/ecr-cqom-fcj, placed in the invitation (calendar location) and reminders. Change it in the manifest and regenerate `wrangler.jsonc`. Without it, emails say the engineer will send the link before the call. |
 | Slot rules | `src/lib/fde/slots.ts` | Mon–Fri 09:00–11:30 and 14:00–16:30 Vietnam time, 30 minutes, from the next working day (never today) up to 14 days ahead, at most 4 calls a day. |
 | Closed days | `CLOSED_DATES` in `slots.ts` | Fixed holidays are built in (1/1, 30/4, 1/5, 1–2/9). **Add Tết, Hùng Kings' day and company days off each year.** |
-| Limits | `src/lib/fde/booking.ts` | 3 bookings per connection per hour and 10 per Vietnam day (IPv6 counted per /64); 8 bookings per hour site-wide; one upcoming booking per email address and per phone number; honeypot field; no links in the company or task; a short spam-topic word list (SEO, backlink, casino, crypto, cá cược, vay tiền) answered with the generic "try again" message. No email verification or CAPTCHA: if the form is abused, add Turnstile or hold bookings until an emailed link is confirmed. |
+| Limits | `src/lib/fde/booking.ts` | Call requests: see above. Bookings before 2026-12-03: 3 bookings per connection per hour and 10 per Vietnam day (IPv6 counted per /64); 8 bookings per hour site-wide; one upcoming booking per email address and per phone number; honeypot field; no links in the company or task; a short spam-topic word list (SEO, backlink, casino, crypto, cá cược, vay tiền) answered with the generic "try again" message. No email verification or CAPTCHA: if the form is abused, add Turnstile or hold bookings until an emailed link is confirmed. |
 
 Migrations `0060_fde_bookings.sql`, `0061_crm_lumi_fde.sql` (the `lumi-fde`
-playbook and offer, and the booking's phone, headcount and budget columns) and
+playbook and offer, and the booking's phone, headcount and budget columns),
 `0063_fde_booking_review.sql` (review state; existing bookings count as
-approved because they were already invited) are additive. Production applies them through `npm run release` after merge.
+approved because they were already invited) and `0064_fde_call_requests.sql`
+(call requests without a time) are additive. Production applies them through `npm run release` after merge.
 
 ## CRM product line
 
@@ -284,6 +318,21 @@ numbers were measured together.
   `FDE_ADS_BOOKED` ("Lumi FDE - booked call", Book appointment, counted once
   per click): from `fde-client.ts` after an in-page booking, and from
   `BookPage.astro` on the no-JavaScript confirmation.
+- **Form funnel (2026-12-03)**, to see where visitors leave the form
+  (`src/lib/fde/analytics.ts`, sent from `fde-client.ts`), all with
+  `lead_source: fde_booking` and `language`:
+  `fde_form_view` (form half on screen), `fde_form_start` (first focus),
+  `fde_form_field` (`field_name`, `filled_count`; once per field),
+  `fde_form_submit` (`filled_fields`, `filled_count`), `fde_form_error`
+  (`error_fields` such as `phone:invalid,task:short`, `error_count`; also
+  `form:network`) and `fde_form_abandon` (`last_field`, `filled_fields`,
+  `filled_count`; on leaving the page after starting without success).
+  Only field names, counts and server error codes are sent, never values.
+  In GA4, register `field_name`, `error_fields`, `last_field` and
+  `filled_fields` as event-scoped custom dimensions and `filled_count`,
+  `error_count` as custom metrics, then build a funnel exploration
+  view → start → submit → `generate_lead`. Visitors who block Analytics are
+  not counted.
 - No personal data reaches Google from these events. Enhanced conversions are
   off in the page config, and the Google tag's "user-provided data
   capabilities" setting is off (tag version 2, 2026-12-01), so the tag does not
