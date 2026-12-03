@@ -1,0 +1,116 @@
+# Chẩn đoán Google Ads FDE: có click, không có lead (2026-12-03)
+
+Phạm vi: chiến dịch Search "Lumi FDE - VN - Search" trỏ về `/vi/fde`
+(nhóm quảng cáo VI và EN), dữ liệu đến hết 1/12/2026 theo giờ Thái Bình
+Dương, là giờ báo cáo của Google Ads. Repo này public, nên tài liệu không
+ghi ID tài khoản, ID chiến dịch hay số tiền đã chi. Số liệu gốc nằm trong
+tài khoản Google Ads.
+
+## Kết luận ngắn
+
+Quảng cáo vẫn chạy, trang đích chạy và đo chuyển đổi được gắn đúng.
+Không có lead vì **người click không phải người mua**: chiến lược giá thầu
+"Tối đa hoá lượt nhấp" cộng với từ khoá đối sánh rộng kéo về người tìm công
+cụ AI miễn phí, học sinh và người tìm phần mềm chấm công. Họ gặp một form
+đặt lịch 7 câu bắt buộc, trong đó ô mô tả việc yêu cầu ít nhất 40 ký tự.
+Mẫu dữ liệu còn quá nhỏ để kết luận về tỷ lệ chuyển đổi: 13 click trong
+khoảng một ngày.
+
+## Những gì đã kiểm tra và không lỗi
+
+| Hạng mục | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| Trạng thái chiến dịch | Đủ điều kiện (Đang học), bắt đầu 1/12/2026; phần chẩn đoán báo Tài khoản, Quảng cáo, Mục tiêu đều đạt | Mục Campaign diagnostics trong Google Ads |
+| Quảng cáo | 2 quảng cáo RSA đủ điều kiện. Bản VI có 239 hiển thị, 13 click, CTR 5,44%. Bản EN có 5 hiển thị. Ad strength: VI "Kém", EN "Trung bình" | Trang Ads |
+| URL cuối | `https://runlumi.app/vi/fde` và `https://runlumi.app/fde` | Thuộc tính link của quảng cáo. Đường dẫn hiển thị `trien-khai-ai/doanh-nghiep` chỉ dùng để hiển thị, URL đó trả 404 nhưng không ảnh hưởng gì |
+| Thẻ Google Ads | `AW-16923080770` được cấu hình trên trang (`dataLayer` có `config`) | Kiểm tra trực tiếp trang đang chạy |
+| Sự kiện chuyển đổi | Đặt lịch thành công thì gửi `generate_lead` và `conversion` đến `FDE_ADS_BOOKED`. Bundle đang chạy khớp với `src/lib/fde/analytics.ts` | `fde-client` trên production, `src/scripts/fde-client.ts` |
+| Hành động chuyển đổi | "Lumi FDE - booked call", Đặt lịch hẹn, Chính, nguồn Website, "Manual event". Tạo ngày 1/12, đang "Đang chờ lượt chuyển đổi" | Goals → Conversions |
+| Giờ trống | `GET /api/fde/availability` trả về các khung giờ 4/12, 7/12, 8/12… | Gọi API trực tiếp |
+
+Chưa kiểm tra: chưa chạy một lượt đặt lịch thật từ đầu đến cuối trên
+production, vì làm vậy sẽ tạo lead giả trong CRM. Nên tự đặt một cuộc bằng
+hộp thư của mình (xem "Checks" trong [README.md](README.md)), rồi xem
+Google Ads có ghi nhận lượt chuyển đổi trong 24–48 giờ không.
+
+## Nguyên nhân, xếp theo mức ảnh hưởng
+
+1. **Giá thầu "Tối đa hoá lượt nhấp".** Google đi tìm click rẻ chứ không tìm
+   người sẽ đặt lịch. Hành động chuyển đổi mới tạo ngày 1/12, chưa có dữ
+   liệu nào, nên dù có đổi chiến lược thì Google cũng chưa có tín hiệu để
+   tối ưu theo lead.
+2. **Từ khoá rộng, chưa có danh sách loại trừ.** Cụm tìm kiếm thực tế (trích
+   từ báo cáo Searches) phần lớn không phải nhu cầu thuê đội kỹ sư AI:
+   - Người tìm đồ miễn phí hoặc học sinh: *ai miễn phí, hỏi ai miễn phí, ai làm
+     bài tập, ai ôn thi, ai học bài, ai viết văn, cách tạo video ai miễn phí,
+     trò chuyện với ai*.
+   - Người tìm phần mềm có sẵn: *app chấm công trên điện thoại miễn phí, bảng
+     chấm công, phần mềm chấm công online, misa, base vn, phần mềm hrm, phần mềm
+     quản lý dự án*.
+   - Người tìm việc: *tuyển tự động hóa, thực tập tự động hóa hà nội, kỹ sư ai*.
+   - Phù hợp hơn: *ai agent cho doanh nghiệp, ứng dụng ai trong doanh nghiệp,
+     setup ai agent, build ai agent, công cụ nào có thể dùng để tự động hóa quy
+     trình công việc*.
+   Từ khoá tốn nhiều nhất, "phần mềm trí tuệ nhân tạo", chiếm hơn một nửa chi
+   phí. Nó đang tạm dừng và vốn là ý định tìm phần mềm, không phải tìm người
+   triển khai.
+3. **Form nặng so với traffic lạnh.** Trước PR này người dùng phải chọn ngày
+   giờ, điền công ty, email, SĐT Việt Nam, mô tả việc **tối thiểu 40 ký tự**,
+   chọn số người dùng AI, chọn ngân sách và tick đồng ý. Server không ghi lại
+   các lượt gửi bị từ chối vì validate, nên hiện không đo được bao nhiêu người
+   đã bắt đầu điền rồi bỏ dở.
+4. **Mẫu nhỏ và thời điểm gắn thẻ.** 13 click là quá ít. Với dịch vụ B2B giá
+   trị cao, tỷ lệ 2–5% nghĩa là cần khoảng 20–50 click đúng đối tượng mới
+   có lead đầu tiên. Commit gắn thẻ chuyển đổi (`063de20`) lúc 21:21 ngày 1/12
+   giờ Việt Nam, nên các lượt đặt lịch trước giờ đó, nếu có, sẽ không được
+   ghi nhận.
+
+## Giải pháp
+
+### Trong PR này (code)
+
+- Hạ mức tối thiểu của ô "việc tốn công nhất" từ 40 xuống **15 ký tự**:
+  `TASK_LENGTH.min` trong `src/lib/fde/booking.ts`, `minlength` trong
+  `BookingForm.astro`, thông báo lỗi EN/VI trong `src/data/fde-form.ts`, hợp đồng
+  trong [README.md](README.md). Một câu như "Báo giá thủ công" đã đủ để biết
+  nên hỏi gì trong cuộc gọi. Placeholder và gợi ý vẫn khuyến khích viết đầy
+  đủ, việc kiểm tra kỹ diễn ra trong cuộc gọi, đúng nguyên tắc "Keep booking friction low;
+  qualify … in the call" trong mục "Conversion choices" của [README.md](README.md). Vẫn
+  giữ chặn link, danh sách từ spam và giới hạn tần suất.
+- Thêm test biên: 16 ký tự hợp lệ, 14 ký tự báo `short`.
+
+### Trong tài khoản Google Ads (làm tay, không có trong code)
+
+1. **Thêm từ khoá loại trừ** (đối sánh cụm từ) ở cấp chiến dịch: `miễn phí`,
+   `free`, `bài tập`, `ôn thi`, `học bài`, `học tập`, `viết văn`, `video`,
+   `trò chuyện`, `nói chuyện`, `chấm công`, `misa`, `base`, `hrm`, `tuyển`,
+   `thực tập`, `việc làm`, `tải`, `app`. Mỗi tuần xem lại báo cáo cụm tìm kiếm
+   và bổ sung.
+2. **Chuyển từ khoá sang đối sánh cụm từ hoặc chính xác**, xoay quanh ý định
+   thuê người triển khai: "triển khai ai cho doanh nghiệp", "thuê kỹ sư ai",
+   "ứng dụng ai trong doanh nghiệp", "tự động hoá quy trình doanh nghiệp",
+   "ai agent cho doanh nghiệp". Không chạy lại "phần mềm trí tuệ nhân tạo"
+   ở đối sánh rộng.
+3. **Giữ "Tối đa hoá lượt nhấp" nhưng đặt giới hạn CPC** cho đến khi có
+   khoảng 15–30 lượt đặt lịch được ghi nhận, sau đó chuyển sang "Tối đa hoá lượt
+   chuyển đổi". Không đổi chiến lược giữa chừng trong 4 ngày học còn lại nếu
+   không thật cần, vì mỗi lần đổi lớn lại bắt đầu học từ đầu.
+4. **Cải thiện quảng cáo VI** (Ad strength "Kém"): thêm tiêu đề có từ khoá đối
+   sánh, thêm sitelink lên ít nhất 6 (Google gợi ý), và nói rõ "cho doanh
+   nghiệp" ngay ở tiêu đề để lọc người tìm đồ miễn phí trước khi họ click.
+5. **Dọn mục tiêu chuyển đổi**: mục "Sign-up" đang báo *Misconfigured*, còn các
+   mục Downloads/Engagement của Locuno đang là Primary trong mục tiêu mặc định
+   của tài khoản. Hãy đặt chiến dịch FDE chỉ dùng mục tiêu "Book appointment"
+   (Campaign settings → Goals) để Google không tối ưu theo hành động khác.
+
+## Cách đo sau khi áp dụng
+
+- Sau 7 ngày: tỷ lệ cụm tìm kiếm phù hợp (tự gắn nhãn trong báo cáo Searches),
+  số lượt đặt lịch trong CRM (Dự án: Lumi FDE) so với lượt chuyển đổi trên
+  Google Ads. Hai số này phải khớp.
+- Nếu vẫn 0 lead sau khoảng 50 click đúng đối tượng: đề xuất tiếp theo là
+  thêm lối vào nhẹ (chỉ để lại SĐT/Zalo để đội gọi lại) và một hành động
+  chuyển đổi riêng cho nó. Việc này cần một PR riêng vì phải thêm bảng và
+  luồng CRM.
+- Có thể thêm ghi log ẩn danh cho các lượt gửi bị từ chối (chỉ mã lỗi theo
+  trường, không ghi dữ liệu người dùng) để biết người ta bỏ cuộc ở đâu.

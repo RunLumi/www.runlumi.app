@@ -32,7 +32,7 @@ const en = {
   errors: {
     required: "Please fill this in.", choose: "Please choose one.", invalid: "That email address isn't in a valid format.",
     phone: "That phone number isn't right. Enter a 10-digit Vietnamese number starting with 0 or +84.",
-    short: "Please say a little more (at least 40 characters) so the call can go straight to the point.", long: "Please keep it under 800 characters.",
+    short: "Please say a little more (at least 15 characters) so the call can go straight to the point.", long: "Please keep it under 800 characters.",
     url: "Please don't include links.", company_short: "Enter at least 2 characters.", company_long: "Please keep it under 120 characters.",
     slot: "Pick a time.", unavailable: "That time isn't offered. Pick another.",
     taken: "Someone has just booked this time. Please pick another.", consent: "Please tick the box so we can arrange the call.",
@@ -96,7 +96,7 @@ const vi: typeof en = {
   errors: {
     required: "Vui lòng điền mục này.", choose: "Anh/chị vui lòng chọn một mục.", invalid: "Email chưa đúng định dạng.",
     phone: "Số điện thoại chưa đúng. Anh/chị nhập số Việt Nam 10 chữ số, bắt đầu bằng 0 hoặc +84.",
-    short: "Anh/chị mô tả thêm một chút (tối thiểu 40 ký tự) để buổi trao đổi đi thẳng vào việc.", long: "Anh/chị vui lòng viết gọn dưới 800 ký tự.",
+    short: "Anh/chị mô tả thêm một chút (tối thiểu 15 ký tự) để buổi trao đổi đi thẳng vào việc.", long: "Anh/chị vui lòng viết gọn dưới 800 ký tự.",
     url: "Vui lòng không chèn đường link.", company_short: "Tên công ty cần ít nhất 2 ký tự.", company_long: "Tên công ty tối đa 120 ký tự.",
     slot: "Anh/chị vui lòng chọn giờ.", unavailable: "Giờ này không mở đặt lịch. Anh/chị vui lòng chọn giờ khác.",
     taken: "Giờ này vừa có người đặt. Anh/chị chọn giờ khác giúp.", consent: "Vui lòng đánh dấu ô đồng ý để chúng tôi sắp xếp buổi trao đổi.",

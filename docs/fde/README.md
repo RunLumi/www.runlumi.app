@@ -22,7 +22,7 @@ below and is deliberately not on the page.
   testing on real cases before launch (evals) and no lock-in to one AI model.
 - **Booking form (owner spec 2026-12-01):** seven required answers: time,
   company, work email, Vietnamese phone/Zalo, the most effortful repetitive
-  task (40–800 characters, no links), staff expected to use AI and the rough
+  task (15–800 characters, no links; lowered from 40 on 2026-12-03, see [ADS-DIAGNOSIS-2026-12-03.md](ADS-DIAGNOSIS-2026-12-03.md)), staff expected to use AI and the rough
   monthly AI budget (both non-binding estimates, labelled so on the form),
   plus consent. The budget and headcount help the team prioritise; they are
   not Lumi prices and never decide on their own. This supersedes the earlier

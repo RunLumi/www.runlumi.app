@@ -46,7 +46,7 @@ export const MAX_ACTIVE_PER_PHONE = 1;
 /** Site-wide bookings per hour: a flood from rotating addresses stops here. */
 export const MAX_PER_HOUR = 8;
 export const COMPANY_LENGTH = { min: 2, max: 120 } as const;
-export const TASK_LENGTH = { min: 40, max: 800 } as const;
+export const TASK_LENGTH = { min: 15, max: 800 } as const;
 /** Topics of the spam this form gets elsewhere; a match is refused with the generic error. */
 const SPAM_WORDS = /\b(?:seo|backlinks?|casino|crypto)\b|cá cược|vay tiền/i;
 

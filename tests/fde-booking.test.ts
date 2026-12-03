@@ -122,6 +122,8 @@ test("form: seven required answers, Vietnamese phone, task length, no links, con
   assert.deepEqual(errorsOf({ company: "abc.xyz/landing" }), { company: "url" });
   assert.deepEqual(errorsOf({ company: "A" }), { company: "company_short" });
   assert.deepEqual(errorsOf({ task: "x".repeat(801) }), { task: "long" });
+  assert.deepEqual(errorsOf({ task: "Báo giá thủ công" }), {}, "a short real task (15+ characters) is enough for cold search visitors");
+  assert.deepEqual(errorsOf({ task: "Báo giá thủ cô" }), { task: "short" }, "under 15 characters is still too short");
   assert.deepEqual(errorsOf({ phone: "" }), { phone: "required" });
   assert.deepEqual(errorsOf({ budget: "999" }), { budget: "required" }, "only the listed options");
   assert.deepEqual(errorsOf({ task: `${TASK} Dịch vụ SEO backlink giá rẻ` }), { form: "rate_limited" }, "spam topics get the generic message");
