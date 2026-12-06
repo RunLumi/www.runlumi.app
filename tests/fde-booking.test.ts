@@ -530,3 +530,11 @@ test("funnel: field names and error codes only, never what was typed; no gtag, n
   assert.equal(reportFdeFunnel(FDE_FUNNEL_EVENTS.view, "en", {}, {}), false);
   assert.equal(reportFdeFunnel(FDE_FUNNEL_EVENTS.view, "en", {}, { gtag: () => { throw new Error("blocked"); } }), false);
 });
+
+test("qualify: the country code written +84, 84 or 0084, with or without the 0, and full-width digits", () => {
+  for (const raw of ["84912345678", "0084 912 345 678", "+84 0912 345 678", "+84 (0) 912 345 678", "840912345678", "０９１２３４５６７８", "0912–345–678"]) {
+    assert.equal(vnPhoneE164(raw), "+84912345678", raw);
+  }
+  assert.equal(vnPhoneE164("0841234567"), "+84841234567", "a national 084 number is not read as a country code");
+  for (const raw of ["8491234567", "849123456789", "+8412345678", "84"]) assert.equal(vnPhoneE164(raw), null, raw);
+});

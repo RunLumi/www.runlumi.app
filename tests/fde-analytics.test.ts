@@ -31,3 +31,31 @@ test("the no-JavaScript confirmation and the FDE shell use the same Ads IDs", ()
   assert.match(book, /FDE_ADS_BOOKED/);
   assert.match(shell, /FDE_ADS_TAG/);
 });
+
+test("analytics only loads on the live host; test hosts keep events in dataLayer", () => {
+  const layout = readFileSync("src/layouts/BaseLayout.astro", "utf8");
+  assert.ok(layout.includes("window.__lumiLiveAnalytics = /^(www\\.)?runlumi\\.app$/.test(location.hostname);"));
+  assert.match(layout, /ga-disable-G-V8Y0WNBFML/);
+  assert.match(layout, /ga-disable-AW-16923080770/);
+  assert.doesNotMatch(layout, /<script async src="https:\/\/www\.googletagmanager\.com/, "gtag.js is only inserted after the host check");
+  const live = /^(www\.)?runlumi\.app$/;
+  for (const host of ["runlumi.app", "www.runlumi.app"]) assert.ok(live.test(host), host);
+  for (const host of ["localhost", "127.0.0.1", "staging.runlumi.app", "runlumi.app.evil.test", "x.workers.dev"]) assert.ok(!live.test(host), host);
+});
+
+test("form rules: the browser and the server share one check", async () => {
+  const { fieldErrors } = await import("../src/lib/fde/form-rules.ts");
+  const ok = { company: "Toàn Tâm", email: "lan@example.test", phone: "84912345678", task: "x".repeat(15), headcount: "6-20", budget: "20-50", consent: true };
+  assert.deepEqual(fieldErrors(ok), {});
+  assert.deepEqual(fieldErrors({ ...ok, task: "x".repeat(14), phone: "12", headcount: "nope", consent: false }), { task: "short", phone: "invalid", headcount: "required", consent: "required" });
+  const client = readFileSync("src/scripts/fde-client.ts", "utf8");
+  const server = readFileSync("src/lib/fde/booking.ts", "utf8");
+  assert.match(client, /fieldErrors\(readValues\(form\)\)/);
+  assert.match(server, /fieldErrors\(\{/);
+});
+
+test("refusal codes keep an HTTP status and the error source", async () => {
+  const { errorFieldsParam } = await import("../src/lib/fde/analytics.ts");
+  assert.equal(errorFieldsParam({ form: "http_403" }), "form:http_403");
+  assert.equal(errorFieldsParam({ task: "short", phone: "invalid" }), "phone:invalid,task:short");
+});
