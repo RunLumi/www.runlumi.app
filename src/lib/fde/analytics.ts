@@ -44,7 +44,7 @@ export function reportFdeLead(lang: FdeLocale, formPath: FdeFormPath, target: { 
 // Why visitors leave the booking form (owner, 2026-12-03). Each event carries
 // only field names, counts and the server's error codes, never what was typed.
 // In GA4, register `field_name`, `error_fields`, `last_field`,
-// `filled_fields` and `filled_count` as event-scoped custom dimensions or
+// `filled_fields`, `error_source` and `filled_count` as event-scoped custom dimensions or
 // metrics to break the events down in reports.
 
 /** The form fields the funnel names, in form order. Anything else (honeypot, locale) is never reported. */
@@ -60,7 +60,7 @@ export const FDE_FUNNEL_EVENTS = {
   field: "fde_form_field",
   /** The submit button was pressed. */
   submit: "fde_form_submit",
-  /** The server refused the submission; `error_fields` lists `field:code`. */
+  /** The submission was refused; `error_fields` lists `field:code`, `error_source` says by what (client, server, http, network). */
   error: "fde_form_error",
   /** The page was left after starting the form and before a successful submission. */
   abandon: "fde_form_abandon",
@@ -72,7 +72,7 @@ export const isFunnelField = (name: string): name is FdeFunnelField => (FDE_FUNN
 export function errorFieldsParam(errors: Readonly<Record<string, string>>): string {
   const order = [...FDE_FUNNEL_FIELDS, "slot", "form"];
   return Object.entries(errors)
-    .filter(([field, code]) => order.includes(field) && /^[a-z_]{1,40}$/.test(code))
+    .filter(([field, code]) => order.includes(field) && /^[a-z0-9_]{1,40}$/.test(code))
     .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
     .map(([field, code]) => `${field}:${code}`)
     .join(",");

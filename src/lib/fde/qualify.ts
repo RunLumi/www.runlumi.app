@@ -46,11 +46,16 @@ export const emailKindLabels: Labels<EmailKind> = {
 
 /**
  * A Vietnamese phone number in E.164 (+84 and 9 digits), or null.
- * Accepts 0xxxxxxxxx or +84xxxxxxxxx with spaces, dots, dashes or brackets.
+ * Accepts 0xxxxxxxxx, +84xxxxxxxxx, 84xxxxxxxxx, 0084xxxxxxxxx and +84 0xxxxxxxxx,
+ * with spaces, dots, dashes or brackets.
  */
 export function vnPhoneE164(raw: string): string | null {
-  const compact = raw.replace(/[\s.()-]/g, "");
-  const national = /^\+84\d{9}$/.test(compact) ? `0${compact.slice(3)}` : compact;
+  // Full-width digits (some Vietnamese keyboards) count as digits; the country
+  // code may be written +84, 84 or 0084, with or without the leading 0 after it.
+  const compact = raw.replace(/[\uFF10-\uFF19]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xFF10 + 48)).replace(/[\s.()\-\u2010-\u2015]/g, "");
+  const country = /^(?:\+|00)?84(?=0?\d{9}$)/.exec(compact);
+  const rest = country ? compact.slice(country[0].length) : compact;
+  const national = country && rest.length === 9 ? `0${rest}` : rest;
   return /^0\d{9}$/.test(national) ? `+84${national.slice(1)}` : null;
 }
 

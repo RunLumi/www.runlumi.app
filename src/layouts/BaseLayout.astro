@@ -35,17 +35,32 @@ const hasAlternates = Boolean(alternateEnPath && alternateViPath);
     {noIndex && <meta name="robots" content="noindex, nofollow" />}
     {!noIndex && image && <meta name="robots" content="max-image-preview:large" />}
     <!-- Google Analytics -->
-    {!deferAnalytics && <script async src="https://www.googletagmanager.com/gtag/js?id=G-V8Y0WNBFML"></script>}
+    {/* Analytics and Ads only count the live site: on localhost, 127.0.0.1 or a preview host the
+        events stay in window.dataLayer (handy for testing) and gtag.js is never loaded, so test
+        submissions no longer show up as leads that the CRM never received (2026-12-06). */}
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag() { window.dataLayer.push(arguments); }
+      window.__lumiLiveAnalytics = /^(www\.)?runlumi\.app$/.test(location.hostname);
+      if (!window.__lumiLiveAnalytics) { window["ga-disable-G-V8Y0WNBFML"] = true; window["ga-disable-AW-16923080770"] = true; }
       gtag("js", new Date());
       gtag("config", "G-V8Y0WNBFML");
     </script>
+    {!deferAnalytics && (
+      <script is:inline>
+        if (window.__lumiLiveAnalytics) {
+          var tag = document.createElement("script");
+          tag.async = true;
+          tag.src = "https://www.googletagmanager.com/gtag/js?id=G-V8Y0WNBFML";
+          document.head.appendChild(tag);
+        }
+      </script>
+    )}
     {deferAnalytics && (
       <script is:inline>
         // Load the analytics library once the page is idle, so it never delays the first paint.
         (function () {
+          if (!window.__lumiLiveAnalytics) return;
           var load = function () {
             var tag = document.createElement("script");
             tag.async = true;

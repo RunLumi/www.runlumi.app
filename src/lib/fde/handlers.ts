@@ -30,6 +30,12 @@ export function errorCopy(lang: Lang, errors: FieldErrors): Record<string, strin
   return out;
 }
 
+/** One log line per refused form, error codes only (never what was typed), for Workers observability. */
+function logRefusal(errors: FieldErrors): void {
+  const codes = Object.entries(errors).filter(([, code]) => code).map(([field, code]) => `${field}:${code}`).sort().join(",");
+  console.warn("fde_booking_refused", codes); // !# policy: console
+}
+
 export type BookOutcome =
   | { kind: "response"; response: Response }
   | { kind: "form"; status: number; values: Partial<BookingInput>; errors: FieldErrors }
@@ -45,6 +51,7 @@ export async function handleBook(request: Request, lang: Lang): Promise<BookOutc
   const asJson = wantsJson(request);
   const formLang: Lang = form.get("locale") === "vi" ? "vi" : form.get("locale") === "en" ? "en" : lang;
   if (!parsed.ok) {
+    logRefusal(parsed.errors);
     return asJson ? { kind: "response", response: json(422, { ok: false, errors: parsed.errors, copy: errorCopy(formLang, parsed.errors) }) }
       : { kind: "form", status: 422, values: parsed.values, errors: parsed.errors };
   }
@@ -60,6 +67,7 @@ export async function handleBook(request: Request, lang: Lang): Promise<BookOutc
       : { kind: "form", status: 503, values: parsed.input, errors };
   }
   if (!result.ok) {
+    logRefusal(result.errors);
     return asJson ? { kind: "response", response: json(result.status, { ok: false, errors: result.errors, copy: errorCopy(formLang, result.errors) }) }
       : { kind: "form", status: result.status, values: parsed.input, errors: result.errors };
   }

@@ -31,7 +31,8 @@ import { FDE_OFFER_KEY, FDE_PLAYBOOK_KEY } from "../crm/fde-product";
 import { currentLeadProcess } from "../crm/leads";
 import { phoneSuppressed } from "../crm/records";
 import { type BookingMail, composeMail, deliver, manageUrl, meetingLink } from "./mail";
-import { BUDGETS, type Budget, HEADCOUNTS, type Headcount, budgetLabels, containsUrl, emailKind, emailKindLabels, headcountLabels, vnPhoneE164 } from "./qualify";
+import { BUDGETS, type Budget, HEADCOUNTS, type Headcount, budgetLabels, emailKind, emailKindLabels, headcountLabels, vnPhoneE164 } from "./qualify";
+import { fieldErrors } from "./form-rules";
 import { type Slot, candidateSlots, formatSlot, offeredSlot, vnInstant, vnParts } from "./slots";
 
 /** Consent text version: 2026-12-03 says the team contacts the person to agree the time. */
@@ -57,8 +58,7 @@ export const MAX_ACTIVE_PER_EMAIL = 1;
 export const MAX_ACTIVE_PER_PHONE = 1;
 /** Site-wide bookings per hour: a flood from rotating addresses stops here. */
 export const MAX_PER_HOUR = 8;
-export const COMPANY_LENGTH = { min: 2, max: 120 } as const;
-export const TASK_LENGTH = { min: 15, max: 800 } as const;
+export { COMPANY_LENGTH, TASK_LENGTH } from "./form-rules";
 /** Topics of the spam this form gets elsewhere; a match is refused with the generic error. */
 const SPAM_WORDS = /\b(?:seo|backlinks?|casino|crypto)\b|cá cược|vay tiền/i;
 
@@ -77,7 +77,6 @@ export type FieldErrors = Partial<Record<keyof BookingInput | "consent" | "form"
 export type Parsed = { ok: true; input: BookingInput } | { ok: false; errors: FieldErrors; values: Partial<BookingInput> };
 
 /** ASCII addresses only: they are written into calendar and mail headers. */
-const emailPattern = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63})+$/;
 const clean = (value: FormDataEntryValue | null, max: number) => typeof value === "string" ? value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max) : "";
 const oneLine = (value: string) => value.replace(/\s+/g, " ").trim();
 const pick = <T extends string>(allowed: readonly T[], value: string): T | "" => (allowed as readonly string[]).includes(value) ? value as T : "";
@@ -102,21 +101,10 @@ export function parseBooking(form: FormData): Parsed {
   const task = values.task!;
   if (clean(form.get("website"), 200)) errors.form = "spam";
   else if (SPAM_WORDS.test(`${company} ${task}`)) errors.form = "rate_limited";
-  if (!company) errors.company = "required";
-  else if (containsUrl(company)) errors.company = "url";
-  else if (company.length < COMPANY_LENGTH.min) errors.company = "company_short";
-  else if (company.length > COMPANY_LENGTH.max) errors.company = "company_long";
-  if (!values.email) errors.email = "required";
-  else if (!emailPattern.test(values.email)) errors.email = "invalid";
-  if (!values.phone) errors.phone = "required";
-  else if (!vnPhoneE164(values.phone)) errors.phone = "invalid";
-  if (!task) errors.task = "required";
-  else if (containsUrl(task)) errors.task = "url";
-  else if (task.length < TASK_LENGTH.min) errors.task = "short";
-  else if (task.length > TASK_LENGTH.max) errors.task = "long";
-  if (!values.headcount) errors.headcount = "required";
-  if (!values.budget) errors.budget = "required";
-  if (form.get("consent") !== "yes") errors.consent = "required";
+  Object.assign(errors, fieldErrors({
+    company, email: values.email!, phone: values.phone!, task,
+    headcount: values.headcount!, budget: values.budget!, consent: form.get("consent") === "yes",
+  }));
   return Object.keys(errors).length ? { ok: false, errors, values } : { ok: true, input: values as BookingInput };
 }
 

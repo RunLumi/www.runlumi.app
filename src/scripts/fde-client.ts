@@ -5,6 +5,8 @@
 // removed on 2026-12-03: the CRM team agrees the time by phone or Zalo.
 import { FDE_FUNNEL_EVENTS, type FdeFunnelField, errorFieldsParam, isFunnelField, reportFdeFunnel, reportFdeLead } from "../lib/fde/analytics";
 import type { FdeLocale } from "../data/fde";
+import { type FieldValues, fieldErrors } from "../lib/fde/form-rules";
+import { fieldMessage } from "../lib/fde/messages";
 
 interface BookJson { ok: boolean; email?: string; errors?: Record<string, string>; copy?: Record<string, string> }
 
@@ -57,7 +59,7 @@ function showResult(form: HTMLFormElement, data: BookJson) {
  * errors, and leaving the page after starting without a successful
  * submission (with the last field touched). Field names and error codes only.
  */
-function trackFunnel(form: HTMLFormElement, lang: FdeLocale): { submitted: () => void; refused: (errors: Record<string, string>) => void; done: () => void } {
+function trackFunnel(form: HTMLFormElement, lang: FdeLocale): { submitted: () => void; refused: (errors: Record<string, string>, source: ErrorSource) => void; done: () => void } {
   const filled = new Set<FdeFunnelField>();
   let started = false;
   let finished = false;
@@ -91,8 +93,25 @@ function trackFunnel(form: HTMLFormElement, lang: FdeLocale): { submitted: () =>
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") leave(); });
   return {
     submitted: () => reportFdeFunnel(FDE_FUNNEL_EVENTS.submit, lang, filledParams()),
-    refused: (errors) => reportFdeFunnel(FDE_FUNNEL_EVENTS.error, lang, { error_fields: errorFieldsParam(errors), error_count: Object.keys(errors).length }),
+    refused: (errors, source) => reportFdeFunnel(FDE_FUNNEL_EVENTS.error, lang, { error_fields: errorFieldsParam(errors), error_count: Object.keys(errors).length, error_source: source }),
     done: () => { finished = true; },
+  };
+}
+
+/**
+ * Where a refusal came from: the page's own check before sending ("client"),
+ * the server's answer ("server"), an answer that was not the form's JSON
+ * ("http", e.g. a proxy or firewall page) or no answer at all ("network").
+ */
+type ErrorSource = "client" | "server" | "http" | "network";
+
+/** The answers as the server reads them (src/lib/fde/booking.ts parseBooking): trimmed, spaces collapsed. */
+function readValues(form: HTMLFormElement): FieldValues {
+  const data = new FormData(form);
+  const text = (name: string, max: number) => String(data.get(name) ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max);
+  return {
+    company: text("company", 200).replace(/\s+/g, " ").trim(), email: text("email", 254).toLowerCase(), phone: text("phone", 40),
+    task: text("task", 1000), headcount: text("headcount", 20), budget: text("budget", 20), consent: data.get("consent") === "yes",
   };
 }
 
@@ -102,21 +121,54 @@ export function initBookingForms(): void {
     const funnel = trackFunnel(form, lang);
     const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
     const idle = submit.textContent ?? "";
+    const strings = JSON.parse(form.dataset.errors ?? "{}") as Record<string, string>;
+    const messages = (errors: Record<string, string>) => {
+      const copy: Record<string, string> = {};
+      for (const [field, code] of Object.entries(errors)) copy[field] = fieldMessage(strings, field, code);
+      copy.summary = strings.summary ?? "";
+      return copy;
+    };
+    let attempted = false;
+    // After a refused attempt, a field's message goes away as soon as its answer is fixed.
+    const recheck = (event: Event) => {
+      if (!attempted || !(event.target instanceof HTMLElement)) return;
+      const name = event.target.getAttribute("name") ?? "";
+      const node = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      if (!node || node.hidden) return;
+      if (!(fieldErrors(readValues(form)) as Record<string, string>)[name]) {
+        node.hidden = true;
+        event.target.removeAttribute("aria-invalid");
+        if (!form.querySelector("[data-error-for]:not([hidden])")) { const alert = form.querySelector<HTMLElement>("[data-form-alert]"); if (alert) alert.hidden = true; }
+      }
+    };
+    form.addEventListener("input", recheck);
+    form.addEventListener("change", recheck);
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       funnel.submitted();
+      attempted = true;
+      const local = fieldErrors(readValues(form)) as Record<string, string>;
+      if (Object.keys(local).length) { funnel.refused(local, "client"); showErrors(form, local, messages(local)); return; }
       submit.disabled = true;
       submit.textContent = submit.dataset.busy ?? idle;
       try {
-        const response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
-        const data = await response.json() as BookJson;
+        let response: Response;
+        try {
+          response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" }, credentials: "same-origin" });
+        } catch {
+          funnel.refused({ form: "network" }, "network");
+          showErrors(form, {}, { form: strings.server ?? "" });
+          return;
+        }
+        const data = (response.headers.get("content-type") ?? "").includes("application/json") ? await response.json().catch(() => null) as BookJson | null : null;
+        if (!data) {
+          funnel.refused({ form: `http_${response.status}` }, "http");
+          showErrors(form, {}, { form: strings.server ?? "" });
+          return;
+        }
         if (data.ok) { funnel.done(); showResult(form, data); reportFdeLead(lang, "in_page"); return; }
-        funnel.refused(data.errors ?? {});
+        funnel.refused(data.errors ?? {}, "server");
         showErrors(form, data.errors ?? {}, data.copy ?? {});
-      } catch {
-        funnel.refused({ form: "network" });
-        const copy = JSON.parse(form.dataset.errors ?? "{}") as Record<string, string>;
-        showErrors(form, {}, { form: copy.server ?? "" });
       } finally {
         if (form.isConnected) { submit.disabled = false; submit.textContent = idle; }
       }
