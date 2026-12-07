@@ -36,7 +36,7 @@ function form(fields: Record<string, string>): FormData {
   return data;
 }
 const TASK = "Mỗi tháng khoảng 300 email hỏi giá; nhân viên đối chiếu Excel và ERP rồi gõ lại báo giá.";
-const valid = (slot: string, extra: Record<string, string> = {}) => form({ email: "Lan@Example.test", company: "Công ty TNHH Toàn Tâm", phone: "0912 345 678", task: TASK, headcount: "6-20", budget: "20-50", locale: "vi", consent: "yes", slot, ...extra });
+const valid = (slot: string, extra: Record<string, string> = {}) => form({ service: "ai_workflow", email: "Lan@Example.test", company: "Công ty TNHH Toàn Tâm", phone: "0912 345 678", task: TASK, headcount: "6-20", budget: "20-50", locale: "vi", consent: "yes", slot, ...extra });
 /** A different person: their own email and phone. */
 const someone = (n: number) => ({ email: `p${n}@example.test`, phone: `0900 000 ${String(n).padStart(3, "0")}` });
 
@@ -108,12 +108,15 @@ test("email: greeting drops links, meeting link must be https, errors say whethe
 
 // ---------------------------------------------------------------- form
 
-test("form: six required answers (no time since 2026-12-03), Vietnamese phone, task length, no links, consent; a legacy date + time is still read", () => {
+test("form: short form (2026-12-07) requires service, Vietnamese phone, company and consent; optional answers are still checked; a legacy date + time is still read", () => {
   const bad = parseBooking(form({ email: "not-an-email", task: "short", phone: "12" }));
   assert.equal(bad.ok, false);
   if (!bad.ok) {
-    assert.deepEqual({ ...bad.errors }, { company: "required", email: "invalid", phone: "invalid", task: "short", headcount: "required", budget: "required", consent: "required" });
+    assert.deepEqual({ ...bad.errors }, { service: "required", phone: "invalid", company: "required", email: "invalid", consent: "required" });
   }
+  const minimal = parseBooking(form({ service: "erp", phone: "0912 345 678", company: "Công ty TNHH Toàn Tâm", locale: "vi", consent: "yes" }));
+  assert.ok(minimal.ok && minimal.input.service === "erp" && minimal.input.email === "" && minimal.input.task === "" && minimal.input.headcount === "", "email, note, headcount and budget are optional");
+  assert.equal(parseBooking(form({ service: "seo", phone: "0912 345 678", company: "Toàn Tâm", consent: "yes" })).ok, false, "only the listed services");
   const ok = parseBooking(valid("2026-12-02T02:00:00.000Z"));
   assert.ok(ok.ok && ok.input.headcount === "6-20" && ok.input.budget === "20-50");
   const noTime = parseBooking(valid(""));
@@ -125,10 +128,10 @@ test("form: six required answers (no time since 2026-12-03), Vietnamese phone, t
   assert.deepEqual(errorsOf({ company: "abc.xyz/landing" }), { company: "url" });
   assert.deepEqual(errorsOf({ company: "A" }), { company: "company_short" });
   assert.deepEqual(errorsOf({ task: "x".repeat(801) }), { task: "long" });
-  assert.deepEqual(errorsOf({ task: "Báo giá thủ công" }), {}, "a short real task (15+ characters) is enough for cold search visitors");
-  assert.deepEqual(errorsOf({ task: "Báo giá thủ cô" }), { task: "short" }, "under 15 characters is still too short");
+  assert.deepEqual(errorsOf({ task: "ERP" }), {}, "the note has no minimum length any more");
   assert.deepEqual(errorsOf({ phone: "" }), { phone: "required" });
-  assert.deepEqual(errorsOf({ budget: "999" }), { budget: "required" }, "only the listed options");
+  const odd = parseBooking(valid("", { budget: "999" }));
+  assert.ok(odd.ok && odd.input.budget === "", "an unlisted budget is dropped, not stored");
   assert.deepEqual(errorsOf({ task: `${TASK} Dịch vụ SEO backlink giá rẻ` }), { form: "rate_limited" }, "spam topics get the generic message");
   const noJs = parseBooking(valid("", { date: "2026-12-02", time: "09:00" }));
   assert.ok(noJs.ok && noJs.input.slot === "2026-12-02T02:00:00.000Z");
@@ -477,10 +480,12 @@ test("call request: one transaction creates the lead, enquiry, Lark event and re
   assert.match(String(lead.source_detail), /chờ hẹn giờ/);
   assert.match(String(lead.consent_evidence), /consent text fde-2026-12-03/);
   assert.match(String(lead.need), /Số nhân viên dự kiến dùng AI: 6–20/);
+  assert.match(String(lead.need), /Dịch vụ quan tâm: AI workflow tự động hóa quy trình/);
   const event = db.raw.prepare("SELECT kind, body FROM crm_events WHERE lead_id = ?").get(lead.id as string) as { kind: string; body: string };
   assert.equal(event.kind, "lead_inbound");
   const body = JSON.parse(event.body);
   assert.equal(body.schedule, "callback");
+  assert.equal(body.service, "ai_workflow");
   assert.equal(body.meeting_at, undefined);
   const inbound = db.raw.prepare("SELECT source, lead_id, payload FROM crm_inbound").get() as Record<string, string>;
   assert.deepEqual([inbound.source, inbound.lead_id], ["runlumi.app/fde", lead.id]);
@@ -504,6 +509,24 @@ test("call request: one open request per email or phone for a week", async () =>
   assert.deepEqual(await ask({ phone: "0900 111 222" }), { ok: false, status: 409, errors: { form: "already_requested" } }, "same email");
   assert.ok((await ask(someone(1))).ok, "someone else");
   assert.ok((await ask({}, new Date(NOW.getTime() + 8 * 86_400_000))).ok, "a week later it is a new request");
+});
+
+test("call request: the short form (no email) creates the lead; requests without email are matched by phone only", async () => {
+  const db = sqliteD1("jobs");
+  const ask = async (phone: string) => {
+    const parsed = parseBooking(form({ service: "ecommerce", phone, company: "Shop Hoa Mai", locale: "vi", consent: "yes" }));
+    assert.ok(parsed.ok);
+    return requestCall({ db, now: NOW }, parsed.input);
+  };
+  const first = await ask("0912 345 678");
+  assert.ok(first.ok);
+  const lead = db.raw.prepare("SELECT email, need FROM crm_lead_records").get() as Record<string, string>;
+  assert.equal(lead.email, "");
+  assert.match(lead.need, /Dịch vụ quan tâm: Website thương mại điện tử/);
+  assert.match(lead.need, /Email: khách không để lại/);
+  assert.doesNotMatch(lead.need, /Ngân sách|Số nhân viên/, "unanswered optional questions are left out");
+  assert.ok((await ask("0900 111 222")).ok, "two people without email are not the same request");
+  assert.deepEqual(await ask("0912 345 678"), { ok: false, status: 409, errors: { form: "already_requested" } }, "same phone");
 });
 
 test("call request: per connection 3 an hour and 10 a Vietnam day; site-wide per hour", async () => {

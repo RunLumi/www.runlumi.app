@@ -66,7 +66,7 @@ function trackFunnel(form: HTMLFormElement, lang: FdeLocale): { submitted: () =>
   let last = "";
   const filledParams = () => ({ filled_fields: [...filled].join(","), filled_count: filled.size });
   const nameOf = (target: EventTarget | null) => (target instanceof HTMLElement ? target.getAttribute("name") ?? "" : "");
-  const hasValue = (field: Element) => field instanceof HTMLInputElement && field.type === "checkbox" ? field.checked : (field as HTMLInputElement).value.trim() !== "";
+  const hasValue = (field: Element) => field instanceof HTMLInputElement && (field.type === "checkbox" || field.type === "radio") ? field.checked : (field as HTMLInputElement).value.trim() !== "";
   const start = () => { if (started) return; started = true; reportFdeFunnel(FDE_FUNNEL_EVENTS.start, lang); };
   const note = (event: Event) => {
     const name = nameOf(event.target);
@@ -110,7 +110,7 @@ function readValues(form: HTMLFormElement): FieldValues {
   const data = new FormData(form);
   const text = (name: string, max: number) => String(data.get(name) ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max);
   return {
-    company: text("company", 200).replace(/\s+/g, " ").trim(), email: text("email", 254).toLowerCase(), phone: text("phone", 40),
+    service: text("service", 20), company: text("company", 200).replace(/\s+/g, " ").trim(), email: text("email", 254).toLowerCase(), phone: text("phone", 40),
     task: text("task", 1000), headcount: text("headcount", 20), budget: text("budget", 20), consent: data.get("consent") === "yes",
   };
 }
@@ -137,7 +137,7 @@ export function initBookingForms(): void {
       if (!node || node.hidden) return;
       if (!(fieldErrors(readValues(form)) as Record<string, string>)[name]) {
         node.hidden = true;
-        event.target.removeAttribute("aria-invalid");
+        form.querySelectorAll(`[name="${name}"]`).forEach((field) => field.removeAttribute("aria-invalid"));
         if (!form.querySelector("[data-error-for]:not([hidden])")) { const alert = form.querySelector<HTMLElement>("[data-form-alert]"); if (alert) alert.hidden = true; }
       }
     };
@@ -242,6 +242,27 @@ export function initFocusScroll(): void {
   const root = document.documentElement;
   window.addEventListener("keydown", (event) => { if (event.key === "Tab") root.style.scrollBehavior = "auto"; }, { capture: true });
   window.addEventListener("pointerdown", () => root.style.removeProperty("scroll-behavior"), { capture: true, passive: true });
+}
+
+/**
+ * "Ask about this" on a service card: the link still jumps to the form (#book);
+ * with JavaScript it also ticks that service, so the person only adds a number.
+ */
+export function initServicePick(): void {
+  document.querySelectorAll<HTMLAnchorElement>("[data-pick-service]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const radio = document.querySelector<HTMLInputElement>(`#book input[name="service"][value="${link.dataset.pickService}"]`);
+      if (!radio) return;
+      // No change event: picking from a card is not "starting the form" in the funnel.
+      radio.checked = true;
+      const form = radio.form;
+      const note = form?.querySelector<HTMLElement>('[data-error-for="service"]');
+      if (!form || !note || note.hidden) return;
+      note.hidden = true;
+      form.querySelectorAll('[name="service"]').forEach((field) => field.removeAttribute("aria-invalid"));
+      if (!form.querySelector("[data-error-for]:not([hidden])")) { const alert = form.querySelector<HTMLElement>("[data-form-alert]"); if (alert) alert.hidden = true; }
+    });
+  });
 }
 
 /**

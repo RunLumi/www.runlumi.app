@@ -5,6 +5,7 @@ export function fieldMessage(e: Record<string, string>, field: string, code: str
   if (field === "email" && code === "invalid") return e.invalid;
   if (field === "phone" && code === "invalid") return e.phone;
   if (field === "consent") return e.consent;
+  if (field === "service") return e.service ?? e.choose;
   if (field === "headcount" || field === "budget") return e.choose;
   if (field === "slot") return code === "required" ? e.slot : code === "taken" ? e.taken : e.unavailable;
   if (field === "form") return e[code] ?? e.server;

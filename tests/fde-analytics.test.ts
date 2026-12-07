@@ -45,9 +45,9 @@ test("analytics only loads on the live host; test hosts keep events in dataLayer
 
 test("form rules: the browser and the server share one check", async () => {
   const { fieldErrors } = await import("../src/lib/fde/form-rules.ts");
-  const ok = { company: "Toàn Tâm", email: "lan@example.test", phone: "84912345678", task: "x".repeat(15), headcount: "6-20", budget: "20-50", consent: true };
-  assert.deepEqual(fieldErrors(ok), {});
-  assert.deepEqual(fieldErrors({ ...ok, task: "x".repeat(14), phone: "12", headcount: "nope", consent: false }), { task: "short", phone: "invalid", headcount: "required", consent: "required" });
+  const ok = { service: "ai_workflow", company: "Toàn Tâm", email: "", phone: "84912345678", task: "", headcount: "", budget: "", consent: true };
+  assert.deepEqual(fieldErrors(ok), {}, "the short form: service, phone, company, consent");
+  assert.deepEqual(fieldErrors({ ...ok, service: "", phone: "12", headcount: "nope", email: "lan@", consent: false }), { service: "required", phone: "invalid", email: "invalid", headcount: "required", consent: "required" });
   const client = readFileSync("src/scripts/fde-client.ts", "utf8");
   const server = readFileSync("src/lib/fde/booking.ts", "utf8");
   assert.match(client, /fieldErrors\(readValues\(form\)\)/);
