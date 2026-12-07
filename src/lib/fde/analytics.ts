@@ -48,7 +48,7 @@ export function reportFdeLead(lang: FdeLocale, formPath: FdeFormPath, target: { 
 // metrics to break the events down in reports.
 
 /** The form fields the funnel names, in form order. Anything else (honeypot, locale) is never reported. */
-export const FDE_FUNNEL_FIELDS = ["company", "email", "phone", "task", "headcount", "budget", "consent"] as const;
+export const FDE_FUNNEL_FIELDS = ["service", "phone", "company", "email", "task", "headcount", "budget", "consent"] as const;
 export type FdeFunnelField = (typeof FDE_FUNNEL_FIELDS)[number];
 
 export const FDE_FUNNEL_EVENTS = {

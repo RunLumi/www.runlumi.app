@@ -110,7 +110,7 @@ function readValues(form: HTMLFormElement): FieldValues {
   const data = new FormData(form);
   const text = (name: string, max: number) => String(data.get(name) ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max);
   return {
-    company: text("company", 200).replace(/\s+/g, " ").trim(), email: text("email", 254).toLowerCase(), phone: text("phone", 40),
+    service: text("service", 20), company: text("company", 200).replace(/\s+/g, " ").trim(), email: text("email", 254).toLowerCase(), phone: text("phone", 40),
     task: text("task", 1000), headcount: text("headcount", 20), budget: text("budget", 20), consent: data.get("consent") === "yes",
   };
 }
@@ -137,7 +137,7 @@ export function initBookingForms(): void {
       if (!node || node.hidden) return;
       if (!(fieldErrors(readValues(form)) as Record<string, string>)[name]) {
         node.hidden = true;
-        event.target.removeAttribute("aria-invalid");
+        form.querySelectorAll(`[name="${name}"]`).forEach((field) => field.removeAttribute("aria-invalid"));
         if (!form.querySelector("[data-error-for]:not([hidden])")) { const alert = form.querySelector<HTMLElement>("[data-form-alert]"); if (alert) alert.hidden = true; }
       }
     };
@@ -242,6 +242,29 @@ export function initFocusScroll(): void {
   const root = document.documentElement;
   window.addEventListener("keydown", (event) => { if (event.key === "Tab") root.style.scrollBehavior = "auto"; }, { capture: true });
   window.addEventListener("pointerdown", () => root.style.removeProperty("scroll-behavior"), { capture: true, passive: true });
+}
+
+/**
+ * "Ask about this" on a service card: the link still jumps to the form (#book);
+ * with JavaScript it also ticks that service, so the person only adds a number.
+ */
+export function initServicePick(): void {
+  document.querySelectorAll<HTMLAnchorElement>("[data-pick-service]").forEach((link) => {
+    link.addEventListener("click", () => {
+      // The Worker types shadow HTMLSelectElement here, so the select is typed as an input (both have .value).
+      const select = document.querySelector<HTMLInputElement>('#book select[name="service"]');
+      const value = link.dataset.pickService ?? "";
+      if (!select || !/^[a-z_]+$/.test(value) || !select.querySelector(`option[value="${value}"]`)) return;
+      // No change event: picking from a card is not "starting the form" in the funnel.
+      select.value = value;
+      const form = select.closest<HTMLElement>("form");
+      const note = form?.querySelector<HTMLElement>('[data-error-for="service"]');
+      if (!form || !note || note.hidden) return;
+      note.hidden = true;
+      select.removeAttribute("aria-invalid");
+      if (!form.querySelector("[data-error-for]:not([hidden])")) { const alert = form.querySelector<HTMLElement>("[data-form-alert]"); if (alert) alert.hidden = true; }
+    });
+  });
 }
 
 /**

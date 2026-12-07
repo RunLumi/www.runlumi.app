@@ -10,6 +10,19 @@ export type Budget = (typeof BUDGETS)[number];
 
 type Labels<T extends string> = Record<T, { en: string; vi: string }>;
 
+// The service the person is asking about (owner, 2026-12-07): the short form
+// at the top of /fde asks this instead of headcount and budget.
+export const SERVICES = ["erp", "ai_workflow", "ecommerce", "ai_software", "other"] as const;
+export type Service = (typeof SERVICES)[number];
+
+export const serviceLabels: Labels<Service> = {
+  erp: { en: "Data scattered across departments (suggests: ERP)", vi: "Số liệu rời rạc giữa các bộ phận (gợi ý: ERP)" },
+  ai_workflow: { en: "Manual reconciliation and data entry (suggests: AI workflow)", vi: "Đối soát, nhập liệu thủ công (gợi ý: AI workflow)" },
+  ecommerce: { en: "Online and multi-channel orders hard to control (suggests: e-commerce website)", vi: "Đơn online, đa kênh khó kiểm soát (gợi ý: website TMĐT)" },
+  ai_software: { en: "Current software doesn't fit the way we work (suggests: AI-first software)", vi: "Phần mềm hiện tại không khớp quy trình (gợi ý: phần mềm AI-first)" },
+  other: { en: "Something else / not sure where to start", vi: "Vấn đề khác / chưa rõ bắt đầu từ đâu" },
+};
+
 export const headcountLabels: Labels<Headcount> = {
   "1-5": { en: "1–5", vi: "1–5" },
   "6-20": { en: "6–20", vi: "6–20" },

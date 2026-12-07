@@ -464,3 +464,49 @@ main #how.is-live > .mo-pc__grid { align-content: start; }
   .fde-handoff-n { position: absolute; left: 16px; top: 15px; }
   .fde-handoff-compare { grid-template-columns: 1fr; }
 }
+
+/* Short consultation form in the hero (owner, 2026-12-07). */
+@media (min-width: 1101px) { .fde-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: start; } }
+.fde-hero .fde-form { scroll-margin-top: 96px; }
+/* The consultation form: one column, quiet labels, consulting-site plain. */
+.fde-form { gap: 18px; padding: 32px; border-top: 3px solid var(--color-civic-navy); }
+.fde-form-head { display: grid; gap: 6px; margin-bottom: 4px; }
+.fde-form-eyebrow { margin: 0; font-size: 12px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-lumi-blue); }
+.fde-form .fde-form-title { margin: 0; font-size: 24px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; color: var(--color-civic-navy); }
+.fde-form .fde-form-subtitle { margin: 0; font-size: 15px; line-height: 1.55; color: var(--color-soft-slate); }
+.fde-form .fde-field label { font-size: 13px; font-weight: 600; letter-spacing: 0.01em; color: var(--color-civic-navy); }
+.fde-optional { font-weight: 400; color: var(--color-soft-slate); }
+.fde-form input[type="text"], .fde-form input[type="tel"], .fde-form select, .fde-form textarea { min-height: 48px; border-radius: 6px; border-color: var(--color-border-strong); }
+.fde-form select { appearance: none; padding-right: 40px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; }
+.fde-form select:invalid { color: var(--color-soft-slate); }
+.fde-form textarea[rows="3"] { min-height: 88px; }
+.fde-form ::placeholder { color: color-mix(in oklch, var(--color-soft-slate) 80%, transparent); }
+.fde-form .fde-consent { grid-template-columns: 18px 1fr; gap: 10px; font-size: 13px; line-height: 1.5; color: var(--color-soft-slate); }
+.fde-form .fde-consent input { width: 16px; height: 16px; margin-top: 2px; }
+.fde-form .fde-submit { justify-items: stretch; gap: 14px; margin-top: 4px; }
+.fde-form .fde-submit .button { width: 100%; justify-content: center; }
+.fde-assure { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 13px; color: var(--color-soft-slate); }
+.fde-assure li { display: inline-flex; align-items: center; gap: 6px; }
+.fde-assure li::before { content: ""; width: 12px; height: 12px; flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none'%3E%3Cpath d='M2 6.5l2.5 2.5L10 3' stroke='%2316a34a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center; }
+@media (max-width: 600px) { .fde-form { padding: 22px; } .fde-assure { justify-content: flex-start; } }
+
+/* Services and customer groups, right under the hero. */
+.fde-service-grid, .fde-segment-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.fde-service { display: grid; align-content: start; gap: 10px; padding: 22px; }
+.fde-service h3, .fde-segment-grid h3 { margin: 0; font-size: 18px; line-height: 1.35; letter-spacing: -0.01em; font-weight: 600; color: var(--color-civic-navy); }
+.fde-service p, .fde-segment-grid p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--color-ink); }
+.fde-service .text-link { margin-top: 4px; font-size: 15px; }
+.fde-segment-grid li { padding-top: 16px; border-top: 2px solid var(--color-civic-navy); display: grid; gap: 8px; align-content: start; }
+.fde-demo { display: flex; justify-content: center; padding-block: var(--space-12); }
+.fde-demo .fde-agent { width: min(560px, 100%); }
+@media (max-width: 1100px) {
+  .fde-service-grid, .fde-segment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .fde-service-grid, .fde-segment-grid { grid-template-columns: 1fr; }
+}
+/* The heading's second line names the services: quieter size, brand colour. */
+.fde-hero h1 .fde-hero-quiet:nth-child(2) { color: var(--color-lumi-blue); }
