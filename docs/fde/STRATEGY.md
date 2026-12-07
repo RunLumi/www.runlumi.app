@@ -34,10 +34,14 @@ Begin in HCMC and surrounding industrial clusters. Reject basic helpdesk, networ
 | Priority | Segment | Workflow hypotheses | Main risk |
 |---|---|---|---|
 | 1 | Industrial equipment / technical B2B distribution, including materials | RFQ, product match, quote-to-order, supplier comparison, reconciliation | Catalogue quality, bespoke pricing, margin |
+| 1 | Trading / import and wholesale companies | Supplier orders, customer quotes, receivables, multi-warehouse stock | Many small orders, price changes, margin |
+| 1 | E-commerce operators (own website + marketplaces + social) | Multi-channel order intake, COD and marketplace payout reconciliation, stock across channels, product listings | Marketplace API limits, thin margins, seasonal peaks |
 | 2 | Freight forwarding / logistics | Freight quotations, carrier rates, document checking, shipment exceptions | Fast-changing rates, operational liability |
 | 3 | Specialized B2B manufacturing / packaging / printing | Costing, quotation, procurement, order tracking | Data fragmentation, on-site integration |
 | 4 | MEP contractors | BOQ/tender intake, supplier quotations, reporting | Episodic work, technical liability |
 | Later | Export manufacturing, furniture/agricultural exporters, facilities/multi-location services | Export documents, maintenance, exceptions | Support complexity, budget, access |
+
+Owner decision 2026-12-07: trading/import companies and e-commerce operators join the first priority, because current Lumi customers already work in them (a trading company and an e-commerce brand, both on the /fde client wall). The public /fde page names four focus industries: technical distribution, trading/import, e-commerce, and B2B manufacturing/packaging/printing. Freight forwarding and MEP stay hypotheses here but are not shown on the page.
 
 This is a strategic judgment, not measured demand. Test industrial distribution and a bounded freight-forwarding discovery cohort in parallel; select one paid workflow family to concentrate deployment. No parallel vertical build-outs.
 

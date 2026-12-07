@@ -10,17 +10,19 @@ export type Budget = (typeof BUDGETS)[number];
 
 type Labels<T extends string> = Record<T, { en: string; vi: string }>;
 
-// The service the person is asking about (owner, 2026-12-07): the short form
-// at the top of /fde asks this instead of headcount and budget.
-export const SERVICES = ["erp", "ai_workflow", "ecommerce", "ai_software", "other"] as const;
+// The task the person wants AI to take on (owner, 2026-12-07): the short form
+// at the top of /fde asks this instead of headcount and budget. The options
+// follow the FDE ICP (docs/fde/STRATEGY.md): repetitive B2B workflows.
+export const SERVICES = ["quote", "intake", "reconcile", "report", "followup", "other"] as const;
 export type Service = (typeof SERVICES)[number];
 
 export const serviceLabels: Labels<Service> = {
-  erp: { en: "Data scattered across departments (suggests: ERP)", vi: "Số liệu rời rạc giữa các bộ phận (gợi ý: ERP)" },
-  ai_workflow: { en: "Manual reconciliation and data entry (suggests: AI workflow)", vi: "Đối soát, nhập liệu thủ công (gợi ý: AI workflow)" },
-  ecommerce: { en: "Online and multi-channel orders hard to control (suggests: e-commerce website)", vi: "Đơn online, đa kênh khó kiểm soát (gợi ý: website TMĐT)" },
-  ai_software: { en: "Current software doesn't fit the way we work (suggests: AI-first software)", vi: "Phần mềm hiện tại không khớp quy trình (gợi ý: phần mềm AI-first)" },
-  other: { en: "Something else / not sure where to start", vi: "Vấn đề khác / chưa rõ bắt đầu từ đâu" },
+  quote: { en: "Quotes and product matching", vi: "Báo giá, khớp mã sản phẩm" },
+  intake: { en: "Orders and requests from email into the system", vi: "Nhập đơn, yêu cầu từ email vào hệ thống" },
+  reconcile: { en: "Reconciling orders, receivables, COD or stock", vi: "Đối soát đơn hàng, công nợ, tiền COD, tồn kho" },
+  report: { en: "Recurring reports from several files", vi: "Báo cáo định kỳ từ nhiều file" },
+  followup: { en: "Chasing open items", vi: "Theo dõi, nhắc việc còn treo" },
+  other: { en: "Another task", vi: "Việc khác" },
 };
 
 export const headcountLabels: Labels<Headcount> = {
