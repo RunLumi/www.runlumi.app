@@ -3,18 +3,18 @@ import type { FdeLocale } from "./fde";
 
 const en = {
   form: {
-    eyebrow: "Free 30-minute consultation",
-    title: "Where is your business getting stuck?",
-    subtitle: "Tell us the problem. A Lumi engineer will contact you within one working day.",
-    service: "The problem you face", servicePlaceholder: "Choose the closest one",
-    serviceOptions: [["erp", "Data scattered across departments"], ["ai_workflow", "Manual reconciliation and data entry take hours"], ["ecommerce", "Online and multi-channel orders are hard to control"], ["ai_software", "Current software doesn't fit the way we work"], ["other", "Something else / not sure where to start"]] as [string, string][],
+    eyebrow: "Free 30-minute call",
+    title: "Which task do you want AI to take on?",
+    subtitle: "Pick one repetitive task. A Lumi engineer will contact you within one working day.",
+    service: "The task", servicePlaceholder: "Choose a task",
+    serviceOptions: [["quote", "Quotes and product matching"], ["intake", "Orders and requests from email into our system"], ["reconcile", "Reconciling orders, receivables or stock"], ["report", "Recurring reports from several files"], ["followup", "Chasing open items"], ["other", "Another task"]] as [string, string][],
     company: "Company", companyPlaceholder: "ABC Co., Ltd.",
     phone: "Phone / Zalo", phonePlaceholder: "0912 345 678",
     task: "Tell us more", optional: "(optional)",
-    taskPlaceholder: "For example: two staff spend three hours a day matching orders against payments",
+    taskPlaceholder: "For example: about 300 quotes a month, 25 minutes each",
     consent: "I agree that Lumi may store these details and contact me by phone or Zalo about this request.",
-    submit: "Book a free consultation", submitting: "Sending…",
-    assurances: ["Reply within one working day", "Free consultation and pilot quote", "No sales calls"],
+    submit: "Send the task", submitting: "Sending…",
+    assurances: ["Reply within one working day", "Free quote for the first pilot", "Not a sales pitch"],
     honeypot: "Leave this empty",
     // Still read by /fde/book for pages cached with the older long form.
     email: "Work email", headcount: "Staff expected to use AI", budget: "Expected monthly budget for AI", choose: "Choose",
@@ -22,7 +22,7 @@ const en = {
     budgetOptions: [["lt20", "Under 20 million VND"], ["20-50", "20–50 million VND"], ["50-100", "50–100 million VND"], ["100-300", "100–300 million VND"], ["300+", "Over 300 million VND"], ["unknown", "Not decided yet"]] as [string, string][],
   },
   errors: {
-    required: "Please fill this in.", choose: "Please choose one.", invalid: "That email address isn't in a valid format.", service: "Please choose the closest problem.",
+    required: "Please fill this in.", choose: "Please choose one.", invalid: "That email address isn't in a valid format.", service: "Please choose a task.",
     phone: "Enter a 10-digit Vietnamese number starting with 0 or +84.",
     short: "Please say a little more (at least 15 characters) so the call can go straight to the point.", long: "Please keep it under 800 characters.",
     url: "Please don't include links.", company_short: "Enter at least 2 characters.", company_long: "Please keep it under 120 characters.",
@@ -36,7 +36,7 @@ const en = {
     summary: "Please check the highlighted fields.",
   },
   result: {
-    title: "Thank you. We've received your request.", lead: (email: string) => `A Lumi engineer will call or message you on Zalo within one working day to arrange a free 30-minute consultation.${email ? ` We'll also write to ${email}.` : ""}`,
+    title: "Thank you. We've received your request.", lead: (email: string) => `A Lumi engineer will call or message you on Zalo within one working day to arrange a free 30-minute call.${email ? ` We'll also write to ${email}.` : ""}`,
     next: "Before the call", back: "Back to the FDE page", reminders: "If it's urgent, write to us at hi@runlumi.app.",
   },
   manage: {
@@ -60,25 +60,25 @@ const en = {
 
 const vi: typeof en = {
   form: {
-    eyebrow: "Tư vấn miễn phí 30 phút",
-    title: "Doanh nghiệp đang vướng ở đâu?",
-    subtitle: "Cho chúng tôi biết vấn đề, kỹ sư Lumi sẽ liên hệ trong 1 ngày làm việc.",
-    service: "Vấn đề đang gặp", servicePlaceholder: "Chọn vấn đề gần nhất",
-    serviceOptions: [["erp", "Số liệu rời rạc giữa các bộ phận"], ["ai_workflow", "Đối soát, nhập liệu thủ công tốn nhiều giờ"], ["ecommerce", "Đơn hàng online, đa kênh khó kiểm soát"], ["ai_software", "Phần mềm hiện tại không khớp quy trình"], ["other", "Vấn đề khác / chưa rõ bắt đầu từ đâu"]],
+    eyebrow: "Trao đổi miễn phí 30 phút",
+    title: "Anh/chị muốn đưa AI vào việc nào?",
+    subtitle: "Chọn một việc lặp lại, kỹ sư Lumi sẽ liên hệ trong 1 ngày làm việc.",
+    service: "Việc cần cải thiện", servicePlaceholder: "Chọn một việc",
+    serviceOptions: [["quote", "Báo giá, khớp mã sản phẩm"], ["intake", "Nhập đơn, yêu cầu từ email vào hệ thống"], ["reconcile", "Đối soát đơn hàng, công nợ, tồn kho"], ["report", "Báo cáo định kỳ từ nhiều file"], ["followup", "Theo dõi, nhắc việc còn treo"], ["other", "Việc khác"]],
     company: "Tên công ty", companyPlaceholder: "Công ty TNHH ABC",
     phone: "Số điện thoại / Zalo", phonePlaceholder: "0912 345 678",
     task: "Mô tả thêm", optional: "(không bắt buộc)",
-    taskPlaceholder: "Ví dụ: mỗi ngày 2 nhân viên mất 3 tiếng đối soát đơn hàng với tiền về",
+    taskPlaceholder: "Ví dụ: khoảng 300 báo giá mỗi tháng, mỗi báo giá mất 25 phút",
     consent: "Tôi đồng ý để Lumi lưu thông tin và liên hệ qua điện thoại hoặc Zalo về yêu cầu này.",
-    submit: "Đặt lịch tư vấn miễn phí", submitting: "Đang gửi…",
-    assurances: ["Phản hồi trong 1 ngày làm việc", "Miễn phí tư vấn và báo giá pilot", "Không gọi chào bán"],
+    submit: "Gửi việc cần làm", submitting: "Đang gửi…",
+    assurances: ["Phản hồi trong 1 ngày làm việc", "Báo giá pilot đầu tiên miễn phí", "Không phải buổi chào bán"],
     honeypot: "Để trống ô này",
     email: "Email công việc", headcount: "Số nhân viên dự kiến dùng AI", budget: "Ngân sách dự kiến cho AI mỗi tháng", choose: "Chọn",
     headcountOptions: [["1-5", "1–5"], ["6-20", "6–20"], ["21-50", "21–50"], ["51-200", "51–200"], ["200+", "Trên 200"], ["unknown", "Chưa rõ"]],
     budgetOptions: [["lt20", "Dưới 20 triệu"], ["20-50", "20–50 triệu"], ["50-100", "50–100 triệu"], ["100-300", "100–300 triệu"], ["300+", "Trên 300 triệu"], ["unknown", "Chưa xác định"]],
   },
   errors: {
-    required: "Vui lòng điền mục này.", choose: "Anh/chị vui lòng chọn một mục.", invalid: "Email chưa đúng định dạng.", service: "Vui lòng chọn vấn đề gần nhất.",
+    required: "Vui lòng điền mục này.", choose: "Anh/chị vui lòng chọn một mục.", invalid: "Email chưa đúng định dạng.", service: "Vui lòng chọn một việc.",
     phone: "Vui lòng nhập số Việt Nam 10 chữ số, bắt đầu bằng 0 hoặc +84.",
     short: "Anh/chị mô tả thêm một chút (tối thiểu 15 ký tự) để buổi trao đổi đi thẳng vào việc.", long: "Anh/chị vui lòng viết gọn dưới 800 ký tự.",
     url: "Vui lòng không chèn đường link.", company_short: "Tên công ty cần ít nhất 2 ký tự.", company_long: "Tên công ty tối đa 120 ký tự.",
@@ -92,7 +92,7 @@ const vi: typeof en = {
     summary: "Vui lòng kiểm tra lại các mục được đánh dấu.",
   },
   result: {
-    title: "Cảm ơn anh/chị, Lumi đã nhận được yêu cầu.", lead: (email: string) => `Kỹ sư Lumi sẽ gọi hoặc nhắn Zalo trong 1 ngày làm việc để hẹn buổi tư vấn miễn phí 30 phút.${email ? ` Chúng tôi cũng sẽ gửi thông tin tới ${email}.` : ""}`,
+    title: "Cảm ơn anh/chị, Lumi đã nhận được yêu cầu.", lead: (email: string) => `Kỹ sư Lumi sẽ gọi hoặc nhắn Zalo trong 1 ngày làm việc để hẹn buổi trao đổi miễn phí 30 phút.${email ? ` Chúng tôi cũng sẽ gửi thông tin tới ${email}.` : ""}`,
     next: "Trước buổi trao đổi", back: "Quay lại trang FDE", reminders: "Nếu cần gấp, anh/chị có thể viết cho chúng tôi qua hi@runlumi.app.",
   },
   manage: {

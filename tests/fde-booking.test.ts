@@ -36,7 +36,7 @@ function form(fields: Record<string, string>): FormData {
   return data;
 }
 const TASK = "Mỗi tháng khoảng 300 email hỏi giá; nhân viên đối chiếu Excel và ERP rồi gõ lại báo giá.";
-const valid = (slot: string, extra: Record<string, string> = {}) => form({ service: "ai_workflow", email: "Lan@Example.test", company: "Công ty TNHH Toàn Tâm", phone: "0912 345 678", task: TASK, headcount: "6-20", budget: "20-50", locale: "vi", consent: "yes", slot, ...extra });
+const valid = (slot: string, extra: Record<string, string> = {}) => form({ service: "reconcile", email: "Lan@Example.test", company: "Công ty TNHH Toàn Tâm", phone: "0912 345 678", task: TASK, headcount: "6-20", budget: "20-50", locale: "vi", consent: "yes", slot, ...extra });
 /** A different person: their own email and phone. */
 const someone = (n: number) => ({ email: `p${n}@example.test`, phone: `0900 000 ${String(n).padStart(3, "0")}` });
 
@@ -114,8 +114,8 @@ test("form: short form (2026-12-07) requires service, Vietnamese phone, company 
   if (!bad.ok) {
     assert.deepEqual({ ...bad.errors }, { service: "required", phone: "invalid", company: "required", email: "invalid", consent: "required" });
   }
-  const minimal = parseBooking(form({ service: "erp", phone: "0912 345 678", company: "Công ty TNHH Toàn Tâm", locale: "vi", consent: "yes" }));
-  assert.ok(minimal.ok && minimal.input.service === "erp" && minimal.input.email === "" && minimal.input.task === "" && minimal.input.headcount === "", "email, note, headcount and budget are optional");
+  const minimal = parseBooking(form({ service: "quote", phone: "0912 345 678", company: "Công ty TNHH Toàn Tâm", locale: "vi", consent: "yes" }));
+  assert.ok(minimal.ok && minimal.input.service === "quote" && minimal.input.email === "" && minimal.input.task === "" && minimal.input.headcount === "", "email, note, headcount and budget are optional");
   assert.equal(parseBooking(form({ service: "seo", phone: "0912 345 678", company: "Toàn Tâm", consent: "yes" })).ok, false, "only the listed services");
   const ok = parseBooking(valid("2026-12-02T02:00:00.000Z"));
   assert.ok(ok.ok && ok.input.headcount === "6-20" && ok.input.budget === "20-50");
@@ -480,12 +480,12 @@ test("call request: one transaction creates the lead, enquiry, Lark event and re
   assert.match(String(lead.source_detail), /chờ hẹn giờ/);
   assert.match(String(lead.consent_evidence), /consent text fde-2026-12-07/);
   assert.match(String(lead.need), /Số nhân viên dự kiến dùng AI: 6–20/);
-  assert.match(String(lead.need), /Vấn đề khách chọn: Đối soát, nhập liệu thủ công \(gợi ý: AI workflow\)/);
+  assert.match(String(lead.need), /Việc khách chọn: Đối soát đơn hàng, công nợ, tồn kho/);
   const event = db.raw.prepare("SELECT kind, body FROM crm_events WHERE lead_id = ?").get(lead.id as string) as { kind: string; body: string };
   assert.equal(event.kind, "lead_inbound");
   const body = JSON.parse(event.body);
   assert.equal(body.schedule, "callback");
-  assert.equal(body.service, "ai_workflow");
+  assert.equal(body.service, "reconcile");
   assert.equal(body.meeting_at, undefined);
   const inbound = db.raw.prepare("SELECT source, lead_id, payload FROM crm_inbound").get() as Record<string, string>;
   assert.deepEqual([inbound.source, inbound.lead_id], ["runlumi.app/fde", lead.id]);
@@ -514,7 +514,7 @@ test("call request: one open request per email or phone for a week", async () =>
 test("call request: the short form (no email) creates the lead; requests without email are matched by phone only", async () => {
   const db = sqliteD1("jobs");
   const ask = async (phone: string) => {
-    const parsed = parseBooking(form({ service: "ecommerce", phone, company: "Shop Hoa Mai", locale: "vi", consent: "yes" }));
+    const parsed = parseBooking(form({ service: "intake", phone, company: "Công ty Hoa Mai", locale: "vi", consent: "yes" }));
     assert.ok(parsed.ok);
     return requestCall({ db, now: NOW }, parsed.input);
   };
@@ -522,7 +522,7 @@ test("call request: the short form (no email) creates the lead; requests without
   assert.ok(first.ok);
   const lead = db.raw.prepare("SELECT email, need FROM crm_lead_records").get() as Record<string, string>;
   assert.equal(lead.email, "");
-  assert.match(lead.need, /Vấn đề khách chọn: Đơn online, đa kênh khó kiểm soát \(gợi ý: website TMĐT\)/);
+  assert.match(lead.need, /Việc khách chọn: Nhập đơn, yêu cầu từ email vào hệ thống/);
   assert.match(lead.need, /Email: khách không để lại/);
   assert.doesNotMatch(lead.need, /Ngân sách|Số nhân viên/, "unanswered optional questions are left out");
   assert.ok((await ask("0900 111 222")).ok, "two people without email are not the same request");

@@ -17,7 +17,7 @@ export const fdeRoutes = {
 
 interface Pair { t: string; d: string }
 interface Step { n: string; t: string; d: string }
-interface Outcome { t: string; d: string; win: string }
+interface Outcome { key: string; t: string; d: string; win: string }
 interface Draft { title: string; rows: [string, string][]; weeks?: string[]; verdict: string }
 interface Offer { t: string; time: string; d: string; get: string; draft: Draft }
 interface Qa { q: string; a: string }
@@ -27,16 +27,16 @@ const en = {
   lang: "en" as FdeLocale,
   meta: {
     title: "Lumi FDE: Your AI engineering team in Vietnam",
-    description: "Scattered data, manual reconciliation, month-end reports that arrive late? A free 30-minute consultation with a Lumi engineer to find where your operation loses time and money, with a free quote for a first pilot.",
+    description: "AI deployment for established Vietnamese businesses. Lumi engineers work with your team to put AI into one costly, repetitive task (quotes, email orders, reconciliation, recurring reports) on the software you already use, and measure the result.",
   },
-  nav: { playbook: "How we work", outcomes: "Outcomes", savings: "Savings", clients: "Clients", book: "Free consultation", label: "FDE page" },
+  nav: { playbook: "How we work", outcomes: "Outcomes", savings: "Savings", clients: "Clients", book: "Free 30-minute call", label: "FDE page" },
   hero: {
     eyebrow: "Lumi FDE · AI applied to real work",
-    trend: "For business owners and leadership teams in Vietnam",
-    lines: ["The business grows. Operations slow down.", "Scattered data, manual reconciliation, reports that arrive at month end.", "A free 30-minute consultation to find the bottleneck."],
-    body: "Before you add people or buy more software, find out which work costs you the most. A Lumi engineer reviews the process with you, estimates what it costs today and how to fix it, with a free quote for a first pilot.",
-    primary: "Book a free consultation", secondary: "See how it works",
-    note: "Free 30-minute consultation · free quote for your first pilot · no sales calls",
+    trend: "For distributors, logistics firms and B2B manufacturers in Vietnam",
+    lines: ["Your AI engineering team.", "Without hiring one.", "Start with the task you know is costing you."],
+    body: "Quotes, orders from email, reconciliation, recurring reports: pick one repetitive task that eats your team's time. A Lumi engineer works beside the people who do it, puts AI into it on the software you already use, measures the result and maintains what works.",
+    primary: "Send the task", secondary: "See how it works",
+    note: "Free 30-minute call · free quote for your first pilot · not a sales pitch",
     sheetLabel: "What you get",
     gains: [
       { t: "More done per person", d: "AI takes the repeat steps. Your team handles the exceptions." },
@@ -45,23 +45,13 @@ const en = {
     ] as Pair[],
     sheetFoot: "Start with one task. Scale only what pays.",
   },
-  services: {
-    label: "Common problems", title: "Does any of this sound familiar?",
-    items: [
-      { key: "erp", t: "Your numbers live in too many places", d: "Stock, sales and accounting each keep their own files. Knowing stock or receivables means asking several people, and the numbers rarely match." },
-      { key: "ai_workflow", t: "Reconciliation and data entry eat hours every day", d: "Staff match orders, payments and invoices by hand. It is repetitive, error-prone, and more orders means more people." },
-      { key: "ecommerce", t: "You sell online, but orders are hard to control", d: "Orders from the website, marketplaces and social channels land in different places. Items sell after stock runs out, deliveries slip, customers complain." },
-      { key: "ai_software", t: "Your software doesn't fit the way you work", d: "You bought a system, yet the team still runs things in Excel alongside it, because it doesn't match the real process." },
-    ] as { key: string; t: string; d: string }[],
-    pick: "Discuss this problem",
-  },
   segments: {
-    label: "By industry", title: "Every industry has its own bottleneck.",
+    label: "Where we focus", title: "Businesses where the same work repeats every day.",
     items: [
-      { t: "Manufacturing and distribution", d: "Orders, stock and receivables don't match between departments; closing the month takes days." },
-      { t: "Retail and e-commerce", d: "Orders across channels, stock that drifts, after-sales care that depends on a few people." },
-      { t: "Services and back office", d: "Quotes, files and documents done by hand; every recurring report takes a day to compile." },
-      { t: "Startups and SMEs", d: "You want your own system but don't know what to build first, what it costs, or whether it is worth it." },
+      { t: "Industrial and technical distribution", d: "Requests for quotation, product matching, supplier price comparison, order and receivables reconciliation." },
+      { t: "Freight forwarding and logistics", d: "Freight quotes, carrier rate updates, document checks, shipment exceptions." },
+      { t: "B2B manufacturing, packaging, printing", d: "Costing, quotes by specification, material purchasing, order tracking." },
+      { t: "MEP contractors", d: "Tender documents, bills of quantities, supplier quotes, site reports." },
     ] as Pair[],
   },
   agent: {
@@ -88,12 +78,13 @@ const en = {
     label: "Where AI pays off", title: "Start where delays and errors cost your business.",
     body: "We focus on established distributors and other B2B operators with existing digital records. Choose a repeatable workflow that affects revenue, margin, speed or cost.",
     items: [
-      { t: "Quotation and product matching", d: "Turn customer requirements into a draft quote, check specifications, stock and margin against approved records, then send to your team for approval.", win: "Faster quotes, better margin control" },
-      { t: "Request intake", d: "Emails and forms read, checked and entered into your ERP or CRM.", win: "Faster replies, no retyping" },
-      { t: "Recurring reports", d: "The weekly report built from several spreadsheets, without copy and paste.", win: "On time, fewer errors" },
-      { t: "Chasing exceptions", d: "Open items followed up until someone closes them, with a record of each.", win: "Every open item has an owner and a record" },
+      { key: "quote", t: "Quotation and product matching", d: "Turn customer requirements into a draft quote, check specifications, stock and margin against approved records, then send to your team for approval.", win: "Faster quotes, better margin control" },
+      { key: "intake", t: "Request intake", d: "Emails and forms read, checked and entered into your ERP or CRM.", win: "Faster replies, no retyping" },
+      { key: "report", t: "Recurring reports", d: "The weekly report built from several spreadsheets, without copy and paste.", win: "On time, fewer errors" },
+      { key: "followup", t: "Chasing exceptions", d: "Open items followed up until someone closes them, with a record of each.", win: "Every open item has an owner and a record" },
     ] as Outcome[],
     caveat: "These workflows are illustrations.",
+    pick: "Ask about this task",
   },
   playbook: {
     title: "How a Lumi engineer works inside your team.",
@@ -162,11 +153,11 @@ const en = {
     ] as Qa[],
   },
   book: {
-    title: "Before the free 30-minute consultation.",
-    body: "In 30 minutes we look at where to start, how to measure the result, and what your first pilot would cost. The consultation and the pilot quote are free.",
+    title: "Bring one workflow that costs your business money.",
+    body: "In 30 minutes we check whether AI fits that task, which result to measure, and what a first pilot would cost. The call and the pilot quote are free.",
     prep: { t: "Bring", items: ["The task, with 5–10 real examples (sensitive data removed)", "Rough cases per month and minutes per case", "The software involved"] },
     after: { t: "You leave with", items: ["A first answer: is this task a good fit for AI?", "A rough range of the hours and cost at stake", "A free quote for the first pilot, and how success will be measured"] },
-    cta: "Go to the consultation form",
+    cta: "Go to the form",
     email: "Prefer email? Write to",
     identity: "Cloudjet Solutions (Lumi) · Singapore company 201708398E · Ho Chi Minh City office: F Central, 16A Lê Hồng Phong, District 10 · Tax ID 0312033924",
   },
@@ -178,16 +169,16 @@ const vi: typeof en = {
   lang: "vi",
   meta: {
     title: "Lumi FDE – Đội ngũ kỹ sư AI cho doanh nghiệp Việt Nam",
-    description: "Số liệu rời rạc, đối soát thủ công, báo cáo cuối tháng mới có? Tư vấn miễn phí 30 phút với kỹ sư Lumi để tìm ra điểm nghẽn đang làm doanh nghiệp tốn thời gian và chi phí, kèm báo giá pilot đầu tiên miễn phí.",
+    description: "Triển khai AI cho doanh nghiệp Việt Nam đang hoạt động ổn định. Kỹ sư Lumi cùng đội ngũ của anh/chị đưa AI vào một việc lặp lại tốn kém (báo giá, nhập đơn từ email, đối soát, báo cáo định kỳ) trên phần mềm đang dùng, và đo kết quả.",
   },
-  nav: { playbook: "Cách chúng tôi làm", outcomes: "Hiệu quả", savings: "Tiết kiệm", clients: "Khách hàng", book: "Tư vấn miễn phí", label: "Trang FDE" },
+  nav: { playbook: "Cách chúng tôi làm", outcomes: "Hiệu quả", savings: "Tiết kiệm", clients: "Khách hàng", book: "Trao đổi 30 phút", label: "Trang FDE" },
   hero: {
     eyebrow: "Lumi FDE · Đưa AI vào việc thật",
-    trend: "Dành cho chủ doanh nghiệp và ban điều hành",
-    lines: ["Doanh nghiệp lớn dần, vận hành chậm lại.", "Số liệu rời rạc, đối soát thủ công, báo cáo cuối tháng mới có.", "Tư vấn miễn phí 30 phút để tìm ra điểm nghẽn."],
-    body: "Trước khi tuyển thêm người hay mua thêm phần mềm, hãy xác định đúng việc nào đang tốn chi phí nhất. Kỹ sư Lumi cùng anh/chị rà soát quy trình, ước tính chi phí đang mất và cách xử lý, kèm báo giá pilot đầu tiên miễn phí.",
-    primary: "Đặt lịch tư vấn miễn phí", secondary: "Xem cách triển khai",
-    note: "Tư vấn miễn phí 30 phút · báo giá pilot đầu tiên miễn phí · không gọi chào bán",
+    trend: "Dành cho doanh nghiệp phân phối, logistics và sản xuất B2B",
+    lines: ["Đội ngũ kỹ sư AI của doanh nghiệp.", "Không cần tự tuyển cả đội.", "Bắt đầu từ việc anh/chị biết đang tốn kém."],
+    body: "Báo giá, nhập đơn từ email, đối soát, báo cáo định kỳ: chọn một việc lặp lại đang chiếm thời gian của đội ngũ. Kỹ sư Lumi làm cùng người trực tiếp làm việc đó, đưa AI vào ngay trên phần mềm đang dùng, đo kết quả rồi duy trì phần có hiệu quả.",
+    primary: "Gửi việc cần làm", secondary: "Xem cách triển khai",
+    note: "Trao đổi miễn phí 30 phút · báo giá pilot đầu tiên miễn phí · không phải buổi chào bán",
     sheetLabel: "Anh/chị nhận được",
     gains: [
       { t: "Mỗi người làm được nhiều hơn", d: "AI lo các bước lặp lại. Đội ngũ của anh/chị xử lý ngoại lệ." },
@@ -196,23 +187,13 @@ const vi: typeof en = {
     ],
     sheetFoot: "Bắt đầu từ một việc. Chỉ mở rộng khi đã thấy hiệu quả.",
   },
-  services: {
-    label: "Những vấn đề thường gặp", title: "Anh/chị có đang gặp những điều này?",
-    items: [
-      { key: "erp", t: "Số liệu nằm rải rác ở nhiều nơi", d: "Kho, bán hàng, kế toán mỗi bên một file. Muốn biết tồn kho hay công nợ phải hỏi nhiều người, và con số thường không khớp." },
-      { key: "ai_workflow", t: "Đối soát, nhập liệu ngốn hàng giờ mỗi ngày", d: "Nhân viên đối chiếu đơn hàng, tiền về, hóa đơn bằng tay. Việc lặp lại, dễ sai, và càng nhiều đơn càng phải thêm người." },
-      { key: "ecommerce", t: "Bán online nhưng đơn hàng khó kiểm soát", d: "Đơn từ website, sàn và mạng xã hội về mỗi nơi một kiểu. Hết hàng vẫn nhận đơn, giao trễ, khách phàn nàn." },
-      { key: "ai_software", t: "Phần mềm hiện tại không theo kịp cách làm", d: "Đã mua phần mềm nhưng đội ngũ vẫn làm song song trên Excel, vì hệ thống không khớp quy trình thật." },
-    ],
-    pick: "Tư vấn vấn đề này",
-  },
   segments: {
-    label: "Theo ngành", title: "Mỗi ngành có một điểm nghẽn riêng.",
+    label: "Ngành chúng tôi tập trung", title: "Doanh nghiệp có việc lặp lại mỗi ngày.",
     items: [
-      { t: "Sản xuất, phân phối", d: "Đơn hàng, tồn kho, công nợ không khớp giữa các bộ phận; chốt số cuối tháng mất nhiều ngày." },
-      { t: "Bán lẻ, thương mại điện tử", d: "Đơn đa kênh, tồn kho lệch, chăm sóc khách sau bán phụ thuộc vào vài nhân viên." },
-      { t: "Dịch vụ, văn phòng", d: "Báo giá, hồ sơ, chứng từ làm tay; mỗi báo cáo định kỳ tốn cả ngày tổng hợp." },
-      { t: "Startup, SME", d: "Muốn có hệ thống riêng nhưng chưa rõ nên làm gì trước, tốn bao nhiêu và có đáng không." },
+      { t: "Phân phối thiết bị, vật tư kỹ thuật", d: "Yêu cầu báo giá (RFQ), khớp mã sản phẩm, so giá nhà cung cấp, đối soát đơn hàng và công nợ." },
+      { t: "Giao nhận, logistics", d: "Báo giá cước, cập nhật giá hãng tàu, kiểm tra chứng từ, xử lý lô hàng phát sinh." },
+      { t: "Sản xuất B2B, bao bì, in ấn", d: "Tính giá thành, báo giá theo quy cách, mua vật tư, theo dõi tiến độ đơn hàng." },
+      { t: "Nhà thầu cơ điện (MEP)", d: "Hồ sơ mời thầu, bóc khối lượng, so báo giá nhà cung cấp, báo cáo công trình." },
     ],
   },
   agent: {
@@ -239,12 +220,13 @@ const vi: typeof en = {
     label: "AI hiệu quả ở đâu", title: "Bắt đầu từ nơi chậm trễ và sai sót gây tổn thất.",
     body: "Chúng tôi ưu tiên doanh nghiệp phân phối và các doanh nghiệp B2B đã có dữ liệu số. Chọn một quy trình lặp lại ảnh hưởng đến doanh thu, biên lợi nhuận, tốc độ hoặc chi phí.",
     items: [
-      { t: "Báo giá và chọn sản phẩm", d: "Từ yêu cầu của khách, lập báo giá nháp, kiểm tra thông số, tồn kho và biên lợi nhuận theo dữ liệu được phép dùng, rồi chuyển đội ngũ duyệt.", win: "Báo giá nhanh, kiểm soát biên lợi nhuận" },
-      { t: "Tiếp nhận yêu cầu", d: "Email, biểu mẫu được đọc, kiểm tra và nhập vào ERP hoặc CRM.", win: "Phản hồi nhanh, không nhập lại" },
-      { t: "Báo cáo định kỳ", d: "Báo cáo tuần tổng hợp từ nhiều file, không cần chép dán.", win: "Đúng hạn, ít sai sót" },
-      { t: "Theo dõi ngoại lệ", d: "Việc còn treo được nhắc tới khi có người đóng, kèm ghi nhận từng lần.", win: "Việc còn treo nào cũng có người phụ trách và lịch sử theo dõi" },
+      { key: "quote", t: "Báo giá và chọn sản phẩm", d: "Từ yêu cầu của khách, lập báo giá nháp, kiểm tra thông số, tồn kho và biên lợi nhuận theo dữ liệu được phép dùng, rồi chuyển đội ngũ duyệt.", win: "Báo giá nhanh, kiểm soát biên lợi nhuận" },
+      { key: "intake", t: "Tiếp nhận yêu cầu", d: "Email, biểu mẫu được đọc, kiểm tra và nhập vào ERP hoặc CRM.", win: "Phản hồi nhanh, không nhập lại" },
+      { key: "report", t: "Báo cáo định kỳ", d: "Báo cáo tuần tổng hợp từ nhiều file, không cần chép dán.", win: "Đúng hạn, ít sai sót" },
+      { key: "followup", t: "Theo dõi ngoại lệ", d: "Việc còn treo được nhắc tới khi có người đóng, kèm ghi nhận từng lần.", win: "Việc còn treo nào cũng có người phụ trách và lịch sử theo dõi" },
     ],
     caveat: "Các quy trình trên là minh họa.",
+    pick: "Hỏi về việc này",
   },
   playbook: {
     title: "Cách kỹ sư Lumi làm việc cùng đội ngũ của anh/chị.",
@@ -313,11 +295,11 @@ const vi: typeof en = {
     ],
   },
   book: {
-    title: "Chuẩn bị cho buổi tư vấn miễn phí 30 phút.",
-    body: "Trong 30 phút, chúng tôi cùng anh/chị xem nên bắt đầu từ việc gì, đo kết quả thế nào và pilot đầu tiên tốn bao nhiêu. Buổi tư vấn và báo giá pilot đều miễn phí.",
+    title: "Mang theo một quy trình đang tốn tiền của doanh nghiệp.",
+    body: "Trong 30 phút, chúng tôi cùng anh/chị xem AI có phù hợp với việc đó không, đo kết quả nào và pilot đầu tiên tốn bao nhiêu. Buổi trao đổi và báo giá pilot đều miễn phí.",
     prep: { t: "Chuẩn bị", items: ["Việc đó, kèm 5–10 ví dụ thật (đã ẩn dữ liệu nhạy cảm)", "Ước tính số lượt mỗi tháng và số phút mỗi lượt", "Phần mềm đang dùng"] },
     after: { t: "Sau buổi trao đổi", items: ["Câu trả lời ban đầu: việc này có phù hợp với AI không?", "Ước tính sơ bộ số giờ và chi phí liên quan", "Báo giá pilot đầu tiên miễn phí, kèm cách đo thành công"] },
-    cta: "Lên form tư vấn",
+    cta: "Lên form",
     email: "Muốn trao đổi qua email? Viết cho",
     identity: "Cloudjet Solutions (Lumi) · Công ty tại Singapore 201708398E · Văn phòng TP.HCM: Tòa nhà F Central, 16A Lê Hồng Phong, Quận 10 · MST 0312033924",
   },

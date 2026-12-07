@@ -245,7 +245,7 @@ export function initFocusScroll(): void {
 }
 
 /**
- * "Ask about this" on a service card: the link still jumps to the form (#book);
+ * "Ask about this task" on a workflow card: the link still jumps to the form (#book);
  * with JavaScript it also ticks that service, so the person only adds a number.
  */
 export function initServicePick(): void {

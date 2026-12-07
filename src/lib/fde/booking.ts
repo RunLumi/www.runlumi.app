@@ -221,7 +221,7 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
 export type RequestResult = { ok: true; requestId: string; leadId: string } | { ok: false; status: 409 | 429; errors: FieldErrors };
 
 const needText = (input: BookingInput, kind: ReturnType<typeof emailKind> | null) => [
-  `Vấn đề khách chọn: ${input.service ? serviceLabels[input.service].vi : "Chưa chọn"}`,
+  `Việc khách chọn: ${input.service ? serviceLabels[input.service].vi : "Chưa chọn"}`,
   `Ghi chú của khách: ${input.task || "(không ghi)"}`,
   input.headcount ? `Số nhân viên dự kiến dùng AI: ${headcountLabels[input.headcount].vi}` : "",
   input.budget ? `Ngân sách AI mỗi tháng (khách ước tính, không ràng buộc): ${budgetLabels[input.budget].vi}` : "",
