@@ -36,8 +36,8 @@ import { BUDGETS, type Budget, HEADCOUNTS, type Headcount, SERVICES, type Servic
 import { fieldErrors } from "./form-rules";
 import { type Slot, candidateSlots, formatSlot, offeredSlot, vnInstant, vnParts } from "./slots";
 
-/** Consent text version: 2026-12-03 says the team contacts the person to agree the time. */
-export const CONSENT_VERSION = "fde-2026-12-03";
+/** Consent text version: 2026-12-07, store the details and contact by phone or Zalo about this request. */
+export const CONSENT_VERSION = "fde-2026-12-07";
 export const SOURCE = "runlumi.app/fde";
 /** The form asks for no personal name; the booking and lead carry this until the team learns it. */
 export const NO_NAME = "—";
@@ -221,7 +221,7 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
 export type RequestResult = { ok: true; requestId: string; leadId: string } | { ok: false; status: 409 | 429; errors: FieldErrors };
 
 const needText = (input: BookingInput, kind: ReturnType<typeof emailKind> | null) => [
-  `Dịch vụ quan tâm: ${input.service ? serviceLabels[input.service].vi : "Chưa chọn"}`,
+  `Vấn đề khách chọn: ${input.service ? serviceLabels[input.service].vi : "Chưa chọn"}`,
   `Ghi chú của khách: ${input.task || "(không ghi)"}`,
   input.headcount ? `Số nhân viên dự kiến dùng AI: ${headcountLabels[input.headcount].vi}` : "",
   input.budget ? `Ngân sách AI mỗi tháng (khách ước tính, không ràng buộc): ${budgetLabels[input.budget].vi}` : "",

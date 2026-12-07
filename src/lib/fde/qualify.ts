@@ -16,11 +16,11 @@ export const SERVICES = ["erp", "ai_workflow", "ecommerce", "ai_software", "othe
 export type Service = (typeof SERVICES)[number];
 
 export const serviceLabels: Labels<Service> = {
-  erp: { en: "Build an ERP", vi: "Xây dựng ERP" },
-  ai_workflow: { en: "AI workflow automation (data, reconciliation…)", vi: "AI workflow tự động hóa quy trình (dữ liệu, đối soát…)" },
-  ecommerce: { en: "E-commerce website", vi: "Website thương mại điện tử" },
-  ai_software: { en: "AI-first software for the business", vi: "Phần mềm AI-first cho doanh nghiệp" },
-  other: { en: "Something else / not sure yet", vi: "Việc khác / chưa rõ" },
+  erp: { en: "Data scattered across departments (suggests: ERP)", vi: "Số liệu rời rạc giữa các bộ phận (gợi ý: ERP)" },
+  ai_workflow: { en: "Manual reconciliation and data entry (suggests: AI workflow)", vi: "Đối soát, nhập liệu thủ công (gợi ý: AI workflow)" },
+  ecommerce: { en: "Online and multi-channel orders hard to control (suggests: e-commerce website)", vi: "Đơn online, đa kênh khó kiểm soát (gợi ý: website TMĐT)" },
+  ai_software: { en: "Current software doesn't fit the way we work (suggests: AI-first software)", vi: "Phần mềm hiện tại không khớp quy trình (gợi ý: phần mềm AI-first)" },
+  other: { en: "Something else / not sure where to start", vi: "Vấn đề khác / chưa rõ bắt đầu từ đâu" },
 };
 
 export const headcountLabels: Labels<Headcount> = {

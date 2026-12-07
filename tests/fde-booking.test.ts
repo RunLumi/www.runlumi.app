@@ -478,9 +478,9 @@ test("call request: one transaction creates the lead, enquiry, Lark event and re
   assert.equal(lead.next_action, CALLBACK_ACTION, "the team calls to agree the time");
   assert.equal(lead.next_action_due, "2026-12-01", "due today");
   assert.match(String(lead.source_detail), /chờ hẹn giờ/);
-  assert.match(String(lead.consent_evidence), /consent text fde-2026-12-03/);
+  assert.match(String(lead.consent_evidence), /consent text fde-2026-12-07/);
   assert.match(String(lead.need), /Số nhân viên dự kiến dùng AI: 6–20/);
-  assert.match(String(lead.need), /Dịch vụ quan tâm: AI workflow tự động hóa quy trình/);
+  assert.match(String(lead.need), /Vấn đề khách chọn: Đối soát, nhập liệu thủ công \(gợi ý: AI workflow\)/);
   const event = db.raw.prepare("SELECT kind, body FROM crm_events WHERE lead_id = ?").get(lead.id as string) as { kind: string; body: string };
   assert.equal(event.kind, "lead_inbound");
   const body = JSON.parse(event.body);
@@ -522,7 +522,7 @@ test("call request: the short form (no email) creates the lead; requests without
   assert.ok(first.ok);
   const lead = db.raw.prepare("SELECT email, need FROM crm_lead_records").get() as Record<string, string>;
   assert.equal(lead.email, "");
-  assert.match(lead.need, /Dịch vụ quan tâm: Website thương mại điện tử/);
+  assert.match(lead.need, /Vấn đề khách chọn: Đơn online, đa kênh khó kiểm soát \(gợi ý: website TMĐT\)/);
   assert.match(lead.need, /Email: khách không để lại/);
   assert.doesNotMatch(lead.need, /Ngân sách|Số nhân viên/, "unanswered optional questions are left out");
   assert.ok((await ask("0900 111 222")).ok, "two people without email are not the same request");

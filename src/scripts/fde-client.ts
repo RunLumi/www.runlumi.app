@@ -66,7 +66,7 @@ function trackFunnel(form: HTMLFormElement, lang: FdeLocale): { submitted: () =>
   let last = "";
   const filledParams = () => ({ filled_fields: [...filled].join(","), filled_count: filled.size });
   const nameOf = (target: EventTarget | null) => (target instanceof HTMLElement ? target.getAttribute("name") ?? "" : "");
-  const hasValue = (field: Element) => field instanceof HTMLInputElement && (field.type === "checkbox" || field.type === "radio") ? field.checked : (field as HTMLInputElement).value.trim() !== "";
+  const hasValue = (field: Element) => field instanceof HTMLInputElement && field.type === "checkbox" ? field.checked : (field as HTMLInputElement).value.trim() !== "";
   const start = () => { if (started) return; started = true; reportFdeFunnel(FDE_FUNNEL_EVENTS.start, lang); };
   const note = (event: Event) => {
     const name = nameOf(event.target);
@@ -251,15 +251,17 @@ export function initFocusScroll(): void {
 export function initServicePick(): void {
   document.querySelectorAll<HTMLAnchorElement>("[data-pick-service]").forEach((link) => {
     link.addEventListener("click", () => {
-      const radio = document.querySelector<HTMLInputElement>(`#book input[name="service"][value="${link.dataset.pickService}"]`);
-      if (!radio) return;
+      // The Worker types shadow HTMLSelectElement here, so the select is typed as an input (both have .value).
+      const select = document.querySelector<HTMLInputElement>('#book select[name="service"]');
+      const value = link.dataset.pickService ?? "";
+      if (!select || !/^[a-z_]+$/.test(value) || !select.querySelector(`option[value="${value}"]`)) return;
       // No change event: picking from a card is not "starting the form" in the funnel.
-      radio.checked = true;
-      const form = radio.form;
+      select.value = value;
+      const form = select.closest<HTMLElement>("form");
       const note = form?.querySelector<HTMLElement>('[data-error-for="service"]');
       if (!form || !note || note.hidden) return;
       note.hidden = true;
-      form.querySelectorAll('[name="service"]').forEach((field) => field.removeAttribute("aria-invalid"));
+      select.removeAttribute("aria-invalid");
       if (!form.querySelector("[data-error-for]:not([hidden])")) { const alert = form.querySelector<HTMLElement>("[data-form-alert]"); if (alert) alert.hidden = true; }
     });
   });
