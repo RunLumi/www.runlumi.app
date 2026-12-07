@@ -32,7 +32,7 @@ const en = {
   nav: { playbook: "How we work", outcomes: "Outcomes", savings: "Savings", clients: "Clients", book: "Free 30-minute call", label: "FDE page" },
   hero: {
     eyebrow: "Lumi FDE · AI applied to real work",
-    trend: "For distributors, logistics firms and B2B manufacturers in Vietnam",
+    trend: "For trading, distribution, e-commerce and B2B manufacturing businesses in Vietnam",
     lines: ["Your AI engineering team.", "Without hiring one.", "Start with the task you know is costing you."],
     body: "Quotes, orders from email, reconciliation, recurring reports: pick one repetitive task that eats your team's time. A Lumi engineer works beside the people who do it, puts AI into it on the software you already use, measures the result and maintains what works.",
     primary: "Send the task", secondary: "See how it works",
@@ -49,9 +49,9 @@ const en = {
     label: "Where we focus", title: "Businesses where the same work repeats every day.",
     items: [
       { t: "Industrial and technical distribution", d: "Requests for quotation, product matching, supplier price comparison, order and receivables reconciliation." },
-      { t: "Freight forwarding and logistics", d: "Freight quotes, carrier rate updates, document checks, shipment exceptions." },
+      { t: "Trading and import companies", d: "Supplier orders, customer quotes, receivables and stock across warehouses." },
+      { t: "E-commerce", d: "Orders from the website, marketplaces and social channels, COD and marketplace payout reconciliation, stock across channels." },
       { t: "B2B manufacturing, packaging, printing", d: "Costing, quotes by specification, material purchasing, order tracking." },
-      { t: "MEP contractors", d: "Tender documents, bills of quantities, supplier quotes, site reports." },
     ] as Pair[],
   },
   agent: {
@@ -76,7 +76,7 @@ const en = {
   strip: { label: "Cloudjet Solutions, the company behind Lumi, has worked with", more: "See the full list" },
   outcomes: {
     label: "Where AI pays off", title: "Start where delays and errors cost your business.",
-    body: "We focus on established distributors and other B2B operators with existing digital records. Choose a repeatable workflow that affects revenue, margin, speed or cost.",
+    body: "We focus on established trading, distribution, e-commerce and manufacturing businesses with existing digital records. Choose a repeatable workflow that affects revenue, margin, speed or cost.",
     items: [
       { key: "quote", t: "Quotation and product matching", d: "Turn customer requirements into a draft quote, check specifications, stock and margin against approved records, then send to your team for approval.", win: "Faster quotes, better margin control" },
       { key: "intake", t: "Request intake", d: "Emails and forms read, checked and entered into your ERP or CRM.", win: "Faster replies, no retyping" },
@@ -174,7 +174,7 @@ const vi: typeof en = {
   nav: { playbook: "Cách chúng tôi làm", outcomes: "Hiệu quả", savings: "Tiết kiệm", clients: "Khách hàng", book: "Trao đổi 30 phút", label: "Trang FDE" },
   hero: {
     eyebrow: "Lumi FDE · Đưa AI vào việc thật",
-    trend: "Dành cho doanh nghiệp phân phối, logistics và sản xuất B2B",
+    trend: "Dành cho doanh nghiệp thương mại, phân phối, thương mại điện tử và sản xuất",
     lines: ["Đội ngũ kỹ sư AI của doanh nghiệp.", "Không cần tự tuyển cả đội.", "Bắt đầu từ việc anh/chị biết đang tốn kém."],
     body: "Báo giá, nhập đơn từ email, đối soát, báo cáo định kỳ: chọn một việc lặp lại đang chiếm thời gian của đội ngũ. Kỹ sư Lumi làm cùng người trực tiếp làm việc đó, đưa AI vào ngay trên phần mềm đang dùng, đo kết quả rồi duy trì phần có hiệu quả.",
     primary: "Gửi việc cần làm", secondary: "Xem cách triển khai",
@@ -191,9 +191,9 @@ const vi: typeof en = {
     label: "Ngành chúng tôi tập trung", title: "Doanh nghiệp có việc lặp lại mỗi ngày.",
     items: [
       { t: "Phân phối thiết bị, vật tư kỹ thuật", d: "Yêu cầu báo giá (RFQ), khớp mã sản phẩm, so giá nhà cung cấp, đối soát đơn hàng và công nợ." },
-      { t: "Giao nhận, logistics", d: "Báo giá cước, cập nhật giá hãng tàu, kiểm tra chứng từ, xử lý lô hàng phát sinh." },
+      { t: "Công ty thương mại, nhập khẩu", d: "Đặt hàng nhà cung cấp, báo giá cho khách, công nợ, tồn kho nhiều kho." },
+      { t: "Thương mại điện tử", d: "Đơn từ website, sàn và mạng xã hội, đối soát tiền COD và tiền sàn, tồn kho giữa các kênh." },
       { t: "Sản xuất B2B, bao bì, in ấn", d: "Tính giá thành, báo giá theo quy cách, mua vật tư, theo dõi tiến độ đơn hàng." },
-      { t: "Nhà thầu cơ điện (MEP)", d: "Hồ sơ mời thầu, bóc khối lượng, so báo giá nhà cung cấp, báo cáo công trình." },
     ],
   },
   agent: {
@@ -218,7 +218,7 @@ const vi: typeof en = {
   strip: { label: "Cloudjet Solutions, công ty phát triển Lumi, đã làm việc với", more: "Xem toàn bộ danh sách" },
   outcomes: {
     label: "AI hiệu quả ở đâu", title: "Bắt đầu từ nơi chậm trễ và sai sót gây tổn thất.",
-    body: "Chúng tôi ưu tiên doanh nghiệp phân phối và các doanh nghiệp B2B đã có dữ liệu số. Chọn một quy trình lặp lại ảnh hưởng đến doanh thu, biên lợi nhuận, tốc độ hoặc chi phí.",
+    body: "Chúng tôi ưu tiên doanh nghiệp thương mại, phân phối, thương mại điện tử và sản xuất đã có dữ liệu số. Chọn một quy trình lặp lại ảnh hưởng đến doanh thu, biên lợi nhuận, tốc độ hoặc chi phí.",
     items: [
       { key: "quote", t: "Báo giá và chọn sản phẩm", d: "Từ yêu cầu của khách, lập báo giá nháp, kiểm tra thông số, tồn kho và biên lợi nhuận theo dữ liệu được phép dùng, rồi chuyển đội ngũ duyệt.", win: "Báo giá nhanh, kiểm soát biên lợi nhuận" },
       { key: "intake", t: "Tiếp nhận yêu cầu", d: "Email, biểu mẫu được đọc, kiểm tra và nhập vào ERP hoặc CRM.", win: "Phản hồi nhanh, không nhập lại" },

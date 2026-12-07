@@ -19,7 +19,7 @@ export type Service = (typeof SERVICES)[number];
 export const serviceLabels: Labels<Service> = {
   quote: { en: "Quotes and product matching", vi: "Báo giá, khớp mã sản phẩm" },
   intake: { en: "Orders and requests from email into the system", vi: "Nhập đơn, yêu cầu từ email vào hệ thống" },
-  reconcile: { en: "Reconciling orders, receivables or stock", vi: "Đối soát đơn hàng, công nợ, tồn kho" },
+  reconcile: { en: "Reconciling orders, receivables, COD or stock", vi: "Đối soát đơn hàng, công nợ, tiền COD, tồn kho" },
   report: { en: "Recurring reports from several files", vi: "Báo cáo định kỳ từ nhiều file" },
   followup: { en: "Chasing open items", vi: "Theo dõi, nhắc việc còn treo" },
   other: { en: "Another task", vi: "Việc khác" },
