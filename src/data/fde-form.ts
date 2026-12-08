@@ -54,7 +54,7 @@ const en = {
     lead: "Cloudjet Solutions builds Lumi. The organisations below have worked with Cloudjet on business software.",
     count: (n: number) => `${n} organisations`,
     proof: "We publish a result only when the client agrees and the numbers were measured together.",
-    ctaTitle: "Talk through one workflow in 30 minutes", cta: "Book a call",
+    ctaTitle: "Talk through one workflow in 30 minutes", cta: "Book a free 30-minute call",
   },
 };
 
@@ -110,7 +110,7 @@ const vi: typeof en = {
     lead: "Cloudjet Solutions là công ty phát triển Lumi. Các doanh nghiệp, tổ chức dưới đây đã làm việc với Cloudjet về phần mềm doanh nghiệp.",
     count: (n: number) => `${n} doanh nghiệp, tổ chức`,
     proof: "Chúng tôi chỉ công bố kết quả khi khách hàng đồng ý và số liệu được đo cùng nhau.",
-    ctaTitle: "Trao đổi một quy trình trong 30 phút", cta: "Đặt lịch trao đổi",
+    ctaTitle: "Trao đổi một quy trình trong 30 phút", cta: "Trao đổi 30 phút miễn phí",
   },
 };
 

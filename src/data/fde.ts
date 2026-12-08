@@ -31,7 +31,7 @@ const en = {
   },
   nav: { playbook: "How we work", outcomes: "Outcomes", savings: "Savings", clients: "Clients", book: "Free 30-minute call", label: "FDE page" },
   hero: {
-    eyebrow: "Lumi FDE · AI applied to real work",
+    eyebrow: "Lumi FDE · Engineers who deploy AI in your business",
     trend: "For trading, distribution, e-commerce and B2B manufacturing businesses in Vietnam",
     lines: ["Your AI engineering team.", "Without hiring one.", "Start with the task you know is costing you."],
     body: "Quotes, orders from email, reconciliation, recurring reports: pick one repetitive task that eats your team's time. A Lumi engineer works beside the people who do it, puts AI into it on the software you already use, measures the result and maintains what works.",
@@ -40,8 +40,8 @@ const en = {
     sheetLabel: "What you get",
     gains: [
       { t: "More done per person", d: "AI takes the repeat steps. Your team handles the exceptions." },
-      { t: "Better commercial outcomes", d: "Faster quotations, fewer errors and better control of cost and margin." },
-      { t: "Results measured before rollout", d: "Before-and-after numbers on your own data, agreed with you before any rollout." },
+      { t: "Faster quotes, fewer errors", d: "Tighter control of cost and margin on every quote." },
+      { t: "Results measured before rollout", d: "Before-and-after numbers on your own data, agreed with you first." },
     ] as Pair[],
     sheetFoot: "Start with one task. Scale only what pays.",
   },
@@ -79,9 +79,9 @@ const en = {
     body: "We focus on established trading, distribution, e-commerce and manufacturing businesses with existing digital records. Choose a repeatable workflow that affects revenue, margin, speed or cost.",
     items: [
       { key: "quote", t: "Quotation and product matching", d: "Turn customer requirements into a draft quote, check specifications, stock and margin against approved records, then send to your team for approval.", win: "Faster quotes, better margin control" },
-      { key: "intake", t: "Request intake", d: "Emails and forms read, checked and entered into your ERP or CRM.", win: "Faster replies, no retyping" },
-      { key: "report", t: "Recurring reports", d: "The weekly report built from several spreadsheets, without copy and paste.", win: "On time, fewer errors" },
-      { key: "followup", t: "Chasing exceptions", d: "Open items followed up until someone closes them, with a record of each.", win: "Every open item has an owner and a record" },
+      { key: "intake", t: "Request intake", d: "AI reads emails and forms, checks them and enters them into your ERP or CRM.", win: "Faster replies, no retyping" },
+      { key: "report", t: "Recurring reports", d: "AI builds the weekly report from several spreadsheets, so nobody copies and pastes.", win: "On time, fewer errors" },
+      { key: "followup", t: "Chasing exceptions", d: "AI chases open items until someone closes them and logs every reminder.", win: "Every open item has an owner and a record" },
     ] as Outcome[],
     caveat: "These workflows are illustrations.",
     pick: "Ask about this task",
@@ -130,7 +130,7 @@ const en = {
     note: "Each step has a fixed scope and price, agreed in writing before work starts.",
   },
   trust: {
-    title: "Your data, your control, no lock-in.",
+    title: "Your data and your systems stay under your control.",
     items: [
       { t: "Least access", d: "AI sees only the data the task needs." },
       { t: "People approve", d: "Exceptions and important decisions stay with your team." },
@@ -157,7 +157,7 @@ const en = {
     body: "In 30 minutes we check whether AI fits that task, which result to measure, and what a first pilot would cost. The call and the pilot quote are free.",
     prep: { t: "Bring", items: ["The task, with 5–10 real examples (sensitive data removed)", "Rough cases per month and minutes per case", "The software involved"] },
     after: { t: "You leave with", items: ["A first answer: is this task a good fit for AI?", "A rough range of the hours and cost at stake", "A free quote for the first pilot, and how success will be measured"] },
-    cta: "Go to the form",
+    cta: "Book a free 30-minute call",
     email: "Prefer email? Write to",
     identity: "Cloudjet Solutions (Lumi) · Singapore company 201708398E · Ho Chi Minh City office: F Central, 16A Lê Hồng Phong, District 10 · Tax ID 0312033924",
   },
@@ -168,12 +168,12 @@ const en = {
 const vi: typeof en = {
   lang: "vi",
   meta: {
-    title: "Lumi FDE – Đội ngũ kỹ sư AI cho doanh nghiệp Việt Nam",
+    title: "Lumi FDE | Đội ngũ kỹ sư AI cho doanh nghiệp Việt Nam",
     description: "Triển khai AI cho doanh nghiệp Việt Nam đang hoạt động ổn định. Kỹ sư Lumi cùng đội ngũ của anh/chị đưa AI vào một việc lặp lại tốn kém (báo giá, nhập đơn từ email, đối soát, báo cáo định kỳ) trên phần mềm đang dùng, và đo kết quả.",
   },
   nav: { playbook: "Cách chúng tôi làm", outcomes: "Hiệu quả", savings: "Tiết kiệm", clients: "Khách hàng", book: "Trao đổi 30 phút", label: "Trang FDE" },
   hero: {
-    eyebrow: "Lumi FDE · Đưa AI vào việc thật",
+    eyebrow: "Lumi FDE · Kỹ sư triển khai AI tại doanh nghiệp",
     trend: "Dành cho doanh nghiệp thương mại, phân phối, thương mại điện tử và sản xuất",
     lines: ["Đội ngũ kỹ sư AI của doanh nghiệp.", "Không cần tự tuyển cả đội.", "Bắt đầu từ việc anh/chị biết đang tốn kém."],
     body: "Báo giá, nhập đơn từ email, đối soát, báo cáo định kỳ: chọn một việc lặp lại đang chiếm thời gian của đội ngũ. Kỹ sư Lumi làm cùng người trực tiếp làm việc đó, đưa AI vào ngay trên phần mềm đang dùng, đo kết quả rồi duy trì phần có hiệu quả.",
@@ -182,8 +182,8 @@ const vi: typeof en = {
     sheetLabel: "Anh/chị nhận được",
     gains: [
       { t: "Mỗi người làm được nhiều hơn", d: "AI lo các bước lặp lại. Đội ngũ của anh/chị xử lý ngoại lệ." },
-      { t: "Hiệu quả kinh doanh tốt hơn", d: "Báo giá nhanh hơn, ít sai sót và kiểm soát tốt hơn chi phí, biên lợi nhuận." },
-      { t: "Đo kết quả trước khi mở rộng", d: "Số liệu trước và sau trên dữ liệu của anh/chị, thống nhất trước khi triển khai rộng." },
+      { t: "Báo giá nhanh hơn, ít sai hơn", d: "Kiểm soát chặt chi phí và biên lợi nhuận trên từng báo giá." },
+      { t: "Đo kết quả trước khi mở rộng", d: "Số liệu trước và sau trên dữ liệu của anh/chị, thống nhất cách đo từ đầu." },
     ],
     sheetFoot: "Bắt đầu từ một việc. Chỉ mở rộng khi đã thấy hiệu quả.",
   },
@@ -221,9 +221,9 @@ const vi: typeof en = {
     body: "Chúng tôi ưu tiên doanh nghiệp thương mại, phân phối, thương mại điện tử và sản xuất đã có dữ liệu số. Chọn một quy trình lặp lại ảnh hưởng đến doanh thu, biên lợi nhuận, tốc độ hoặc chi phí.",
     items: [
       { key: "quote", t: "Báo giá và chọn sản phẩm", d: "Từ yêu cầu của khách, lập báo giá nháp, kiểm tra thông số, tồn kho và biên lợi nhuận theo dữ liệu được phép dùng, rồi chuyển đội ngũ duyệt.", win: "Báo giá nhanh, kiểm soát biên lợi nhuận" },
-      { key: "intake", t: "Tiếp nhận yêu cầu", d: "Email, biểu mẫu được đọc, kiểm tra và nhập vào ERP hoặc CRM.", win: "Phản hồi nhanh, không nhập lại" },
-      { key: "report", t: "Báo cáo định kỳ", d: "Báo cáo tuần tổng hợp từ nhiều file, không cần chép dán.", win: "Đúng hạn, ít sai sót" },
-      { key: "followup", t: "Theo dõi ngoại lệ", d: "Việc còn treo được nhắc tới khi có người đóng, kèm ghi nhận từng lần.", win: "Việc còn treo nào cũng có người phụ trách và lịch sử theo dõi" },
+      { key: "intake", t: "Tiếp nhận yêu cầu", d: "AI đọc email, biểu mẫu, kiểm tra rồi nhập vào ERP hoặc CRM.", win: "Phản hồi nhanh, không nhập lại" },
+      { key: "report", t: "Báo cáo định kỳ", d: "AI tổng hợp báo cáo tuần từ nhiều file, không ai phải chép dán.", win: "Đúng hạn, ít sai sót" },
+      { key: "followup", t: "Theo dõi ngoại lệ", d: "AI nhắc việc còn treo tới khi có người đóng và ghi lại từng lần nhắc.", win: "Việc còn treo nào cũng có người phụ trách và lịch sử theo dõi" },
     ],
     caveat: "Các quy trình trên là minh họa.",
     pick: "Hỏi về việc này",
@@ -272,7 +272,7 @@ const vi: typeof en = {
     note: "Mỗi bước có phạm vi và chi phí cố định, chốt bằng văn bản trước khi bắt đầu.",
   },
   trust: {
-    title: "Dữ liệu của anh/chị, quyền của anh/chị, không bị phụ thuộc.",
+    title: "Dữ liệu và hệ thống vẫn do anh/chị kiểm soát.",
     items: [
       { t: "Quyền vừa đủ", d: "AI chỉ thấy dữ liệu mà việc đó cần." },
       { t: "Người duyệt", d: "Ngoại lệ và quyết định quan trọng vẫn do đội ngũ của anh/chị." },
@@ -299,7 +299,7 @@ const vi: typeof en = {
     body: "Trong 30 phút, chúng tôi cùng anh/chị xem AI có phù hợp với việc đó không, đo kết quả nào và pilot đầu tiên tốn bao nhiêu. Buổi trao đổi và báo giá pilot đều miễn phí.",
     prep: { t: "Chuẩn bị", items: ["Việc đó, kèm 5–10 ví dụ thật (đã ẩn dữ liệu nhạy cảm)", "Ước tính số lượt mỗi tháng và số phút mỗi lượt", "Phần mềm đang dùng"] },
     after: { t: "Sau buổi trao đổi", items: ["Câu trả lời ban đầu: việc này có phù hợp với AI không?", "Ước tính sơ bộ số giờ và chi phí liên quan", "Báo giá pilot đầu tiên miễn phí, kèm cách đo thành công"] },
-    cta: "Lên form",
+    cta: "Trao đổi 30 phút miễn phí",
     email: "Muốn trao đổi qua email? Viết cho",
     identity: "Cloudjet Solutions (Lumi) · Công ty tại Singapore 201708398E · Văn phòng TP.HCM: Tòa nhà F Central, 16A Lê Hồng Phong, Quận 10 · MST 0312033924",
   },

@@ -8,7 +8,7 @@ export const fdeRequestRoutes = { en: "/fde/request", vi: "/vi/fde/request" } as
 
 const en = {
   meta: {
-    title: "Book a free 30-minute call – Lumi FDE",
+    title: "Book a free 30-minute call | Lumi FDE",
     description: "Tell Lumi which repetitive task costs your team the most (quotes, email orders, reconciliation, reports). An engineer calls you within one working day for a free 30-minute call.",
   },
   h1: "Send Lumi the task you want AI to take on",
@@ -28,7 +28,7 @@ const en = {
 
 const vi: typeof en = {
   meta: {
-    title: "Trao đổi 30 phút miễn phí – Lumi FDE",
+    title: "Trao đổi 30 phút miễn phí | Lumi FDE",
     description: "Cho Lumi biết việc lặp lại nào đang tốn thời gian của đội ngũ (báo giá, nhập đơn từ email, đối soát, báo cáo). Kỹ sư Lumi gọi lại trong 1 ngày làm việc để trao đổi miễn phí 30 phút.",
   },
   h1: "Gửi Lumi việc anh/chị muốn đưa AI vào",
