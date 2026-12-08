@@ -4,8 +4,8 @@ import type { FdeLocale } from "./fde";
 const en = {
   form: {
     eyebrow: "Free 30-minute consultation",
-    title: "Which task do you want AI to take on?",
-    subtitle: "Pick the task that costs you most. A Lumi engineer will contact you within one working day to set up the consultation.",
+    title: "Deploy AI on your most costly workflow",
+    subtitle: "Choose the workflow. A Lumi engineer contacts you within one working day to schedule the consultation.",
     service: "The task", servicePlaceholder: "Choose a task",
     serviceOptions: [["quote", "Quotes and product matching"], ["intake", "Orders and requests from email into our system"], ["reconcile", "Reconciling orders, receivables, COD or stock"], ["report", "Recurring reports from several files"], ["followup", "Chasing open items"], ["other", "Another task"]] as [string, string][],
     company: "Company", companyPlaceholder: "ABC Co., Ltd.",
@@ -61,8 +61,8 @@ const en = {
 const vi: typeof en = {
   form: {
     eyebrow: "Tư vấn miễn phí 30 phút",
-    title: "Doanh nghiệp muốn đưa AI vào việc nào?",
-    subtitle: "Chọn việc đang tốn kém nhất. Kỹ sư Lumi liên hệ trong 1 ngày làm việc để hẹn buổi tư vấn.",
+    title: "Triển khai AI cho quy trình đang tốn kém nhất",
+    subtitle: "Chọn quy trình. Kỹ sư Lumi liên hệ trong 1 ngày làm việc để hẹn lịch tư vấn.",
     service: "Việc cần cải thiện", servicePlaceholder: "Chọn một việc",
     serviceOptions: [["quote", "Báo giá, khớp mã sản phẩm"], ["intake", "Nhập đơn, yêu cầu từ email vào hệ thống"], ["reconcile", "Đối soát đơn hàng, công nợ, tiền COD, tồn kho"], ["report", "Báo cáo định kỳ từ nhiều file"], ["followup", "Theo dõi, nhắc việc còn treo"], ["other", "Việc khác"]],
     company: "Tên công ty", companyPlaceholder: "Công ty TNHH ABC",

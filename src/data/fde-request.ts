@@ -11,7 +11,7 @@ const en = {
     title: "Free 30-minute consultation | Lumi FDE",
     description: "Tell Lumi which repetitive task costs your team the most (quotes, email orders, reconciliation, reports). An engineer calls you within one working day for a free 30-minute consultation.",
   },
-  h1: "Send Lumi the task you want AI to take on",
+  h1: "Book a free 30-minute AI deployment consultation",
   next: {
     title: "After you send it",
     steps: [
@@ -31,7 +31,7 @@ const vi: typeof en = {
     title: "Tư vấn miễn phí 30 phút | Lumi FDE",
     description: "Cho Lumi biết việc lặp lại nào đang tốn kém nhất (báo giá, nhập đơn từ email, đối soát, báo cáo). Kỹ sư Lumi gọi lại trong 1 ngày làm việc để tư vấn miễn phí 30 phút.",
   },
-  h1: "Gửi Lumi việc doanh nghiệp muốn đưa AI vào",
+  h1: "Đăng ký tư vấn triển khai AI miễn phí 30 phút",
   next: {
     title: "Sau khi gửi",
     steps: [
