@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { FDE_ADS_BOOKED, FDE_ADS_TAG, FDE_LEAD_EVENT, fdeLeadParams, reportFdeLead } from "../src/lib/fde/analytics.ts";
+import { FDE_ADS_BOOKED, FDE_ADS_TAG, FDE_LEAD_EVENT, fdeLeadParams, formPageOf, reportFdeLead } from "../src/lib/fde/analytics.ts";
 
 test("the booked-call event carries only the source, language and form path", () => {
   assert.deepEqual(fdeLeadParams("vi", "in_page"), { lead_source: "fde_booking", language: "vi", form_path: "in_page" });
@@ -58,4 +58,27 @@ test("refusal codes keep an HTTP status and the error source", async () => {
   const { errorFieldsParam } = await import("../src/lib/fde/analytics.ts");
   assert.equal(errorFieldsParam({ form: "http_403" }), "form:http_403");
   assert.equal(errorFieldsParam({ task: "short", phone: "invalid" }), "phone:invalid,task:short");
+});
+
+test("form_page names the page the form sits on", () => {
+  assert.equal(formPageOf("request"), "request");
+  assert.equal(formPageOf("book"), "book");
+  assert.equal(formPageOf("fde"), "fde");
+  assert.equal(formPageOf(undefined), "fde");
+  assert.equal(formPageOf("<script>"), "fde");
+  assert.deepEqual(fdeLeadParams("vi", "in_page", "request"), { lead_source: "fde_booking", language: "vi", form_path: "in_page", form_page: "request" });
+  const calls: unknown[][] = [];
+  reportFdeLead("vi", "in_page", { gtag: (...args: unknown[]) => { calls.push(args); } }, "request");
+  assert.deepEqual(calls[0], ["event", FDE_LEAD_EVENT, { lead_source: "fde_booking", language: "vi", form_path: "in_page", form_page: "request" }]);
+});
+
+test("each page tells the form which page it is on", () => {
+  const read = (f: string) => readFileSync(`src/components/fde/${f}`, "utf8");
+  assert.match(read("FdeRequestPage.astro"), /<BookingForm[^>]*page="request"/);
+  assert.match(read("FdePage.astro"), /<BookingForm[^>]*page="fde"/);
+  assert.match(read("BookPage.astro"), /<BookingForm[^>]*page="book"/);
+  assert.match(read("BookingForm.astro"), /data-form-page=\{page\}/);
+  const client = readFileSync("src/scripts/fde-client.ts", "utf8");
+  assert.match(client, /formPageOf\(form\.dataset\.formPage\)/);
+  assert.match(client, /reportFdeLead\(lang, "in_page", undefined, page\)/);
 });

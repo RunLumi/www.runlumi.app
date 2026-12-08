@@ -10,11 +10,13 @@
 // Analytics without personal data (src/lib/fde/analytics.ts).
 import { fdeFormContent } from "../../data/fde-form";
 import type { FdeLocale } from "../../data/fde";
+import type { FdeFormPage } from "../../lib/fde/analytics";
 import type { BookingInput, FieldErrors } from "../../lib/fde/booking";
 import { fieldMessage } from "../../lib/fde/messages";
 
-interface Props { lang: FdeLocale; values?: Partial<BookingInput>; errors?: FieldErrors; id?: string }
-const { lang, values = {}, errors = {}, id } = Astro.props;
+// `page` names the page in the GA4 events (form_page), see src/lib/fde/analytics.ts.
+interface Props { lang: FdeLocale; values?: Partial<BookingInput>; errors?: FieldErrors; id?: string; page?: FdeFormPage }
+const { lang, values = {}, errors = {}, id, page = "fde" } = Astro.props;
 const f = fdeFormContent[lang].form;
 const e = fdeFormContent[lang].errors;
 const vi = lang === "vi";
@@ -27,7 +29,7 @@ const formError = errors.form ? (e as Record<string, string>)[errors.form] ?? e.
 const errorStrings = JSON.stringify({ ...e });
 const describe = (field: string) => errors[field as keyof FieldErrors] ? `bk-${field}-error` : undefined;
 ---
-<form class="fde-form sheet" id={id} method="post" action={action} novalidate data-fde-form data-lang={lang} data-errors={errorStrings}>
+<form class="fde-form sheet" id={id} method="post" action={action} novalidate data-fde-form data-lang={lang} data-form-page={page} data-errors={errorStrings}>
   <header class="fde-form-head">
     <p class="fde-form-eyebrow">{f.eyebrow}</p>
     <h2 class="fde-form-title">{f.title}</h2>
