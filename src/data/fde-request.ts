@@ -21,6 +21,7 @@ const en = {
     ],
   },
   promises: ["Your details are used only to contact you about this request.", "Not a sales pitch."],
+  clients: "Businesses that have worked with Lumi",
   more: "See how Lumi works",
   email: "Prefer email? Write to",
 };
@@ -40,6 +41,7 @@ const vi: typeof en = {
     ],
   },
   promises: ["Thông tin chỉ dùng để liên hệ về yêu cầu này.", "Không phải buổi chào bán."],
+  clients: "Doanh nghiệp đã làm việc cùng Lumi",
   more: "Xem cách Lumi triển khai",
   email: "Muốn trao đổi qua email? Viết cho",
 };

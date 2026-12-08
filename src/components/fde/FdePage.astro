@@ -84,7 +84,7 @@ const yearly = Math.round((hours * example.cost * 12) / 1000) * 1000;
     <section class="fde-strip" aria-labelledby="fde-strip-label">
       <div class="shell">
         <p class="fde-strip-label" id="fde-strip-label">{c.strip.label}</p>
-        <ClientWall variant="strip" label={c.strip.label} lang={lang} />
+        <ClientWall variant="strip" label={c.strip.label} limit={12} />
         <a class="text-link fde-strip-more" href={fdeRoutes.clients[lang]}>{c.strip.more} ({fdeClients.length})<PublicIcon name="arrow" size={18} /></a>
       </div>
     </section>

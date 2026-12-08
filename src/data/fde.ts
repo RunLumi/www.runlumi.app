@@ -73,7 +73,7 @@ const en = {
     ok: "Handled correctly", human: "Sent to a person", result: "96 correct · 4 to a person · 0 wrong",
     bar: "Go-live bar agreed with you: at least 95% correct, the rest to a person, none wrong.",
   },
-  strip: { label: "Businesses that have worked with Lumi", more: "See the full list" },
+  strip: { label: "Cloudjet Solutions, the company behind Lumi, has worked with", more: "See the full list" },
   outcomes: {
     label: "Where AI pays off", title: "Start where delays and errors cost your business.",
     body: "We focus on established trading, distribution, e-commerce and manufacturing businesses with existing digital records. Choose a repeatable workflow that affects revenue, margin, speed or cost.",
@@ -215,7 +215,7 @@ const vi: typeof en = {
     ok: "Xử lý đúng", human: "Chuyển người duyệt", result: "96 đúng · 4 chuyển người · 0 sai",
     bar: "Ngưỡng đưa vào dùng đã thống nhất: ít nhất 95% đúng, còn lại chuyển người, không yêu cầu nào sai.",
   },
-  strip: { label: "Doanh nghiệp đã làm việc cùng Lumi", more: "Xem toàn bộ danh sách" },
+  strip: { label: "Cloudjet Solutions, công ty phát triển Lumi, đã làm việc với", more: "Xem toàn bộ danh sách" },
   outcomes: {
     label: "AI hiệu quả ở đâu", title: "Bắt đầu từ nơi chậm trễ và sai sót gây tổn thất.",
     body: "Chúng tôi ưu tiên doanh nghiệp thương mại, phân phối, thương mại điện tử và sản xuất đã có dữ liệu số. Chọn một quy trình lặp lại ảnh hưởng đến doanh thu, biên lợi nhuận, tốc độ hoặc chi phí.",
