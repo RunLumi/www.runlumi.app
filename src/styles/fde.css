@@ -511,21 +511,29 @@ main #how.is-live > .mo-pc__grid { align-content: start; }
 /* The heading's second line names the services: quieter size, brand colour. */
 .fde-hero h1 .fde-hero-quiet:nth-child(2) { color: var(--color-lumi-blue); }
 
-/* Stand-alone request page (/fde/request, /vi/fde/request): the form first, trust beside it. */
-.fde-request { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 56px; align-items: start; padding-block: 40px 72px; }
+/* Stand-alone request page (/fde/request, /vi/fde/request): the form first, a navy trust panel beside it. */
+.fde-request { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 40px; align-items: start; padding-block: 40px 72px; }
 .fde-request-form .fde-form { box-shadow: 0 1px 0 #fff inset, 0 24px 48px -28px rgb(16 42 67 / 38%); }
-.fde-request-aside { display: grid; gap: 28px; padding-top: 8px; }
+.fde-request-aside { display: grid; gap: 28px; padding: 32px; border-radius: 14px; color: #fff;
+  background: radial-gradient(120% 80% at 100% 0%, color-mix(in oklch, var(--color-lumi-blue) 45%, transparent), transparent 60%), linear-gradient(165deg, var(--color-civic-navy), color-mix(in oklch, var(--color-civic-navy) 82%, black));
+  box-shadow: 0 30px 60px -36px rgb(16 42 67 / 60%); }
 .fde-request-block { display: grid; gap: 14px; }
-.fde-request-label { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-soft-slate); }
-.fde-request .fde-clients-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: start; gap: 18px 24px; }
-.fde-request-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.fde-request-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; }
-.fde-request-steps .fde-n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-civic-navy); color: #fff; font-size: 13px; font-weight: 650; }
-.fde-request-steps p { margin: 3px 0 0; font-size: 15px; line-height: 1.55; color: var(--color-ink); }
-.fde-request-promises { justify-content: flex-start; }
-.fde-request-foot { gap: 8px; padding-top: 20px; border-top: 1px solid var(--color-border); }
-.fde-request-foot .fde-note, .fde-request-foot .fde-identity { margin: 0; }
+.fde-request-label { margin: 0; font-size: 12px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(255 255 255 / 70%); }
+.fde-clients-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.fde-clients-tiles .fde-client { display: grid; place-items: center; height: 64px; padding: 10px 14px; border-radius: 10px; background: #fff; box-shadow: 0 1px 0 rgb(16 42 67 / 6%); }
+.fde-clients-tiles img { width: auto; object-fit: contain; }
+.fde-request-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.fde-request-steps li { display: grid; grid-template-columns: 30px 1fr; gap: 14px; align-items: start; }
+.fde-request-steps .fde-n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(255 255 255 / 12%); border: 1px solid rgb(255 255 255 / 28%); color: #fff; font-size: 13px; font-weight: 650; }
+.fde-request-steps p { margin: 4px 0 0; font-size: 15px; line-height: 1.55; color: rgb(255 255 255 / 92%); }
+.fde-request-promises { justify-content: flex-start; color: rgb(255 255 255 / 82%); }
+.fde-request-foot { gap: 8px; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / 16%); }
+.fde-request-foot .text-link, .fde-request-foot a { color: #fff; }
+.fde-request-foot .fde-note { margin: 0; color: rgb(255 255 255 / 78%); }
+.fde-request-foot .fde-identity { margin: 0; color: rgb(255 255 255 / 58%); }
 @media (max-width: 900px) {
-  .fde-request { grid-template-columns: 1fr; gap: 36px; padding-block: 20px 56px; }
+  .fde-request { grid-template-columns: 1fr; gap: 28px; padding-block: 20px 56px; }
   .fde-request-form .fde-form { padding: 24px 20px; }
+  .fde-request-aside { padding: 24px 20px; }
+  .fde-clients-tiles .fde-client { height: 56px; padding: 8px 10px; }
 }

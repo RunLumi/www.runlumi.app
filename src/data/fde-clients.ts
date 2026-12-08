@@ -8,6 +8,8 @@
 //
 // Logos are the ones Cloudjet shows on that page; a test checks each file exists.
 // Four more (BAGA, HotPrint, VICHEM, PrintUp) were confirmed by the owner.
+// Owner, 2026-12-08: the label above the logos names Lumi (the brand of
+// Cloudjet Solutions, which signs the company identity on every FDE page).
 
 export interface FdeClient {
   name: string;

@@ -3,7 +3,9 @@
 // 2026-12-08). The request form is the first thing on the page, on every
 // screen size; client logos, the next steps and the company identity sit
 // beside it (below it on a phone) so the page reads as a real company, not
-// a lead trap. Kept out of search (noindex): /fde is the page to rank.
+// a lead trap. The FDE header stays (owner, 2026-12-08: aligned with the
+// site); its "book" button scrolls to this form. Kept out of search
+// (noindex): /fde is the page to rank.
 import FdeShell from "./FdeShell.astro";
 import BookingForm from "./BookingForm.astro";
 import ClientWall from "./ClientWall.astro";
@@ -18,7 +20,7 @@ const { lang } = Astro.props;
 const c = fdeContent[lang];
 const r = fdeRequestContent[lang];
 ---
-<FdeShell lang={lang} title={r.meta.title} description={r.meta.description} canonicalPath={fdeRequestRoutes[lang]} alternateEnPath={fdeRequestRoutes.en} alternateViPath={fdeRequestRoutes.vi} noIndex minimal>
+<FdeShell lang={lang} title={r.meta.title} description={r.meta.description} canonicalPath={fdeRequestRoutes[lang]} alternateEnPath={fdeRequestRoutes.en} alternateViPath={fdeRequestRoutes.vi} noIndex current="request">
   <section class="shell fde-request" aria-labelledby="fde-request-title">
     <h1 id="fde-request-title" class="sr-only">{r.h1}</h1>
     <div class="fde-request-form"><BookingForm lang={lang} id="book" /></div>
@@ -26,7 +28,7 @@ const r = fdeRequestContent[lang];
       {fdeClients.length > 0 && (
         <div class="fde-request-block">
           <p class="fde-request-label">{c.strip.label}</p>
-          <ClientWall variant="strip" label={c.strip.label} limit={9} />
+          <ClientWall variant="tiles" label={c.strip.label} limit={9} />
         </div>
       )}
       <div class="fde-request-block">
