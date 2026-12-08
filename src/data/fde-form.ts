@@ -3,9 +3,9 @@ import type { FdeLocale } from "./fde";
 
 const en = {
   form: {
-    eyebrow: "Free 30-minute call",
+    eyebrow: "Free 30-minute consultation",
     title: "Which task do you want AI to take on?",
-    subtitle: "Pick one repetitive task. A Lumi engineer will contact you within one working day.",
+    subtitle: "Pick the task that costs you most. A Lumi engineer will contact you within one working day to set up the consultation.",
     service: "The task", servicePlaceholder: "Choose a task",
     serviceOptions: [["quote", "Quotes and product matching"], ["intake", "Orders and requests from email into our system"], ["reconcile", "Reconciling orders, receivables, COD or stock"], ["report", "Recurring reports from several files"], ["followup", "Chasing open items"], ["other", "Another task"]] as [string, string][],
     company: "Company", companyPlaceholder: "ABC Co., Ltd.",
@@ -13,7 +13,7 @@ const en = {
     task: "Tell us more", optional: "(optional)",
     taskPlaceholder: "For example: about 300 quotes a month, 25 minutes each",
     consent: "I agree that Lumi may store these details and contact me by phone or Zalo about this request.",
-    submit: "Book a free 30-minute call", submitting: "Sending…",
+    submit: "Book a free 30-minute consultation", submitting: "Sending…",
     assurances: ["Reply within one working day", "Free quote for the first pilot", "Not a sales pitch"],
     honeypot: "Leave this empty",
     // Still read by /fde/book for pages cached with the older long form.
@@ -24,7 +24,7 @@ const en = {
   errors: {
     required: "Please fill this in.", choose: "Please choose one.", invalid: "That email address isn't in a valid format.", service: "Please choose a task.",
     phone: "Enter a 10-digit Vietnamese number starting with 0 or +84.",
-    short: "Please say a little more (at least 15 characters) so the call can go straight to the point.", long: "Please keep it under 800 characters.",
+    short: "Please say a little more (at least 15 characters) so the consultation can go straight to the point.", long: "Please keep it under 800 characters.",
     url: "Please don't include links.", company_short: "Enter at least 2 characters.", company_long: "Please keep it under 120 characters.",
     slot: "Pick a time.", unavailable: "That time isn't offered. Pick another.",
     taken: "Someone has just booked this time. Please pick another.", consent: "Please tick the box so we can contact you.",
@@ -36,8 +36,8 @@ const en = {
     summary: "Please check the highlighted fields.",
   },
   result: {
-    title: "Thank you. We've received your request.", lead: (email: string) => `A Lumi engineer will call or message you on Zalo within one working day to arrange a free 30-minute call.${email ? ` We'll also write to ${email}.` : ""}`,
-    next: "Before the call", back: "Back to the FDE page", reminders: "If it's urgent, write to us at hi@runlumi.app.",
+    title: "Thank you. We've received your request.", lead: (email: string) => `A Lumi engineer will call or message you on Zalo within one working day to arrange a free 30-minute consultation.${email ? ` We'll also write to ${email}.` : ""}`,
+    next: "Before the consultation", back: "Back to the FDE page", reminders: "If it's urgent, write to us at hi@runlumi.app.",
   },
   manage: {
     title: "Your call with Lumi", when: "When", company: "Company", status: "Status", confirmed: "Booked", cancelled: "Cancelled",
@@ -54,15 +54,15 @@ const en = {
     lead: "Cloudjet Solutions builds Lumi. The organisations below have worked with Cloudjet on business software.",
     count: (n: number) => `${n} organisations`,
     proof: "We publish a result only when the client agrees and the numbers were measured together.",
-    ctaTitle: "Talk through one workflow in 30 minutes", cta: "Book a free 30-minute call",
+    ctaTitle: "A free 30-minute consultation on one workflow", cta: "Book a free 30-minute consultation",
   },
 };
 
 const vi: typeof en = {
   form: {
-    eyebrow: "Trao đổi miễn phí 30 phút",
-    title: "Anh/chị muốn đưa AI vào việc nào?",
-    subtitle: "Chọn một việc lặp lại, kỹ sư Lumi sẽ liên hệ trong 1 ngày làm việc.",
+    eyebrow: "Tư vấn miễn phí 30 phút",
+    title: "Doanh nghiệp muốn đưa AI vào việc nào?",
+    subtitle: "Chọn việc đang tốn kém nhất. Kỹ sư Lumi liên hệ trong 1 ngày làm việc để hẹn buổi tư vấn.",
     service: "Việc cần cải thiện", servicePlaceholder: "Chọn một việc",
     serviceOptions: [["quote", "Báo giá, khớp mã sản phẩm"], ["intake", "Nhập đơn, yêu cầu từ email vào hệ thống"], ["reconcile", "Đối soát đơn hàng, công nợ, tiền COD, tồn kho"], ["report", "Báo cáo định kỳ từ nhiều file"], ["followup", "Theo dõi, nhắc việc còn treo"], ["other", "Việc khác"]],
     company: "Tên công ty", companyPlaceholder: "Công ty TNHH ABC",
@@ -70,7 +70,7 @@ const vi: typeof en = {
     task: "Mô tả thêm", optional: "(không bắt buộc)",
     taskPlaceholder: "Ví dụ: khoảng 300 báo giá mỗi tháng, mỗi báo giá mất 25 phút",
     consent: "Tôi đồng ý để Lumi lưu thông tin và liên hệ qua điện thoại hoặc Zalo về yêu cầu này.",
-    submit: "Trao đổi 30 phút miễn phí", submitting: "Đang gửi…",
+    submit: "Tư vấn miễn phí 30 phút", submitting: "Đang gửi…",
     assurances: ["Phản hồi trong 1 ngày làm việc", "Báo giá pilot đầu tiên miễn phí", "Không phải buổi chào bán"],
     honeypot: "Để trống ô này",
     email: "Email công việc", headcount: "Số nhân viên dự kiến dùng AI", budget: "Ngân sách dự kiến cho AI mỗi tháng", choose: "Chọn",
@@ -78,28 +78,28 @@ const vi: typeof en = {
     budgetOptions: [["lt20", "Dưới 20 triệu"], ["20-50", "20–50 triệu"], ["50-100", "50–100 triệu"], ["100-300", "100–300 triệu"], ["300+", "Trên 300 triệu"], ["unknown", "Chưa xác định"]],
   },
   errors: {
-    required: "Vui lòng điền mục này.", choose: "Anh/chị vui lòng chọn một mục.", invalid: "Email chưa đúng định dạng.", service: "Vui lòng chọn một việc.",
+    required: "Vui lòng điền mục này.", choose: "Vui lòng chọn một mục.", invalid: "Email chưa đúng định dạng.", service: "Vui lòng chọn một việc.",
     phone: "Vui lòng nhập số Việt Nam 10 chữ số, bắt đầu bằng 0 hoặc +84.",
-    short: "Anh/chị mô tả thêm một chút (tối thiểu 15 ký tự) để buổi trao đổi đi thẳng vào việc.", long: "Anh/chị vui lòng viết gọn dưới 800 ký tự.",
+    short: "Vui lòng mô tả thêm (tối thiểu 15 ký tự) để buổi tư vấn đi thẳng vào việc.", long: "Vui lòng viết gọn dưới 800 ký tự.",
     url: "Vui lòng không chèn đường link.", company_short: "Tên công ty cần ít nhất 2 ký tự.", company_long: "Tên công ty tối đa 120 ký tự.",
-    slot: "Anh/chị vui lòng chọn giờ.", unavailable: "Giờ này không mở đặt lịch. Anh/chị vui lòng chọn giờ khác.",
-    taken: "Giờ này vừa có người đặt. Anh/chị chọn giờ khác giúp.", consent: "Vui lòng đánh dấu ô đồng ý để chúng tôi liên hệ.",
-    rate_limited: "Chưa gửi được yêu cầu. Anh/chị thử lại sau ít phút hoặc viết cho chúng tôi qua hi@runlumi.app.",
-    too_many: "Email (hoặc số điện thoại) này đã có một lịch đang chờ xác nhận hoặc sắp diễn ra. Nếu cần đổi giờ, anh/chị viết cho chúng tôi qua hi@runlumi.app.",
-    already_booked_this: "Anh/chị đã gửi yêu cầu cho đúng giờ này rồi. Chúng tôi sẽ xác nhận qua email.", spam: "Không thể nhận biểu mẫu này.",
-    already_requested: "Chúng tôi đã nhận yêu cầu từ email (hoặc số điện thoại) này và sẽ liên hệ để hẹn giờ. Nếu cần gấp, anh/chị viết cho chúng tôi qua hi@runlumi.app.",
+    slot: "Vui lòng chọn giờ.", unavailable: "Giờ này không mở đặt lịch. Vui lòng chọn giờ khác.",
+    taken: "Giờ này vừa có người đặt. Vui lòng chọn giờ khác.", consent: "Vui lòng đánh dấu ô đồng ý để chúng tôi liên hệ.",
+    rate_limited: "Chưa gửi được yêu cầu. Vui lòng thử lại sau ít phút hoặc viết cho chúng tôi qua hi@runlumi.app.",
+    too_many: "Email (hoặc số điện thoại) này đã có một lịch đang chờ xác nhận hoặc sắp diễn ra. Nếu cần đổi giờ, vui lòng viết cho chúng tôi qua hi@runlumi.app.",
+    already_booked_this: "Yêu cầu cho đúng giờ này đã được gửi. Chúng tôi sẽ xác nhận qua email.", spam: "Không thể nhận biểu mẫu này.",
+    already_requested: "Chúng tôi đã nhận yêu cầu từ email (hoặc số điện thoại) này và sẽ liên hệ để hẹn giờ. Nếu cần gấp, vui lòng viết cho chúng tôi qua hi@runlumi.app.",
     server: "Hệ thống của chúng tôi gặp lỗi và yêu cầu chưa được lưu. Vui lòng thử lại hoặc gửi email cho chúng tôi.",
     summary: "Vui lòng kiểm tra lại các mục được đánh dấu.",
   },
   result: {
-    title: "Cảm ơn anh/chị, Lumi đã nhận được yêu cầu.", lead: (email: string) => `Kỹ sư Lumi sẽ gọi hoặc nhắn Zalo trong 1 ngày làm việc để hẹn buổi trao đổi miễn phí 30 phút.${email ? ` Chúng tôi cũng sẽ gửi thông tin tới ${email}.` : ""}`,
-    next: "Trước buổi trao đổi", back: "Quay lại trang FDE", reminders: "Nếu cần gấp, anh/chị có thể viết cho chúng tôi qua hi@runlumi.app.",
+    title: "Cảm ơn. Lumi đã nhận được yêu cầu.", lead: (email: string) => `Kỹ sư Lumi sẽ gọi hoặc nhắn Zalo trong 1 ngày làm việc để hẹn buổi tư vấn miễn phí 30 phút.${email ? ` Chúng tôi cũng sẽ gửi thông tin tới ${email}.` : ""}`,
+    next: "Trước buổi tư vấn", back: "Quay lại trang FDE", reminders: "Nếu cần gấp, vui lòng viết cho chúng tôi qua hi@runlumi.app.",
   },
   manage: {
-    title: "Lịch trao đổi của anh/chị", when: "Thời gian", company: "Công ty", status: "Trạng thái", confirmed: "Đã đặt", cancelled: "Đã hủy",
-    cancel: "Hủy lịch này", cancelHint: "Khi hủy, giờ này được mở lại cho người khác và sự kiện được gỡ khỏi lịch của anh/chị.",
-    cancelled_ok: "Đã hủy lịch. Chúng tôi đã gửi email hủy sự kiện cho anh/chị.", rebook: "Đặt giờ khác",
-    not_found: "Link không hợp lệ. Vui lòng dùng link trong email xác nhận.", past: "Buổi trao đổi này đã bắt đầu hoặc đã qua.",
+    title: "Lịch tư vấn với Lumi", when: "Thời gian", company: "Công ty", status: "Trạng thái", confirmed: "Đã đặt", cancelled: "Đã hủy",
+    cancel: "Hủy lịch này", cancelHint: "Khi hủy, giờ này được mở lại cho người khác và sự kiện được gỡ khỏi lịch.",
+    cancelled_ok: "Đã hủy lịch. Chúng tôi đã gửi email hủy sự kiện.", rebook: "Đặt giờ khác",
+    not_found: "Link không hợp lệ. Vui lòng dùng link trong email xác nhận.", past: "Buổi tư vấn này đã bắt đầu hoặc đã qua.",
     already: "Lịch này đã được hủy trước đó.", reschedule: "Muốn đổi giờ: hủy lịch ở đây rồi đặt giờ mới.",
   },
   clients: {
@@ -110,7 +110,7 @@ const vi: typeof en = {
     lead: "Cloudjet Solutions là công ty phát triển Lumi. Các doanh nghiệp, tổ chức dưới đây đã làm việc với Cloudjet về phần mềm doanh nghiệp.",
     count: (n: number) => `${n} doanh nghiệp, tổ chức`,
     proof: "Chúng tôi chỉ công bố kết quả khi khách hàng đồng ý và số liệu được đo cùng nhau.",
-    ctaTitle: "Trao đổi một quy trình trong 30 phút", cta: "Trao đổi 30 phút miễn phí",
+    ctaTitle: "Tư vấn miễn phí 30 phút cho một quy trình", cta: "Tư vấn miễn phí 30 phút",
   },
 };
 
