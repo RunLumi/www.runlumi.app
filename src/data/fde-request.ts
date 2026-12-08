@@ -8,15 +8,15 @@ export const fdeRequestRoutes = { en: "/fde/request", vi: "/vi/fde/request" } as
 
 const en = {
   meta: {
-    title: "Book a free 30-minute call – Lumi FDE",
-    description: "Tell Lumi which repetitive task costs your team the most (quotes, email orders, reconciliation, reports). An engineer calls you within one working day for a free 30-minute call.",
+    title: "Free 30-minute consultation | Lumi FDE",
+    description: "Tell Lumi the repetitive task that costs your team time (quotes, email orders, reconciliation, reports). An engineer calls you within one working day for a free 30-minute consultation.",
   },
-  h1: "Send Lumi the task you want AI to take on",
+  h1: "Book a free 30-minute AI deployment consultation",
   next: {
     title: "After you send it",
     steps: [
       "A Lumi engineer calls or messages you on Zalo within one working day to set a time.",
-      "A 30-minute call about that task: volume, time per case, the software you use.",
+      "A 30-minute consultation on that task: volume, time per case, the software you use.",
       "If it fits, a free quote for the first pilot, with a clear scope and stop point.",
     ],
   },
@@ -28,16 +28,16 @@ const en = {
 
 const vi: typeof en = {
   meta: {
-    title: "Trao đổi 30 phút miễn phí – Lumi FDE",
-    description: "Cho Lumi biết việc lặp lại nào đang tốn thời gian của đội ngũ (báo giá, nhập đơn từ email, đối soát, báo cáo). Kỹ sư Lumi gọi lại trong 1 ngày làm việc để trao đổi miễn phí 30 phút.",
+    title: "Tư vấn miễn phí 30 phút | Lumi FDE",
+    description: "Cho Lumi biết việc lặp lại đang tốn kém (báo giá, nhập đơn từ email, đối soát, báo cáo). Kỹ sư Lumi gọi lại trong 1 ngày làm việc để tư vấn miễn phí 30 phút.",
   },
-  h1: "Gửi Lumi việc anh/chị muốn đưa AI vào",
+  h1: "Đăng ký tư vấn triển khai AI miễn phí 30 phút",
   next: {
-    title: "Sau khi anh/chị gửi",
+    title: "Sau khi gửi",
     steps: [
       "Kỹ sư Lumi gọi hoặc nhắn Zalo trong 1 ngày làm việc để hẹn giờ.",
-      "Trao đổi 30 phút về đúng việc đó: số lượng, thời gian mỗi lượt, phần mềm đang dùng.",
-      "Nếu phù hợp, anh/chị nhận báo giá pilot đầu tiên miễn phí, có phạm vi và điểm dừng rõ ràng.",
+      "Tư vấn 30 phút về đúng việc đó: số lượng, thời gian mỗi lượt, phần mềm đang dùng.",
+      "Nếu phù hợp, doanh nghiệp nhận báo giá pilot đầu tiên miễn phí, có phạm vi và điểm dừng rõ ràng.",
     ],
   },
   promises: ["Thông tin chỉ dùng để liên hệ về yêu cầu này.", "Không phải buổi chào bán."],
