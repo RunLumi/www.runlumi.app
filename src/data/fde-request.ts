@@ -9,7 +9,7 @@ export const fdeRequestRoutes = { en: "/fde/request", vi: "/vi/fde/request" } as
 const en = {
   meta: {
     title: "Free 30-minute consultation | Lumi FDE",
-    description: "Tell Lumi which repetitive task costs your team the most (quotes, email orders, reconciliation, reports). An engineer calls you within one working day for a free 30-minute consultation.",
+    description: "Tell Lumi the repetitive task that costs your team time (quotes, email orders, reconciliation, reports). An engineer calls you within one working day for a free 30-minute consultation.",
   },
   h1: "Book a free 30-minute AI deployment consultation",
   next: {
@@ -29,7 +29,7 @@ const en = {
 const vi: typeof en = {
   meta: {
     title: "Tư vấn miễn phí 30 phút | Lumi FDE",
-    description: "Cho Lumi biết việc lặp lại nào đang tốn kém nhất (báo giá, nhập đơn từ email, đối soát, báo cáo). Kỹ sư Lumi gọi lại trong 1 ngày làm việc để tư vấn miễn phí 30 phút.",
+    description: "Cho Lumi biết việc lặp lại đang tốn kém (báo giá, nhập đơn từ email, đối soát, báo cáo). Kỹ sư Lumi gọi lại trong 1 ngày làm việc để tư vấn miễn phí 30 phút.",
   },
   h1: "Đăng ký tư vấn triển khai AI miễn phí 30 phút",
   next: {

@@ -3,8 +3,8 @@ import type { FdeLocale } from "./fde";
 
 const en = {
   form: {
-    eyebrow: "Free 30-minute consultation",
-    title: "Deploy AI on your most costly workflow",
+    eyebrow: "Lumi FDE",
+    title: "Book a free 30-minute consultation",
     subtitle: "Choose the workflow. A Lumi engineer contacts you within one working day to schedule the consultation.",
     service: "The task", servicePlaceholder: "Choose a task",
     serviceOptions: [["quote", "Quotes and product matching"], ["intake", "Orders and requests from email into our system"], ["reconcile", "Reconciling orders, receivables, COD or stock"], ["report", "Recurring reports from several files"], ["followup", "Chasing open items"], ["other", "Another task"]] as [string, string][],
@@ -60,8 +60,8 @@ const en = {
 
 const vi: typeof en = {
   form: {
-    eyebrow: "Tư vấn miễn phí 30 phút",
-    title: "Triển khai AI cho quy trình đang tốn kém nhất",
+    eyebrow: "Lumi FDE",
+    title: "Đăng ký tư vấn miễn phí 30 phút",
     subtitle: "Chọn quy trình. Kỹ sư Lumi liên hệ trong 1 ngày làm việc để hẹn lịch tư vấn.",
     service: "Việc cần cải thiện", servicePlaceholder: "Chọn một việc",
     serviceOptions: [["quote", "Báo giá, khớp mã sản phẩm"], ["intake", "Nhập đơn, yêu cầu từ email vào hệ thống"], ["reconcile", "Đối soát đơn hàng, công nợ, tiền COD, tồn kho"], ["report", "Báo cáo định kỳ từ nhiều file"], ["followup", "Theo dõi, nhắc việc còn treo"], ["other", "Việc khác"]],
