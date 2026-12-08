@@ -1,0 +1,44 @@
+---
+// /fde/request and /vi/fde/request: the Google Ads landing page (owner,
+// 2026-12-08). The request form is the first thing on the page, on every
+// screen size; client logos, the next steps and the company identity sit
+// beside it (below it on a phone) so the page reads as a real company, not
+// a lead trap. Kept out of search (noindex): /fde is the page to rank.
+import FdeShell from "./FdeShell.astro";
+import BookingForm from "./BookingForm.astro";
+import ClientWall from "./ClientWall.astro";
+import PublicIcon from "../PublicIcon.astro";
+import { fdeContent, fdeRoutes, type FdeLocale } from "../../data/fde";
+import { fdeRequestContent, fdeRequestRoutes } from "../../data/fde-request";
+import { fdeClients } from "../../data/fde-clients";
+import { company } from "../../data/company";
+
+interface Props { lang: FdeLocale }
+const { lang } = Astro.props;
+const c = fdeContent[lang];
+const r = fdeRequestContent[lang];
+---
+<FdeShell lang={lang} title={r.meta.title} description={r.meta.description} canonicalPath={fdeRequestRoutes[lang]} alternateEnPath={fdeRequestRoutes.en} alternateViPath={fdeRequestRoutes.vi} noIndex minimal>
+  <section class="shell fde-request" aria-labelledby="fde-request-title">
+    <h1 id="fde-request-title" class="sr-only">{r.h1}</h1>
+    <div class="fde-request-form"><BookingForm lang={lang} id="book" /></div>
+    <aside class="fde-request-aside">
+      {fdeClients.length > 0 && (
+        <div class="fde-request-block">
+          <p class="fde-request-label">{c.strip.label}</p>
+          <ClientWall variant="strip" label={c.strip.label} limit={9} />
+        </div>
+      )}
+      <div class="fde-request-block">
+        <h2 class="fde-request-label">{r.next.title}</h2>
+        <ol class="fde-request-steps">{r.next.steps.map((step, index) => <li><span class="fde-n">{index + 1}</span><p>{step}</p></li>)}</ol>
+      </div>
+      <ul class="fde-assure fde-request-promises">{r.promises.map((item) => <li>{item}</li>)}</ul>
+      <div class="fde-request-block fde-request-foot">
+        <a class="text-link" href={fdeRoutes.page[lang]}>{r.more}<PublicIcon name="arrow" size={18} /></a>
+        <p class="fde-note">{r.email} <a href={`mailto:${company.email}`}>{company.email}</a></p>
+        <p class="fde-identity">{c.book.identity}</p>
+      </div>
+    </aside>
+  </section>
+</FdeShell>

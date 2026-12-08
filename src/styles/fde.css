@@ -510,3 +510,22 @@ main #how.is-live > .mo-pc__grid { align-content: start; }
 }
 /* The heading's second line names the services: quieter size, brand colour. */
 .fde-hero h1 .fde-hero-quiet:nth-child(2) { color: var(--color-lumi-blue); }
+
+/* Stand-alone request page (/fde/request, /vi/fde/request): the form first, trust beside it. */
+.fde-request { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 56px; align-items: start; padding-block: 40px 72px; }
+.fde-request-form .fde-form { box-shadow: 0 1px 0 #fff inset, 0 24px 48px -28px rgb(16 42 67 / 38%); }
+.fde-request-aside { display: grid; gap: 28px; padding-top: 8px; }
+.fde-request-block { display: grid; gap: 14px; }
+.fde-request-label { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-soft-slate); }
+.fde-request .fde-clients-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: start; gap: 18px 24px; }
+.fde-request-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.fde-request-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; }
+.fde-request-steps .fde-n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-civic-navy); color: #fff; font-size: 13px; font-weight: 650; }
+.fde-request-steps p { margin: 3px 0 0; font-size: 15px; line-height: 1.55; color: var(--color-ink); }
+.fde-request-promises { justify-content: flex-start; }
+.fde-request-foot { gap: 8px; padding-top: 20px; border-top: 1px solid var(--color-border); }
+.fde-request-foot .fde-note, .fde-request-foot .fde-identity { margin: 0; }
+@media (max-width: 900px) {
+  .fde-request { grid-template-columns: 1fr; gap: 36px; padding-block: 20px 56px; }
+  .fde-request-form .fde-form { padding: 24px 20px; }
+}
