@@ -35,7 +35,7 @@ const en = {
     trend: "For trading, distribution, e-commerce and B2B manufacturing businesses in Vietnam",
     lines: ["Your AI engineering team.", "Without hiring one.", "Start with the task you know is costing you."],
     body: "Quotes, orders from email, reconciliation, recurring reports: pick one repetitive task that eats your team's time. A Lumi engineer works beside the people who do it, puts AI into it on the software you already use, measures the result and maintains what works.",
-    primary: "Send the task", secondary: "See how it works",
+    primary: "Book a free 30-minute call", secondary: "See how it works",
     note: "Free 30-minute call · free quote for your first pilot · not a sales pitch",
     sheetLabel: "What you get",
     gains: [
@@ -177,7 +177,7 @@ const vi: typeof en = {
     trend: "Dành cho doanh nghiệp thương mại, phân phối, thương mại điện tử và sản xuất",
     lines: ["Đội ngũ kỹ sư AI của doanh nghiệp.", "Không cần tự tuyển cả đội.", "Bắt đầu từ việc anh/chị biết đang tốn kém."],
     body: "Báo giá, nhập đơn từ email, đối soát, báo cáo định kỳ: chọn một việc lặp lại đang chiếm thời gian của đội ngũ. Kỹ sư Lumi làm cùng người trực tiếp làm việc đó, đưa AI vào ngay trên phần mềm đang dùng, đo kết quả rồi duy trì phần có hiệu quả.",
-    primary: "Gửi việc cần làm", secondary: "Xem cách triển khai",
+    primary: "Trao đổi 30 phút miễn phí", secondary: "Xem cách triển khai",
     note: "Trao đổi miễn phí 30 phút · báo giá pilot đầu tiên miễn phí · không phải buổi chào bán",
     sheetLabel: "Anh/chị nhận được",
     gains: [

@@ -10,7 +10,7 @@ import "../../styles/fde.css";
 
 interface Props {
   lang: FdeLocale; title: string; description: string; canonicalPath: string;
-  alternateEnPath?: string | null; alternateViPath?: string | null; noIndex?: boolean; current?: "page" | "clients";
+  alternateEnPath?: string | null; alternateViPath?: string | null; noIndex?: boolean; current?: "page" | "clients" | "request";
   image?: string; imageAlt?: string;
 }
 const { lang, title, description, canonicalPath, alternateEnPath = null, alternateViPath = null, noIndex = false, current, image, imageAlt } = Astro.props;
@@ -19,6 +19,8 @@ const vi = lang === "vi";
 const page = fdeRoutes.page[lang];
 const onPage = current === "page";
 const anchor = (id: string) => (onPage ? `#${id}` : `${page}#${id}`);
+// The request page carries its own form, so "book" stays on that page.
+const bookHref = current === "request" ? "#book" : anchor("book");
 const links = [
   { href: anchor("outcomes"), label: c.nav.outcomes },
   { href: anchor("savings"), label: c.nav.savings },
@@ -45,12 +47,12 @@ const otherPath = (vi ? alternateEnPath : alternateViPath) ?? fdeRoutes.page[oth
       <nav class="main-nav" aria-label={c.nav.label}>{links.map((link) => <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>)}</nav>
       <div class="header-actions">
         <a class="language-link" href={otherPath} lang={other} aria-label={vi ? "EN: Read in English" : "VI: Đọc bằng tiếng Việt"}>{other.toUpperCase()}</a>
-        <a class="button button-sm" href={anchor("book")}>{c.nav.book}</a>
+        <a class="button button-sm" href={bookHref}>{c.nav.book}</a>
         <details class="mobile-menu">
           <summary aria-label={vi ? "Menu điều hướng" : "Navigation menu"}><PublicIcon name="menu" size={24} /></summary>
           <nav class="mobile-nav" aria-label={vi ? "Điều hướng trên di động" : "Mobile navigation"}>
             {links.map((link) => <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>)}
-            <a href={anchor("book")}>{c.nav.book}</a>
+            <a href={bookHref}>{c.nav.book}</a>
             <a href={vi ? "/vi" : "/"}>{vi ? "Trang chủ Lumi" : "Lumi home"}</a>
           </nav>
         </details>

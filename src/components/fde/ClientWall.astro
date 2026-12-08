@@ -2,13 +2,23 @@
 // The organisations Cloudjet (the company behind Lumi) has worked with, as
 // type-set names (or an approved logo). "strip" is the compact row under the
 // FDE hero; "grid" is the full list on /fde/clients.
-import { fdeClients } from "../../data/fde-clients";
+import { fdeClients, lumiClients, otherClientCount, otherClientsLabel } from "../../data/fde-clients";
 
-interface Props { variant: "strip" | "grid"; label?: string; limit?: number }
-const { variant, label, limit } = Astro.props;
-const clients = limit ? fdeClients.slice(0, limit) : fdeClients;
+interface Props { variant: "strip" | "grid" | "tiles"; label?: string; limit?: number; lang?: "en" | "vi" }
+const { variant, label, limit, lang = "en" } = Astro.props;
+// "tiles" (the request page) sits under a label that names Lumi, so it shows only
+// Lumi's own clients, then the rest as a count (owner, 2026-12-08). The /fde
+// strip and /fde/clients keep the full Cloudjet list.
+const lumiOnly = variant === "tiles";
+const othersText = lang === "vi" ? `và ${otherClientsLabel} doanh nghiệp khác` : `and ${otherClientsLabel} more businesses`;
+// "tiles" (the request page) shows only logos whose files are large enough to
+// stay sharp at tile size (at least 100 px wide, or SVG), never shown larger
+// than the file itself: several published logos are tiny and blur when scaled up.
+const sharp = (client: (typeof fdeClients)[number]) => !!client.logo && (client.logo.src.endsWith(".svg") || client.logo.width >= 100);
+const pool = lumiOnly ? lumiClients.filter(sharp) : fdeClients;
+const clients = limit ? pool.slice(0, limit) : pool;
 // Equal optical weight: wide wordmarks get less height, square marks more.
-const base = variant === "strip" ? 34 : 40;
+const base = variant === "grid" ? 40 : variant === "tiles" ? 40 : 34;
 const box = (width: number, height: number) => {
   const h = Math.round(Math.min(base * 1.25, Math.max(base * 0.55, base / Math.pow(width / height, 0.4))));
   return { h, w: Math.round((h * width) / height) };
@@ -19,9 +29,10 @@ const box = (width: number, height: number) => {
     {clients.map((client) => (
       <li class="fde-client">
         {client.logo
-          ? <img class:list={[{ "is-dark": client.logo.dark }]} src={client.logo.src} alt={client.name} width={box(client.logo.width, client.logo.height).w} height={box(client.logo.width, client.logo.height).h} style={`height:${box(client.logo.width, client.logo.height).h}px`} loading="lazy" decoding="async" />
+          ? <img class:list={[{ "is-dark": client.logo.dark }]} src={client.logo.src} alt={client.name} width={box(client.logo.width, client.logo.height).w} height={box(client.logo.width, client.logo.height).h} style={lumiOnly ? `height:${Math.min(box(client.logo.width, client.logo.height).h, client.logo.height)}px;max-width:min(100%, ${Math.round(client.logo.width)}px)` : `height:${box(client.logo.width, client.logo.height).h}px`} loading="lazy" decoding="async" />
           : <span class="fde-client-name" translate="no">{client.name}</span>}
       </li>
     ))}
+    {lumiOnly && otherClientCount > 0 && <li class="fde-client fde-client-more">{othersText}</li>}
   </ul>
 )}

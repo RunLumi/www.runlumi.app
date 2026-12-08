@@ -13,7 +13,7 @@ const en = {
     task: "Tell us more", optional: "(optional)",
     taskPlaceholder: "For example: about 300 quotes a month, 25 minutes each",
     consent: "I agree that Lumi may store these details and contact me by phone or Zalo about this request.",
-    submit: "Send the task", submitting: "Sending…",
+    submit: "Book a free 30-minute call", submitting: "Sending…",
     assurances: ["Reply within one working day", "Free quote for the first pilot", "Not a sales pitch"],
     honeypot: "Leave this empty",
     // Still read by /fde/book for pages cached with the older long form.
@@ -70,7 +70,7 @@ const vi: typeof en = {
     task: "Mô tả thêm", optional: "(không bắt buộc)",
     taskPlaceholder: "Ví dụ: khoảng 300 báo giá mỗi tháng, mỗi báo giá mất 25 phút",
     consent: "Tôi đồng ý để Lumi lưu thông tin và liên hệ qua điện thoại hoặc Zalo về yêu cầu này.",
-    submit: "Gửi việc cần làm", submitting: "Đang gửi…",
+    submit: "Trao đổi 30 phút miễn phí", submitting: "Đang gửi…",
     assurances: ["Phản hồi trong 1 ngày làm việc", "Báo giá pilot đầu tiên miễn phí", "Không phải buổi chào bán"],
     honeypot: "Để trống ô này",
     email: "Email công việc", headcount: "Số nhân viên dự kiến dùng AI", budget: "Ngân sách dự kiến cho AI mỗi tháng", choose: "Chọn",

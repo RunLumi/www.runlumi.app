@@ -8,6 +8,8 @@
 //
 // Logos are the ones Cloudjet shows on that page; a test checks each file exists.
 // Four more (BAGA, HotPrint, VICHEM, PrintUp) were confirmed by the owner.
+// Owner, 2026-12-08: the label above the logos names Lumi (the brand of
+// Cloudjet Solutions, which signs the company identity on every FDE page).
 
 export interface FdeClient {
   name: string;
@@ -42,5 +44,13 @@ export const fdeClients: readonly FdeClient[] = [
   ...recent,
   ...Object.entries(logos).map(([name, [file, width, height]]) => ({ name, logo: { src: `/clients/${file}`, width, height }, basis: cloudjet })),
 ];
+
+// Owner, 2026-12-08: only these four are Lumi's own clients. The request page
+// shows their logos, then the others as a count; /fde keeps the full list.
+export const lumiClients: readonly FdeClient[] = recent;
+export const otherClientCount = fdeClients.length - lumiClients.length;
+// Shown after the four logos. The owner set "20+" on 2026-12-08 (the list above
+// holds 19 others; the owner counts more than the published list).
+export const otherClientsLabel = "20+";
 
 export const fdeClientsSource = { label: "cjs.vn", href: "https://cjs.vn/products/crm/", checkedOn: "2026-11-30" } as const;
