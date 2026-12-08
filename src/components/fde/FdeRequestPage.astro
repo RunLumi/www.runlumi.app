@@ -23,7 +23,7 @@ const r = fdeRequestContent[lang];
 <FdeShell lang={lang} title={r.meta.title} description={r.meta.description} canonicalPath={fdeRequestRoutes[lang]} alternateEnPath={fdeRequestRoutes.en} alternateViPath={fdeRequestRoutes.vi} noIndex current="request">
   <section class="shell fde-request" aria-labelledby="fde-request-title">
     <h1 id="fde-request-title" class="sr-only">{r.h1}</h1>
-    <div class="fde-request-form"><BookingForm lang={lang} id="book" /></div>
+    <div class="fde-request-form"><BookingForm lang={lang} id="book" page="request" /></div>
     <aside class="fde-request-aside">
       {fdeClients.length > 0 && (
         <div class="fde-request-block">

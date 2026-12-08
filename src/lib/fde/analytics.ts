@@ -14,24 +14,40 @@ export const FDE_LEAD_EVENT = "generate_lead";
 
 export type FdeFormPath = "in_page" | "no_js";
 
+/**
+ * Which page the form sits on (owner, 2026-12-08), sent as `form_page` with
+ * every form event and the lead: `fde` is the form at the top of /fde,
+ * `request` the Google Ads landing page /fde/request, `book` the no-JS
+ * outcome page /fde/book. Register `form_page` as an event-scoped custom
+ * dimension in GA4 to split reports by page.
+ */
+export const FDE_FORM_PAGES = ["fde", "request", "book"] as const;
+export type FdeFormPage = (typeof FDE_FORM_PAGES)[number];
+
+/** Reads a `data-form-page` value; anything unknown counts as the /fde form. */
+export function formPageOf(value: string | null | undefined): FdeFormPage {
+  return (FDE_FORM_PAGES as readonly string[]).includes(value ?? "") ? value as FdeFormPage : "fde";
+}
+
 export interface FdeLeadParams {
   readonly lead_source: "fde_booking";
   readonly language: FdeLocale;
   readonly form_path: FdeFormPath;
+  readonly form_page?: FdeFormPage;
 }
 
-export function fdeLeadParams(lang: FdeLocale, formPath: FdeFormPath): FdeLeadParams {
-  return { lead_source: "fde_booking", language: lang, form_path: formPath };
+export function fdeLeadParams(lang: FdeLocale, formPath: FdeFormPath, formPage?: FdeFormPage): FdeLeadParams {
+  return formPage ? { lead_source: "fde_booking", language: lang, form_path: formPath, form_page: formPage } : { lead_source: "fde_booking", language: lang, form_path: formPath };
 }
 
 type Gtag = (command: "event", name: string, params: Readonly<Record<string, string>>) => void;
 
 /** Sends the booked call to Analytics and to Google Ads if the page's gtag stub is present; never throws. */
-export function reportFdeLead(lang: FdeLocale, formPath: FdeFormPath, target: { gtag?: unknown } = globalThis as { gtag?: unknown }): boolean {
+export function reportFdeLead(lang: FdeLocale, formPath: FdeFormPath, target: { gtag?: unknown } = globalThis as { gtag?: unknown }, formPage?: FdeFormPage): boolean {
   if (typeof target.gtag !== "function") return false;
   const gtag = target.gtag as Gtag;
   try {
-    gtag("event", FDE_LEAD_EVENT, { ...fdeLeadParams(lang, formPath) });
+    gtag("event", FDE_LEAD_EVENT, { ...fdeLeadParams(lang, formPath, formPage) });
     gtag("event", "conversion", { send_to: FDE_ADS_BOOKED });
     return true;
   } catch {
@@ -44,8 +60,8 @@ export function reportFdeLead(lang: FdeLocale, formPath: FdeFormPath, target: { 
 // Why visitors leave the booking form (owner, 2026-12-03). Each event carries
 // only field names, counts and the server's error codes, never what was typed.
 // In GA4, register `field_name`, `error_fields`, `last_field`,
-// `filled_fields`, `error_source` and `filled_count` as event-scoped custom dimensions or
-// metrics to break the events down in reports.
+// `filled_fields`, `error_source`, `form_page` and `filled_count` as event-scoped custom
+// dimensions or metrics to break the events down in reports.
 
 /** The form fields the funnel names, in form order. Anything else (honeypot, locale) is never reported. */
 export const FDE_FUNNEL_FIELDS = ["service", "phone", "company", "email", "task", "headcount", "budget", "consent"] as const;

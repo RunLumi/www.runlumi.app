@@ -3,7 +3,7 @@
 // Everything here is optional: without JavaScript the form posts to /fde/book
 // and the calculator shows its worked example. The open-time picker was
 // removed on 2026-12-03: the CRM team agrees the time by phone or Zalo.
-import { FDE_FUNNEL_EVENTS, type FdeFunnelField, errorFieldsParam, isFunnelField, reportFdeFunnel, reportFdeLead } from "../lib/fde/analytics";
+import { FDE_FUNNEL_EVENTS, type FdeFormPage, type FdeFunnelField, errorFieldsParam, formPageOf, isFunnelField, reportFdeFunnel, reportFdeLead } from "../lib/fde/analytics";
 import type { FdeLocale } from "../data/fde";
 import { type FieldValues, fieldErrors } from "../lib/fde/form-rules";
 import { fieldMessage } from "../lib/fde/messages";
@@ -59,7 +59,8 @@ function showResult(form: HTMLFormElement, data: BookJson) {
  * errors, and leaving the page after starting without a successful
  * submission (with the last field touched). Field names and error codes only.
  */
-function trackFunnel(form: HTMLFormElement, lang: FdeLocale): { submitted: () => void; refused: (errors: Record<string, string>, source: ErrorSource) => void; done: () => void } {
+function trackFunnel(form: HTMLFormElement, lang: FdeLocale, page: FdeFormPage): { submitted: () => void; refused: (errors: Record<string, string>, source: ErrorSource) => void; done: () => void } {
+  const send = (name: (typeof FDE_FUNNEL_EVENTS)[keyof typeof FDE_FUNNEL_EVENTS], params: Record<string, string | number> = {}) => reportFdeFunnel(name, lang, { form_page: page, ...params });
   const filled = new Set<FdeFunnelField>();
   let started = false;
   let finished = false;
@@ -67,33 +68,33 @@ function trackFunnel(form: HTMLFormElement, lang: FdeLocale): { submitted: () =>
   const filledParams = () => ({ filled_fields: [...filled].join(","), filled_count: filled.size });
   const nameOf = (target: EventTarget | null) => (target instanceof HTMLElement ? target.getAttribute("name") ?? "" : "");
   const hasValue = (field: Element) => field instanceof HTMLInputElement && field.type === "checkbox" ? field.checked : (field as HTMLInputElement).value.trim() !== "";
-  const start = () => { if (started) return; started = true; reportFdeFunnel(FDE_FUNNEL_EVENTS.start, lang); };
+  const start = () => { if (started) return; started = true; send(FDE_FUNNEL_EVENTS.start); };
   const note = (event: Event) => {
     const name = nameOf(event.target);
     if (!isFunnelField(name)) return;
     start();
     last = name;
-    if (!filled.has(name) && hasValue(event.target as Element)) { filled.add(name); reportFdeFunnel(FDE_FUNNEL_EVENTS.field, lang, { field_name: name, filled_count: filled.size }); }
+    if (!filled.has(name) && hasValue(event.target as Element)) { filled.add(name); send(FDE_FUNNEL_EVENTS.field, { field_name: name, filled_count: filled.size }); }
   };
   form.addEventListener("focusin", (event) => { const name = nameOf(event.target); if (isFunnelField(name)) { start(); last = name; } });
   form.addEventListener("change", note);
   form.addEventListener("focusout", note);
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); reportFdeFunnel(FDE_FUNNEL_EVENTS.view, lang); }
+      if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); send(FDE_FUNNEL_EVENTS.view); }
     }, { threshold: 0.5 });
     observer.observe(form);
   }
   const leave = () => {
     if (!started || finished) return;
     finished = true;
-    reportFdeFunnel(FDE_FUNNEL_EVENTS.abandon, lang, { last_field: last, ...filledParams() });
+    send(FDE_FUNNEL_EVENTS.abandon, { last_field: last, ...filledParams() });
   };
   window.addEventListener("pagehide", leave);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") leave(); });
   return {
-    submitted: () => reportFdeFunnel(FDE_FUNNEL_EVENTS.submit, lang, filledParams()),
-    refused: (errors, source) => reportFdeFunnel(FDE_FUNNEL_EVENTS.error, lang, { error_fields: errorFieldsParam(errors), error_count: Object.keys(errors).length, error_source: source }),
+    submitted: () => send(FDE_FUNNEL_EVENTS.submit, filledParams()),
+    refused: (errors, source) => send(FDE_FUNNEL_EVENTS.error, { error_fields: errorFieldsParam(errors), error_count: Object.keys(errors).length, error_source: source }),
     done: () => { finished = true; },
   };
 }
@@ -118,7 +119,8 @@ function readValues(form: HTMLFormElement): FieldValues {
 export function initBookingForms(): void {
   document.querySelectorAll<HTMLFormElement>("form[data-fde-form]").forEach((form) => {
     const lang: FdeLocale = form.dataset.lang === "vi" ? "vi" : "en";
-    const funnel = trackFunnel(form, lang);
+    const page = formPageOf(form.dataset.formPage);
+    const funnel = trackFunnel(form, lang, page);
     const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
     const idle = submit.textContent ?? "";
     const strings = JSON.parse(form.dataset.errors ?? "{}") as Record<string, string>;
@@ -166,7 +168,7 @@ export function initBookingForms(): void {
           showErrors(form, {}, { form: strings.server ?? "" });
           return;
         }
-        if (data.ok) { funnel.done(); showResult(form, data); reportFdeLead(lang, "in_page"); return; }
+        if (data.ok) { funnel.done(); showResult(form, data); reportFdeLead(lang, "in_page", undefined, page); return; }
         funnel.refused(data.errors ?? {}, "server");
         showErrors(form, data.errors ?? {}, data.copy ?? {});
       } finally {
