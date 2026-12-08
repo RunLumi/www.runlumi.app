@@ -28,7 +28,7 @@ const r = fdeRequestContent[lang];
       {fdeClients.length > 0 && (
         <div class="fde-request-block">
           <p class="fde-request-label">{c.strip.label}</p>
-          <ClientWall variant="tiles" label={c.strip.label} limit={9} />
+          <ClientWall variant="tiles" label={c.strip.label} lang={lang} />
         </div>
       )}
       <div class="fde-request-block">

@@ -45,4 +45,9 @@ export const fdeClients: readonly FdeClient[] = [
   ...Object.entries(logos).map(([name, [file, width, height]]) => ({ name, logo: { src: `/clients/${file}`, width, height }, basis: cloudjet })),
 ];
 
+// Owner, 2026-12-08: only these four are Lumi's own clients. The /fde strip and
+// the request page show their logos, then the others as a count.
+export const lumiClients: readonly FdeClient[] = recent;
+export const otherClientCount = fdeClients.length - lumiClients.length;
+
 export const fdeClientsSource = { label: "cjs.vn", href: "https://cjs.vn/products/crm/", checkedOn: "2026-11-30" } as const;
