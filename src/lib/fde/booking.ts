@@ -33,6 +33,7 @@ import { currentLeadProcess } from "../crm/leads";
 import { phoneSuppressed } from "../crm/records";
 import { type BookingMail, composeMail, deliver, manageUrl, meetingLink } from "./mail";
 import { BUDGETS, type Budget, HEADCOUNTS, type Headcount, SERVICES, type Service, budgetLabels, emailKind, emailKindLabels, headcountLabels, serviceLabels, vnPhoneE164 } from "./qualify";
+import { type Attribution, ATTRIBUTION_FIELD, attributionLabel, parseAttribution } from "./attribution";
 import { fieldErrors } from "./form-rules";
 import { type Slot, candidateSlots, formatSlot, offeredSlot, vnInstant, vnParts } from "./slots";
 
@@ -73,6 +74,8 @@ export function ipKey(ip: string): string {
 export interface BookingInput {
   service: Service | ""; company: string; email: string; phone: string; task: string;
   headcount: Headcount | ""; budget: Budget | ""; locale: "en" | "vi"; slot: string;
+  /** Where the visitor came from (src/lib/fde/attribution.ts); null when the browser sent nothing. */
+  attribution?: Attribution | null;
 }
 export type FieldErrors = Partial<Record<keyof BookingInput | "consent" | "form", string>>;
 export type Parsed = { ok: true; input: BookingInput } | { ok: false; errors: FieldErrors; values: Partial<BookingInput> };
@@ -92,6 +95,7 @@ export function parseBooking(form: FormData): Parsed {
     service: pick(SERVICES, clean(form.get("service"), 20)), company: oneLine(clean(form.get("company"), 200)), email: clean(form.get("email"), 254).toLowerCase(), phone: clean(form.get("phone"), 40),
     task: clean(form.get("task"), 1000), locale: form.get("locale") === "vi" ? "vi" : "en",
     headcount: pick(HEADCOUNTS, clean(form.get("headcount"), 20)), budget: pick(BUDGETS, clean(form.get("budget"), 20)),
+    attribution: parseAttribution(form.get(ATTRIBUTION_FIELD)),
   };
   const slot = clean(form.get("slot"), 40);
   const date = clean(form.get("date"), 10);
@@ -188,7 +192,7 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
     `Ngân sách AI mỗi tháng (khách ước tính, không ràng buộc): ${budgetLabels[budget].vi}`,
     `Email: ${emailKindLabels[kind].vi}`,
   ].join("\n");
-  const context = { page_slug: "fde", source: input.locale === "vi" ? "/vi/fde" : "/fde", cta_intent: "fde-triage", offer_interest: FDE_OFFER_KEY };
+  const context = { page_slug: "fde", source: input.locale === "vi" ? "/vi/fde" : "/fde", cta_intent: "fde-triage", offer_interest: FDE_OFFER_KEY, attribution: input.attribution ?? null };
   const payload = { business: input.company, phone: phoneE164, email: input.email, note: input.task, headcount, budget, locale: input.locale, consent: true, consent_text_version: CONSENT_VERSION, context, meeting_at: slot.start };
   const payloadText = JSON.stringify(payload);
   // Booked less than a day ahead: the day-before reminder would arrive after the invitation.
@@ -197,7 +201,7 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
     deps.db.prepare(`INSERT INTO crm_lead_records (id, state, status_id, process_id, name, job_title, company, phone, phone_norm, email, need, playbook_key, source_channel, source_detail, owner_id, consent_status, consent_evidence, suppressed, next_action, next_action_due, created_by, created_at, updated_at)
       VALUES (?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inbound_web', ?, NULL, 'granted', ?, ?, ?, ?, ?, ?, ?)`)
       .bind(leadId, process.def.statuses[0].id, process.id, LEAD_NO_NAME, "", input.company, phoneE164, phoneNorm, input.email, need, FDE_PLAYBOOK_KEY,
-        `Form Lumi FDE (${context.source}) · hẹn ${vn.time} ${slot.date.slice(8, 10)}/${slot.date.slice(5, 7)}`, consentEvidence, suppressed ? 1 : 0,
+        `Form Lumi FDE (${context.source}) · hẹn ${vn.time} ${slot.date.slice(8, 10)}/${slot.date.slice(5, 7)} · ${attributionLabel(input.attribution ?? null)}`, consentEvidence, suppressed ? 1 : 0,
         `${REVIEW_ACTION_PREFIX} ${vn.range} (GMT+7) ngày ${ddmm(slot.date)}: bấm Duyệt để gửi lời mời cho khách, hoặc Từ chối`, vnParts(now).date, actor, at, at),
     deps.db.prepare("INSERT INTO crm_inbound (id, idempotency_key, payload_hash, source, payload, opportunity_id, lead_id, suppressed, received_at) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)")
       .bind(inboundId, bookingId, await sha256Hex(payloadText), SOURCE, payloadText, leadId, suppressed ? 1 : 0, at),
@@ -265,14 +269,14 @@ export async function requestCall(deps: Pick<BookDeps, "db" | "ip" | "now">, inp
   const kind = emailNorm ? emailKind(emailNorm) : null;
   const headcount = input.headcount || "unknown";
   const budget = input.budget || "unknown";
-  const context = { page_slug: "fde", source: input.locale === "vi" ? "/vi/fde" : "/fde", cta_intent: "fde-triage", offer_interest: FDE_OFFER_KEY };
+  const context = { page_slug: "fde", source: input.locale === "vi" ? "/vi/fde" : "/fde", cta_intent: "fde-triage", offer_interest: FDE_OFFER_KEY, attribution: input.attribution ?? null };
   const payload = { business: input.company, phone: phoneE164, email: input.email, note: input.task, service: input.service, headcount, budget, locale: input.locale, consent: true, consent_text_version: CONSENT_VERSION, context, schedule: "callback" };
   const payloadText = JSON.stringify(payload);
   await deps.db.batch([
     deps.db.prepare(`INSERT INTO crm_lead_records (id, state, status_id, process_id, name, job_title, company, phone, phone_norm, email, need, playbook_key, source_channel, source_detail, owner_id, consent_status, consent_evidence, suppressed, next_action, next_action_due, created_by, created_at, updated_at)
       VALUES (?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inbound_web', ?, NULL, 'granted', ?, ?, ?, ?, ?, ?, ?)`)
       .bind(leadId, process.def.statuses[0].id, process.id, LEAD_NO_NAME, "", input.company, phoneE164, phoneNorm, input.email, needText(input, kind), FDE_PLAYBOOK_KEY,
-        `Form Lumi FDE (${context.source}) · chờ hẹn giờ`, consentEvidence, suppressed ? 1 : 0, CALLBACK_ACTION, vnParts(now).date, actor, at, at),
+        `Form Lumi FDE (${context.source}) · chờ hẹn giờ · ${attributionLabel(input.attribution ?? null)}`, consentEvidence, suppressed ? 1 : 0, CALLBACK_ACTION, vnParts(now).date, actor, at, at),
     deps.db.prepare("INSERT INTO crm_inbound (id, idempotency_key, payload_hash, source, payload, opportunity_id, lead_id, suppressed, received_at) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)")
       .bind(inboundId, requestId, await sha256Hex(payloadText), SOURCE, payloadText, leadId, suppressed ? 1 : 0, at),
     deps.db.prepare("INSERT INTO crm_events (id, lead_id, actor_id, actor_name, kind, body, created_at) VALUES (?, ?, ?, ?, 'lead_inbound', ?, ?)")

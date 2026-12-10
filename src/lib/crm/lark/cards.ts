@@ -6,6 +6,7 @@
 import { label } from "../i18n";
 import { formatVnd } from "../money";
 import { type Budget, type EmailKind, type Headcount, budgetLabels, emailKindLabels, headcountLabels } from "../../fde/qualify";
+import { attributionLabel, parseAttribution } from "../../fde/attribution";
 
 export const CRM_BASE = "https://runlumi.app/vi/crm";
 
@@ -155,7 +156,11 @@ export function eventCard(facts: EventFacts): Record<string, unknown> | null {
       const title = facts.kind === "lead_inbound" ? `Lead mới từ website: ${lead.company}` : facts.kind === "lead_referred" ? `Lead được giới thiệu: ${lead.company}` : `Lead mới: ${lead.company}`;
       // FDE bookings carry the triage call time (Vietnam time) so the team can plan who joins.
       const meeting: Field[] = typeof body.meeting_at === "string" && !Number.isNaN(Date.parse(body.meeting_at)) ? [["Lịch gọi FDE (30 phút)", vnTime(body.meeting_at)]] : [];
-      return card(title, facts.kind === "lead_created" ? "blue" : "orange", [["Công ty", text(lead.company)], ["Nguồn", label("vi", "channel", lead.channel)], ["Trạng thái", text(lead.status)], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ...meeting, ...(body.review === "pending" ? [["Lịch", "Chờ duyệt trong CRM, khách chưa nhận email"] as Field] : []), ...(body.schedule === "callback" ? [["Lịch", "Khách chưa chọn giờ: gọi hoặc nhắn Zalo để hẹn buổi trao đổi 30 phút"] as Field] : []), ...fdeQualification(body)], footer(facts), leadLink(lead));
+      // FDE form leads since 2026-12-10 say where the visitor came from (ad click, utm tags, referring site).
+      const context = body.context && typeof body.context === "object" ? body.context as Record<string, unknown> : null;
+      const origin: Field[] = facts.kind === "lead_inbound" && context && "attribution" in context
+        ? [["Đến từ", text(attributionLabel(parseAttribution(JSON.stringify(context.attribution ?? null))).replace(/^nguồn: /, ""))]] : [];
+      return card(title, facts.kind === "lead_created" ? "blue" : "orange", [["Công ty", text(lead.company)], ["Nguồn", label("vi", "channel", lead.channel)], ["Trạng thái", text(lead.status)], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ...origin, ...meeting, ...(body.review === "pending" ? [["Lịch", "Chờ duyệt trong CRM, khách chưa nhận email"] as Field] : []), ...(body.schedule === "callback" ? [["Lịch", "Khách chưa chọn giờ: gọi hoặc nhắn Zalo để hẹn buổi trao đổi 30 phút"] as Field] : []), ...fdeQualification(body)], footer(facts), leadLink(lead));
     }
     case "fde_approved": case "fde_rejected": case "fde_expired": case "fde_review_overdue": {
       const lead = facts.lead;
