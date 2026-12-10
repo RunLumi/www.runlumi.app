@@ -1,8 +1,10 @@
 ---
 // The request form, at the top of /fde (owner, 2026-12-07): a plain
-// one-column contact form. Required: the task to improve (a dropdown of the
-// FDE ICP's repetitive B2B workflows, docs/fde/STRATEGY.md), the company, phone/Zalo and
-// consent; the message is optional. Email, headcount and budget are no longer
+// one-column contact form. Required: the task to improve (cards of the
+// FDE ICP's repetitive B2B workflows, docs/fde/STRATEGY.md; a dropdown until
+// 2026-12-10, when phone visitors skipped it), the company, phone/Zalo and
+// consent; the message is optional. On phones the submit button stays at the
+// bottom of the screen while the form is in view. Email, headcount and budget are no longer
 // asked (the server still accepts them from a cached older page). There is no
 // calendar: the CRM team calls or messages on Zalo to agree the time. Works
 // without JavaScript (posted to /fde/book, which renders the outcome). With
@@ -39,14 +41,19 @@ const describe = (field: string) => errors[field as keyof FieldErrors] ? `bk-${f
   <input type="hidden" name="locale" value={lang} />
   <div class="fde-hp" aria-hidden="true"><label for="bk-website">{f.honeypot}</label><input id="bk-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
 
-  <div class="fde-field">
-    <label for="bk-service">{f.service}</label>
-    <select id="bk-service" name="service" required aria-invalid={errors.service ? "true" : undefined} aria-describedby={describe("service")}>
-      <option value="" disabled selected={!values.service}>{f.servicePlaceholder}</option>
-      {f.serviceOptions.map(([value, label]) => <option value={value} selected={value === values.service}>{label}</option>)}
-    </select>
+  <fieldset class="fde-field fde-choice" role="radiogroup" aria-required="true" aria-invalid={errors.service ? "true" : undefined} aria-describedby={describe("service")}>
+    <legend>{f.service}</legend>
+    <div class="fde-choice-grid">
+      {f.serviceOptions.map(([value, title, hint], index) => (
+        <label class="fde-choice-card">
+          <input id={index === 0 ? "bk-service" : undefined} type="radio" name="service" value={value} checked={value === values.service} required />
+          <span class="fde-choice-title">{title}</span>
+          <span class="fde-choice-hint">{hint}</span>
+        </label>
+      ))}
+    </div>
     <p class="fde-error" id="bk-service-error" data-error-for="service" hidden={!message("service")}>{message("service")}</p>
-  </div>
+  </fieldset>
 
   <div class="fde-field">
     <label for="bk-company">{f.company}</label>
@@ -74,8 +81,8 @@ const describe = (field: string) => errors[field as keyof FieldErrors] ? `bk-${f
 
   <div class="fde-submit">
     <button class="button button-lg" type="submit" data-submit data-busy={f.submitting}>{f.submit}</button>
-    <ul class="fde-assure">{f.assurances.map((item) => <li>{item}</li>)}</ul>
   </div>
+  <ul class="fde-assure">{f.assurances.map((item) => <li>{item}</li>)}</ul>
 </form>
 
 <script>

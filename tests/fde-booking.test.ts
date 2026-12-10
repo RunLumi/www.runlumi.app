@@ -478,7 +478,7 @@ test("call request: one transaction creates the lead, enquiry, Lark event and re
   assert.equal(lead.next_action, CALLBACK_ACTION, "the team calls to agree the time");
   assert.equal(lead.next_action_due, "2026-12-01", "due today");
   assert.match(String(lead.source_detail), /chờ hẹn giờ/);
-  assert.match(String(lead.consent_evidence), /consent text fde-2026-12-07/);
+  assert.match(String(lead.consent_evidence), /consent text fde-2026-12-10/);
   assert.match(String(lead.need), /Số nhân viên dự kiến dùng AI: 6–20/);
   assert.match(String(lead.need), /Việc khách chọn: Đối soát đơn hàng, công nợ, tiền COD, tồn kho/);
   const event = db.raw.prepare("SELECT kind, body FROM crm_events WHERE lead_id = ?").get(lead.id as string) as { kind: string; body: string };

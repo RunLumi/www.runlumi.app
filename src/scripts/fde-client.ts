@@ -32,7 +32,11 @@ function showErrors(form: HTMLFormElement, errors: Record<string, string>, copy:
     const input = form.querySelector<HTMLElement>(`[name="${field}"]:not([type="hidden"])`);
     const fold = input?.closest("details");
     if (fold) fold.setAttribute("open", "");
-    if (input) { input.setAttribute("aria-invalid", "true"); first ??= input; }
+    if (!input) continue;
+    // Task cards are radios: the group carries the invalid state.
+    (input instanceof HTMLInputElement && input.type === "radio" ? input.closest("fieldset") ?? input : input).setAttribute("aria-invalid", "true");
+    // Focus the topmost invalid field, whatever order the errors came in.
+    if (!first || first.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_PRECEDING) first = input;
   }
   const alert = form.querySelector<HTMLElement>("[data-form-alert]")!;
   alert.textContent = copy.form ?? copy.summary ?? "";
@@ -67,7 +71,7 @@ function trackFunnel(form: HTMLFormElement, lang: FdeLocale, page: FdeFormPage):
   let last = "";
   const filledParams = () => ({ filled_fields: [...filled].join(","), filled_count: filled.size });
   const nameOf = (target: EventTarget | null) => (target instanceof HTMLElement ? target.getAttribute("name") ?? "" : "");
-  const hasValue = (field: Element) => field instanceof HTMLInputElement && field.type === "checkbox" ? field.checked : (field as HTMLInputElement).value.trim() !== "";
+  const hasValue = (field: Element) => field instanceof HTMLInputElement && (field.type === "checkbox" || field.type === "radio") ? field.checked : (field as HTMLInputElement).value.trim() !== "";
   const start = () => { if (started) return; started = true; send(FDE_FUNNEL_EVENTS.start); };
   const note = (event: Event) => {
     const name = nameOf(event.target);
@@ -140,6 +144,7 @@ export function initBookingForms(): void {
       if (!(fieldErrors(readValues(form)) as Record<string, string>)[name]) {
         node.hidden = true;
         form.querySelectorAll(`[name="${name}"]`).forEach((field) => field.removeAttribute("aria-invalid"));
+        node.closest("fieldset")?.removeAttribute("aria-invalid");
         if (!form.querySelector("[data-error-for]:not([hidden])")) { const alert = form.querySelector<HTMLElement>("[data-form-alert]"); if (alert) alert.hidden = true; }
       }
     };
@@ -248,22 +253,22 @@ export function initFocusScroll(): void {
 
 /**
  * "Ask about this task" on a workflow card: the link still jumps to the form (#book);
- * with JavaScript it also ticks that service, so the person only adds a number.
+ * with JavaScript it also ticks that task card, so the person only adds a number.
  */
 export function initServicePick(): void {
   document.querySelectorAll<HTMLAnchorElement>("[data-pick-service]").forEach((link) => {
     link.addEventListener("click", () => {
-      // The Worker types shadow HTMLSelectElement here, so the select is typed as an input (both have .value).
-      const select = document.querySelector<HTMLInputElement>('#book select[name="service"]');
       const value = link.dataset.pickService ?? "";
-      if (!select || !/^[a-z_]+$/.test(value) || !select.querySelector(`option[value="${value}"]`)) return;
+      if (!/^[a-z_]+$/.test(value)) return;
+      const radio = document.querySelector<HTMLInputElement>(`#book input[name="service"][value="${value}"]`);
+      if (!radio) return;
       // No change event: picking from a card is not "starting the form" in the funnel.
-      select.value = value;
-      const form = select.closest<HTMLElement>("form");
+      radio.checked = true;
+      const form = radio.closest<HTMLElement>("form");
       const note = form?.querySelector<HTMLElement>('[data-error-for="service"]');
       if (!form || !note || note.hidden) return;
       note.hidden = true;
-      select.removeAttribute("aria-invalid");
+      radio.closest("fieldset")?.removeAttribute("aria-invalid");
       if (!form.querySelector("[data-error-for]:not([hidden])")) { const alert = form.querySelector<HTMLElement>("[data-form-alert]"); if (alert) alert.hidden = true; }
     });
   });
