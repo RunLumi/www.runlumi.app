@@ -5,7 +5,7 @@
 // requests, reasons) is excerpted with phone numbers and emails masked.
 import { label } from "../i18n";
 import { formatVnd } from "../money";
-import { type Budget, type EmailKind, type Headcount, budgetLabels, emailKindLabels, headcountLabels } from "../../fde/qualify";
+import { type Budget, type EmailKind, type Headcount, type Service, budgetLabels, emailKindLabels, headcountLabels, serviceLabels } from "../../fde/qualify";
 import { attributionLabel, parseAttribution } from "../../fde/attribution";
 
 export const CRM_BASE = "https://runlumi.app/vi/crm";
@@ -160,7 +160,14 @@ export function eventCard(facts: EventFacts): Record<string, unknown> | null {
       const context = body.context && typeof body.context === "object" ? body.context as Record<string, unknown> : null;
       const origin: Field[] = facts.kind === "lead_inbound" && context && "attribution" in context
         ? [["Đến từ", text(attributionLabel(parseAttribution(JSON.stringify(context.attribution ?? null))).replace(/^nguồn: /, ""))]] : [];
-      return card(title, facts.kind === "lead_created" ? "blue" : "orange", [["Công ty", text(lead.company)], ["Nguồn", label("vi", "channel", lead.channel)], ["Trạng thái", text(lead.status)], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ...origin, ...meeting, ...(body.review === "pending" ? [["Lịch", "Chờ duyệt trong CRM, khách chưa nhận email"] as Field] : []), ...(body.schedule === "callback" ? [["Lịch", "Khách chưa chọn giờ: gọi hoặc nhắn Zalo để hẹn buổi trao đổi 30 phút"] as Field] : []), ...fdeQualification(body)], footer(facts), leadLink(lead));
+      // FDE form request (no calendar since 2026-12-03): what they want, where they came from, the next step.
+      if (facts.kind === "lead_inbound" && body.schedule === "callback") {
+        const task = typeof body.task === "string" && body.task ? text(body.task, 220)
+          : typeof body.service === "string" && body.service in serviceLabels ? serviceLabels[body.service as Service].vi : "—";
+        return card(`Yêu cầu tư vấn FDE: ${lead.company}`, "orange", [["Công ty", text(lead.company)], ["Việc cần cải thiện", task], ...origin,
+          ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ["Việc tiếp theo", "Gọi hoặc nhắn Zalo trong 1 ngày làm việc để hẹn giờ tư vấn 30 phút"], ...fdeQualification(body)], footer(facts), leadLink(lead));
+      }
+      return card(title, facts.kind === "lead_created" ? "blue" : "orange", [["Công ty", text(lead.company)], ["Nguồn", label("vi", "channel", lead.channel)], ["Trạng thái", text(lead.status)], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ...origin, ...meeting, ...(body.review === "pending" ? [["Lịch", "Chờ duyệt trong CRM, khách chưa nhận email"] as Field] : []), ...fdeQualification(body)], footer(facts), leadLink(lead));
     }
     case "fde_approved": case "fde_rejected": case "fde_expired": case "fde_review_overdue": {
       const lead = facts.lead;
@@ -196,8 +203,9 @@ export function eventCard(facts: EventFacts): Record<string, unknown> | null {
 /** Self-reported FDE form answers (labels only; never the email address or phone number). */
 function fdeQualification(body: Record<string, unknown>): Field[] {
   const fields: Field[] = [];
-  if (typeof body.budget === "string" && body.budget in budgetLabels) fields.push(["Ngân sách AI/tháng (khách ước tính)", budgetLabels[body.budget as Budget].vi]);
-  if (typeof body.headcount === "string" && body.headcount in headcountLabels) fields.push(["Số nhân viên dùng AI", headcountLabels[body.headcount as Headcount].vi]);
+  // "unknown" means the form did not ask (short form since 2026-12-07): nothing to show.
+  if (typeof body.budget === "string" && body.budget !== "unknown" && body.budget in budgetLabels) fields.push(["Ngân sách AI/tháng (khách ước tính)", budgetLabels[body.budget as Budget].vi]);
+  if (typeof body.headcount === "string" && body.headcount !== "unknown" && body.headcount in headcountLabels) fields.push(["Số nhân viên dùng AI", headcountLabels[body.headcount as Headcount].vi]);
   if (typeof body.email_kind === "string" && body.email_kind in emailKindLabels) fields.push(["Loại email", emailKindLabels[body.email_kind as EmailKind].vi]);
   return fields;
 }

@@ -42,12 +42,13 @@ export const CONSENT_VERSION = "fde-2026-12-10";
 export const SOURCE = "runlumi.app/fde";
 /** The form asks for no personal name; the booking and lead carry this until the team learns it. */
 export const NO_NAME = "—";
-export const LEAD_NO_NAME = "Chưa rõ tên (đặt lịch FDE)";
+export const LEAD_NO_NAME = "Chưa rõ tên (form FDE)";
 /** The lead's next step starts with one of these, so later changes can update it. */
 export const NEXT_ACTION_PREFIX = "Buổi trao đổi FDE";
 export const REVIEW_ACTION_PREFIX = "Duyệt lịch trao đổi FDE";
 /** Next step of a lead from a call request (no time chosen on the form). */
-export const CALLBACK_ACTION = "Gọi hoặc nhắn Zalo cho khách để hẹn buổi trao đổi FDE 30 phút (khách chưa chọn giờ trên form)";
+/** The form has no calendar since 2026-12-03: the team agrees the time (wording 2026-12-10). */
+export const CALLBACK_ACTION = "Gọi hoặc nhắn Zalo cho khách trong 1 ngày làm việc để hẹn giờ tư vấn FDE 30 phút";
 export const OWNED_NEXT_ACTION = `(next_action LIKE '${REVIEW_ACTION_PREFIX}%' OR next_action LIKE '${NEXT_ACTION_PREFIX}%' OR next_action LIKE 'FDE triage call%')`;
 const ddmm = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
 /** Per IP: an hour and a Vietnam day (IPv6 counted per /64). */
@@ -224,12 +225,19 @@ export async function book(deps: BookDeps, input: BookingInput): Promise<BookRes
 
 export type RequestResult = { ok: true; requestId: string; leadId: string } | { ok: false; status: 409 | 429; errors: FieldErrors };
 
+/** The task the person chose, in the team's words; "Việc khác" carries what they wrote. */
+export function chosenTask(input: Pick<BookingInput, "service" | "task">): string {
+  if (!input.service) return "Chưa chọn";
+  return input.service === "other" && input.task ? `Việc khác: ${input.task}` : serviceLabels[input.service].vi;
+}
+
+// Only what the form asked: no "unknown" placeholders for questions the short form no longer has.
 const needText = (input: BookingInput, kind: ReturnType<typeof emailKind> | null) => [
-  `Việc khách chọn: ${input.service ? serviceLabels[input.service].vi : "Chưa chọn"}`,
-  `Ghi chú của khách: ${input.task || "(không ghi)"}`,
-  input.headcount ? `Số nhân viên dự kiến dùng AI: ${headcountLabels[input.headcount].vi}` : "",
-  input.budget ? `Ngân sách AI mỗi tháng (khách ước tính, không ràng buộc): ${budgetLabels[input.budget].vi}` : "",
-  `Email: ${kind ? emailKindLabels[kind].vi : "khách không để lại"}`,
+  `Việc cần cải thiện: ${chosenTask(input)}`,
+  input.task && input.service !== "other" ? `Ghi chú của khách: ${input.task}` : "",
+  input.headcount && input.headcount !== "unknown" ? `Số nhân viên dự kiến dùng AI: ${headcountLabels[input.headcount].vi}` : "",
+  input.budget && input.budget !== "unknown" ? `Ngân sách AI mỗi tháng (khách ước tính, không ràng buộc): ${budgetLabels[input.budget].vi}` : "",
+  kind ? `Email: ${emailKindLabels[kind].vi}` : "",
 ].filter(Boolean).join("\n");
 
 /**
@@ -265,7 +273,7 @@ export async function requestCall(deps: Pick<BookDeps, "db" | "ip" | "now">, inp
   const leadId = newId("lead");
   const inboundId = newId("inb");
   const actor = `intake:${SOURCE}`;
-  const consentEvidence = `Requested an FDE triage call on ${SOURCE} (${input.locale}, consent text ${CONSENT_VERSION}) at ${at}`;
+  const consentEvidence = `Requested a free 30-minute FDE consultation on ${SOURCE} (${input.locale}, consent text ${CONSENT_VERSION}) at ${at}`;
   const kind = emailNorm ? emailKind(emailNorm) : null;
   const headcount = input.headcount || "unknown";
   const budget = input.budget || "unknown";
@@ -276,11 +284,11 @@ export async function requestCall(deps: Pick<BookDeps, "db" | "ip" | "now">, inp
     deps.db.prepare(`INSERT INTO crm_lead_records (id, state, status_id, process_id, name, job_title, company, phone, phone_norm, email, need, playbook_key, source_channel, source_detail, owner_id, consent_status, consent_evidence, suppressed, next_action, next_action_due, created_by, created_at, updated_at)
       VALUES (?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inbound_web', ?, NULL, 'granted', ?, ?, ?, ?, ?, ?, ?)`)
       .bind(leadId, process.def.statuses[0].id, process.id, LEAD_NO_NAME, "", input.company, phoneE164, phoneNorm, input.email, needText(input, kind), FDE_PLAYBOOK_KEY,
-        `Form Lumi FDE (${context.source}) · chờ hẹn giờ · ${attributionLabel(input.attribution ?? null)}`, consentEvidence, suppressed ? 1 : 0, CALLBACK_ACTION, vnParts(now).date, actor, at, at),
+        `Form Lumi FDE (${input.attribution?.landing ?? context.source}) · ${attributionLabel(input.attribution ?? null)}`, consentEvidence, suppressed ? 1 : 0, CALLBACK_ACTION, vnParts(now).date, actor, at, at),
     deps.db.prepare("INSERT INTO crm_inbound (id, idempotency_key, payload_hash, source, payload, opportunity_id, lead_id, suppressed, received_at) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)")
       .bind(inboundId, requestId, await sha256Hex(payloadText), SOURCE, payloadText, leadId, suppressed ? 1 : 0, at),
     deps.db.prepare("INSERT INTO crm_events (id, lead_id, actor_id, actor_name, kind, body, created_at) VALUES (?, ?, ?, ?, 'lead_inbound', ?, ?)")
-      .bind(newId("evt"), leadId, actor, "FDE call request", JSON.stringify({ inbound_id: inboundId, locale: input.locale, context, suppressed, schedule: "callback", service: input.service, headcount, budget, email_kind: kind }), at),
+      .bind(newId("evt"), leadId, actor, "FDE call request", JSON.stringify({ inbound_id: inboundId, locale: input.locale, context, suppressed, schedule: "callback", service: input.service, task: chosenTask(input).slice(0, 220), headcount, budget, email_kind: kind }), at),
     deps.db.prepare("INSERT INTO fde_call_requests (id, lead_id, locale, email_norm, phone_norm, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
       .bind(requestId, leadId, input.locale, emailNorm, phoneE164, ipHash, at),
   ]);

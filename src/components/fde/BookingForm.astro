@@ -3,7 +3,8 @@
 // one-column contact form. Required: the task to improve (cards of the
 // FDE ICP's repetitive B2B workflows, docs/fde/STRATEGY.md; a dropdown until
 // 2026-12-10, when phone visitors skipped it), the company, phone/Zalo and
-// consent; the message is optional. On phones the submit button stays at the
+// consent. There is no free-text message any more: "Việc khác" opens a
+// required one-line field inside its own card (owner, 2026-12-10). On phones the submit button stays at the
 // bottom of the screen while the form is in view. Email, headcount and budget are no longer
 // asked (the server still accepts them from a cached older page). There is no
 // calendar: the CRM team calls or messages on Zalo to agree the time. Works
@@ -15,6 +16,7 @@ import type { FdeLocale } from "../../data/fde";
 import type { FdeFormPage } from "../../lib/fde/analytics";
 import type { BookingInput, FieldErrors } from "../../lib/fde/booking";
 import { fieldMessage } from "../../lib/fde/messages";
+import { OTHER_TASK_LENGTH } from "../../lib/fde/form-rules";
 
 // `page` names the page in the GA4 events (form_page), see src/lib/fde/analytics.ts.
 interface Props { lang: FdeLocale; values?: Partial<BookingInput>; errors?: FieldErrors; id?: string; page?: FdeFormPage }
@@ -30,6 +32,10 @@ const message = (field: keyof FieldErrors): string | undefined => {
 const formError = errors.form ? (e as Record<string, string>)[errors.form] ?? e.server : Object.keys(errors).length ? e.summary : "";
 const errorStrings = JSON.stringify({ ...e });
 const describe = (field: string) => errors[field as keyof FieldErrors] ? `bk-${field}-error` : undefined;
+// "Việc khác" sits on its own row; choosing it opens a required one-line field inside the card.
+const listed = f.serviceOptions.filter(([value]) => value !== "other");
+const other = f.serviceOptions.find(([value]) => value === "other");
+const otherChecked = values.service === "other";
 ---
 <form class="fde-form sheet" id={id} method="post" action={action} novalidate data-fde-form data-lang={lang} data-form-page={page} data-errors={errorStrings}>
   <header class="fde-form-head">
@@ -45,13 +51,27 @@ const describe = (field: string) => errors[field as keyof FieldErrors] ? `bk-${f
   <fieldset class="fde-field fde-choice" role="radiogroup" aria-required="true" aria-invalid={errors.service ? "true" : undefined} aria-describedby={describe("service")}>
     <legend>{f.service}</legend>
     <div class="fde-choice-grid">
-      {f.serviceOptions.map(([value, title, hint], index) => (
+      {listed.map(([value, title, hint], index) => (
         <label class="fde-choice-card">
           <input id={index === 0 ? "bk-service" : undefined} type="radio" name="service" value={value} checked={value === values.service} required />
           <span class="fde-choice-title">{title}</span>
           <span class="fde-choice-hint">{hint}</span>
         </label>
       ))}
+      {other && (
+        <div class:list={["fde-choice-card", "fde-choice-other", { "is-open": otherChecked }]} data-choice-other>
+          <label class="fde-choice-other-head">
+            <input type="radio" name="service" value={other[0]} checked={otherChecked} required />
+            <span class="fde-choice-title">{other[1]}</span>
+            <span class="fde-choice-hint">{other[2]}</span>
+          </label>
+          <div class="fde-other-field">
+            <label class="sr-only" for="bk-task">{f.other}</label>
+            <input id="bk-task" name="task" type="text" maxlength={OTHER_TASK_LENGTH.max} autocomplete="off" enterkeyhint="next" placeholder={f.otherPlaceholder} value={values.task ?? ""} aria-invalid={errors.task ? "true" : undefined} aria-describedby={describe("task")} data-other-input />
+            <p class="fde-error" id="bk-task-error" data-error-for="task" hidden={!message("task")}>{message("task")}</p>
+          </div>
+        </div>
+      )}
     </div>
     <p class="fde-error" id="bk-service-error" data-error-for="service" hidden={!message("service")}>{message("service")}</p>
   </fieldset>
@@ -66,12 +86,6 @@ const describe = (field: string) => errors[field as keyof FieldErrors] ? `bk-${f
     <label for="bk-phone">{f.phone}</label>
     <input id="bk-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required placeholder={f.phonePlaceholder} value={values.phone ?? ""} aria-invalid={errors.phone ? "true" : undefined} aria-describedby={describe("phone")} />
     <p class="fde-error" id="bk-phone-error" data-error-for="phone" hidden={!message("phone")}>{message("phone")}</p>
-  </div>
-
-  <div class="fde-field">
-    <label for="bk-task">{f.task} <span class="fde-optional">{f.optional}</span></label>
-    <textarea id="bk-task" name="task" rows="3" maxlength="800" placeholder={f.taskPlaceholder} aria-invalid={errors.task ? "true" : undefined} aria-describedby={describe("task")}>{values.task ?? ""}</textarea>
-    <p class="fde-error" id="bk-task-error" data-error-for="task" hidden={!message("task")}>{message("task")}</p>
   </div>
 
   <div class="fde-consent">

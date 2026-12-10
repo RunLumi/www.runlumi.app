@@ -61,7 +61,7 @@ test("call request: the source reaches the lead, the enquiry payload and the Lar
   assert.ok(parsed.ok);
   assert.ok((await requestCall({ db, ip: "203.0.113.9", now: NOW }, parsed.input)).ok);
   const lead = db.raw.prepare("SELECT id, source_detail FROM crm_lead_records").get() as Record<string, string>;
-  assert.equal(lead.source_detail, "Form Lumi FDE (/vi/fde) · chờ hẹn giờ · nguồn: Google Ads, utm google / cpc, vào /vi/fde/request");
+  assert.equal(lead.source_detail, "Form Lumi FDE (/vi/fde/request) · nguồn: Google Ads, utm google / cpc, vào /vi/fde/request");
   const payload = JSON.parse((db.raw.prepare("SELECT payload FROM crm_inbound").get() as { payload: string }).payload);
   assert.equal(payload.context.attribution.gclid, "Cj0abc", "kept for a later offline conversion import");
   const body = JSON.parse((db.raw.prepare("SELECT body FROM crm_events WHERE kind = 'lead_inbound'").get() as { body: string }).body);
