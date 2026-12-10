@@ -57,7 +57,7 @@ test("form rules: the browser and the server share one check", async () => {
 test("refusal codes keep an HTTP status and the error source", async () => {
   const { errorFieldsParam } = await import("../src/lib/fde/analytics.ts");
   assert.equal(errorFieldsParam({ form: "http_403" }), "form:http_403");
-  assert.equal(errorFieldsParam({ task: "short", phone: "invalid" }), "phone:invalid,task:short");
+  assert.equal(errorFieldsParam({ task: "short", phone: "invalid" }), "task:short,phone:invalid", "form order: the Việc khác field sits in the task cards");
 });
 
 test("form_page names the page the form sits on", () => {
@@ -80,5 +80,5 @@ test("each page tells the form which page it is on", () => {
   assert.match(read("BookingForm.astro"), /data-form-page=\{page\}/);
   const client = readFileSync("src/scripts/fde-client.ts", "utf8");
   assert.match(client, /formPageOf\(form\.dataset\.formPage\)/);
-  assert.match(client, /reportFdeLead\(lang, "in_page", undefined, page\)/);
+  assert.match(client, /reportFdeLead\(lang, "in_page", undefined, page, readValues\(form\)\.service\)/);
 });

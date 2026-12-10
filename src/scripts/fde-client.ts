@@ -3,7 +3,7 @@
 // Everything here is optional: without JavaScript the form posts to /fde/book
 // and the calculator shows its worked example. The open-time picker was
 // removed on 2026-12-03: the CRM team agrees the time by phone or Zalo.
-import { FDE_FUNNEL_EVENTS, type FdeFormPage, type FdeFunnelField, errorFieldsParam, formPageOf, isFunnelField, reportFdeFunnel, reportFdeLead } from "../lib/fde/analytics";
+import { FDE_FUNNEL_EVENTS, type FdeFormPage, type FdeFunnelField, errorFieldsParam, formPageOf, isFunnelField, reportFdeFunnel, reportFdeLead, serviceParam } from "../lib/fde/analytics";
 import type { FdeLocale } from "../data/fde";
 import { type FieldValues, fieldErrors } from "../lib/fde/form-rules";
 import { type Attribution, ATTRIBUTION_STORAGE_KEY, captureAttribution, chooseAttribution } from "../lib/fde/attribution";
@@ -65,7 +65,12 @@ function showResult(form: HTMLFormElement, data: BookJson) {
  * submission (with the last field touched). Field names and error codes only.
  */
 function trackFunnel(form: HTMLFormElement, lang: FdeLocale, page: FdeFormPage): { submitted: () => void; refused: (errors: Record<string, string>, source: ErrorSource) => void; done: () => void } {
-  const send = (name: (typeof FDE_FUNNEL_EVENTS)[keyof typeof FDE_FUNNEL_EVENTS], params: Record<string, string | number> = {}) => reportFdeFunnel(name, lang, { form_page: page, ...params });
+  // fde_service: the task card chosen so far (a fixed value, never the "Việc khác" text).
+  const chosen = () => serviceParam(form.querySelector<HTMLInputElement>('input[name="service"]:checked')?.value);
+  const send = (name: (typeof FDE_FUNNEL_EVENTS)[keyof typeof FDE_FUNNEL_EVENTS], params: Record<string, string | number> = {}) => {
+    const service = chosen();
+    return reportFdeFunnel(name, lang, { form_page: page, ...(service ? { fde_service: service } : {}), ...params });
+  };
   const filled = new Set<FdeFunnelField>();
   let started = false;
   let finished = false;
@@ -140,6 +145,33 @@ export function initBookingForms(): void {
     const funnel = trackFunnel(form, lang, page);
     const source = form.querySelector<HTMLInputElement>("[data-attribution]");
     if (source && attribution) source.value = JSON.stringify(attribution);
+    // "Việc khác": its field opens inside the card, is required while chosen, and is not sent otherwise.
+    const otherCard = form.querySelector<HTMLElement>("[data-choice-other]");
+    const otherInput = form.querySelector<HTMLInputElement>("[data-other-input]");
+    const otherRadio = otherCard?.querySelector<HTMLInputElement>('input[type="radio"]') ?? null;
+    const syncOther = (focus: boolean) => {
+      if (!otherCard || !otherInput || !otherRadio) return;
+      const open = otherRadio.checked;
+      otherCard.classList.toggle("is-open", open);
+      otherInput.disabled = !open;
+      otherInput.required = open;
+      // After the click finishes: the label hands focus to its radio first.
+      if (open && focus) setTimeout(() => otherInput.focus(), 0);
+      if (!open) {
+        otherInput.removeAttribute("aria-invalid");
+        const note = form.querySelector<HTMLElement>('[data-error-for="task"]');
+        if (note) note.hidden = true;
+      }
+    };
+    syncOther(false);
+    form.addEventListener("change", (event) => { if (event.target instanceof HTMLInputElement && event.target.name === "service") syncOther(true); });
+    form.addEventListener("fde-service-picked", () => syncOther(false));
+    // The card's padding and radio dot belong to the card, not its label: a tap there chooses it too.
+    otherCard?.addEventListener("click", (event) => {
+      if (!otherRadio || otherRadio.checked || event.target === otherInput) return;
+      otherRadio.checked = true;
+      otherRadio.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
     const idle = submit.textContent ?? "";
     const strings = JSON.parse(form.dataset.errors ?? "{}") as Record<string, string>;
@@ -188,7 +220,7 @@ export function initBookingForms(): void {
           showErrors(form, {}, { form: strings.server ?? "" });
           return;
         }
-        if (data.ok) { funnel.done(); showResult(form, data); reportFdeLead(lang, "in_page", undefined, page); return; }
+        if (data.ok) { funnel.done(); showResult(form, data); reportFdeLead(lang, "in_page", undefined, page, readValues(form).service); return; }
         funnel.refused(data.errors ?? {}, "server");
         showErrors(form, data.errors ?? {}, data.copy ?? {});
       } finally {
@@ -280,6 +312,7 @@ export function initServicePick(): void {
       // No change event: picking from a card is not "starting the form" in the funnel.
       radio.checked = true;
       const form = radio.closest<HTMLElement>("form");
+      form?.dispatchEvent(new CustomEvent("fde-service-picked"));
       const note = form?.querySelector<HTMLElement>('[data-error-for="service"]');
       if (!form || !note || note.hidden) return;
       note.hidden = true;

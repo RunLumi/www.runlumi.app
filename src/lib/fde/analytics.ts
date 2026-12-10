@@ -34,7 +34,16 @@ export interface FdeLeadParams {
   readonly language: FdeLocale;
   readonly form_path: FdeFormPath;
   readonly form_page?: FdeFormPage;
+  readonly fde_service?: string;
 }
+
+/**
+ * The task card chosen (owner, 2026-12-10), sent as `fde_service` with the
+ * funnel events and the lead: one of SERVICES (quote, intake, reconcile,
+ * report, followup, other), never what was typed for "Việc khác".
+ */
+export const FDE_SERVICE_VALUES = ["quote", "intake", "reconcile", "report", "followup", "other"] as const;
+export const serviceParam = (value: string | null | undefined): string => (FDE_SERVICE_VALUES as readonly string[]).includes(value ?? "") ? value as string : "";
 
 export function fdeLeadParams(lang: FdeLocale, formPath: FdeFormPath, formPage?: FdeFormPage): FdeLeadParams {
   return formPage ? { lead_source: "fde_booking", language: lang, form_path: formPath, form_page: formPage } : { lead_source: "fde_booking", language: lang, form_path: formPath };
@@ -43,11 +52,12 @@ export function fdeLeadParams(lang: FdeLocale, formPath: FdeFormPath, formPage?:
 type Gtag = (command: "event", name: string, params: Readonly<Record<string, string>>) => void;
 
 /** Sends the booked call to Analytics and to Google Ads if the page's gtag stub is present; never throws. */
-export function reportFdeLead(lang: FdeLocale, formPath: FdeFormPath, target: { gtag?: unknown } = globalThis as { gtag?: unknown }, formPage?: FdeFormPage): boolean {
+export function reportFdeLead(lang: FdeLocale, formPath: FdeFormPath, target: { gtag?: unknown } = globalThis as { gtag?: unknown }, formPage?: FdeFormPage, service?: string): boolean {
   if (typeof target.gtag !== "function") return false;
   const gtag = target.gtag as Gtag;
+  const chosen = serviceParam(service);
   try {
-    gtag("event", FDE_LEAD_EVENT, { ...fdeLeadParams(lang, formPath, formPage) });
+    gtag("event", FDE_LEAD_EVENT, { ...fdeLeadParams(lang, formPath, formPage), ...(chosen ? { fde_service: chosen } : {}) });
     gtag("event", "conversion", { send_to: FDE_ADS_BOOKED });
     return true;
   } catch {
@@ -60,11 +70,14 @@ export function reportFdeLead(lang: FdeLocale, formPath: FdeFormPath, target: { 
 // Why visitors leave the booking form (owner, 2026-12-03). Each event carries
 // only field names, counts and the server's error codes, never what was typed.
 // In GA4, register `field_name`, `error_fields`, `last_field`,
-// `filled_fields`, `error_source`, `form_page` and `filled_count` as event-scoped custom
-// dimensions or metrics to break the events down in reports.
+// `filled_fields`, `error_source`, `form_page`, `fde_service` and `filled_count` as event-scoped custom
+// dimensions or metrics to break the events down in reports. Since
+// 2026-12-10 `task` is the one-line "Việc khác" field inside its card (the
+// optional note below the phone is gone), so `task:required` means "Việc
+// khác" was chosen and left empty.
 
 /** The form fields the funnel names, in form order. Anything else (honeypot, locale) is never reported. */
-export const FDE_FUNNEL_FIELDS = ["service", "phone", "company", "email", "task", "headcount", "budget", "consent"] as const;
+export const FDE_FUNNEL_FIELDS = ["service", "task", "company", "phone", "consent", "email", "headcount", "budget"] as const;
 export type FdeFunnelField = (typeof FDE_FUNNEL_FIELDS)[number];
 
 export const FDE_FUNNEL_EVENTS = {

@@ -477,10 +477,12 @@ test("call request: one transaction creates the lead, enquiry, Lark event and re
   assert.equal(lead.phone, "+84912345678");
   assert.equal(lead.next_action, CALLBACK_ACTION, "the team calls to agree the time");
   assert.equal(lead.next_action_due, "2026-12-01", "due today");
-  assert.match(String(lead.source_detail), /chờ hẹn giờ/);
+  assert.doesNotMatch(String(lead.source_detail), /hẹn giờ|chọn giờ/, "the form has no calendar: nothing about a chosen time");
+  assert.match(String(lead.source_detail), /^Form Lumi FDE \(\/vi\/fde\) · nguồn: /);
+  assert.doesNotMatch(String(lead.next_action), /chưa chọn giờ/);
   assert.match(String(lead.consent_evidence), /consent text fde-2026-12-10/);
   assert.match(String(lead.need), /Số nhân viên dự kiến dùng AI: 6–20/);
-  assert.match(String(lead.need), /Việc khách chọn: Đối soát đơn hàng, công nợ, tiền COD, tồn kho/);
+  assert.match(String(lead.need), /Việc cần cải thiện: Đối soát đơn hàng, công nợ, tiền COD, tồn kho/);
   const event = db.raw.prepare("SELECT kind, body FROM crm_events WHERE lead_id = ?").get(lead.id as string) as { kind: string; body: string };
   assert.equal(event.kind, "lead_inbound");
   const body = JSON.parse(event.body);
@@ -496,7 +498,11 @@ test("call request: one transaction creates the lead, enquiry, Lark event and re
   assert.ok(row.ip_hash && !row.ip_hash.includes("203.0.113.9"));
   assert.equal(await bookingForLead(db, lead.id as string), null, "the lead page shows no review panel");
   const card = JSON.stringify(eventCard({ kind: "lead_inbound", body, actorName: "FDE call request", createdAt: NOW.toISOString(), opportunity: null, accountId: null, accountName: null, lead: { id: lead.id, company: "Toàn Tâm", channel: "inbound_web", status: "Đã tiếp nhận", ownerName: null } } as never));
-  assert.match(card, /Khách chưa chọn giờ: gọi hoặc nhắn Zalo/);
+  assert.match(card, /Yêu cầu tư vấn FDE: Toàn Tâm/);
+  assert.match(card, /Việc cần cải thiện/);
+  assert.match(card, /Đối soát đơn hàng, công nợ, tiền COD, tồn kho/);
+  assert.match(card, /Gọi hoặc nhắn Zalo trong 1 ngày làm việc để hẹn giờ tư vấn 30 phút/);
+  assert.doesNotMatch(card, /chưa chọn giờ|Lịch/);
   assert.doesNotMatch(card, /@|\+84/);
 });
 
@@ -522,8 +528,8 @@ test("call request: the short form (no email) creates the lead; requests without
   assert.ok(first.ok);
   const lead = db.raw.prepare("SELECT email, need FROM crm_lead_records").get() as Record<string, string>;
   assert.equal(lead.email, "");
-  assert.match(lead.need, /Việc khách chọn: Nhập đơn, yêu cầu từ email vào hệ thống/);
-  assert.match(lead.need, /Email: khách không để lại/);
+  assert.match(lead.need, /Việc cần cải thiện: Nhập đơn, yêu cầu từ email vào hệ thống/);
+  assert.doesNotMatch(lead.need, /Email|Ghi chú|Số nhân viên|Ngân sách/, "only what the short form asked");
   assert.doesNotMatch(lead.need, /Ngân sách|Số nhân viên/, "unanswered optional questions are left out");
   assert.ok((await ask("0900 111 222")).ok, "two people without email are not the same request");
   assert.deepEqual(await ask("0912 345 678"), { ok: false, status: 409, errors: { form: "already_requested" } }, "same phone");
@@ -549,7 +555,7 @@ test("funnel: field names and error codes only, never what was typed; no gtag, n
   const target = { gtag: (...args: unknown[]) => { calls.push(args); } };
   assert.ok(reportFdeFunnel(FDE_FUNNEL_EVENTS.field, "vi", { field_name: "phone", filled_count: 3 }, target));
   assert.deepEqual(calls[0], ["event", "fde_form_field", { lead_source: "fde_booking", language: "vi", field_name: "phone", filled_count: 3, transport_type: "beacon" }]);
-  assert.equal(errorFieldsParam({ task: "short", phone: "invalid", email: "lan@example.test", form: "already_requested", website: "spam" }), "phone:invalid,task:short,form:already_requested", "unknown fields and non-code values are dropped");
+  assert.equal(errorFieldsParam({ task: "short", phone: "invalid", email: "lan@example.test", form: "already_requested", website: "spam" }), "task:short,phone:invalid,form:already_requested", "unknown fields and non-code values are dropped");
   assert.equal(reportFdeFunnel(FDE_FUNNEL_EVENTS.view, "en", {}, {}), false);
   assert.equal(reportFdeFunnel(FDE_FUNNEL_EVENTS.view, "en", {}, { gtag: () => { throw new Error("blocked"); } }), false);
 });
