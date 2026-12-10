@@ -36,8 +36,8 @@ import { BUDGETS, type Budget, HEADCOUNTS, type Headcount, SERVICES, type Servic
 import { fieldErrors } from "./form-rules";
 import { type Slot, candidateSlots, formatSlot, offeredSlot, vnInstant, vnParts } from "./slots";
 
-/** Consent text version: 2026-12-07, store the details and contact by phone or Zalo about this request. */
-export const CONSENT_VERSION = "fde-2026-12-07";
+/** Consent text version: 2026-12-10, "Lumi may contact me about this request" (before: fde-2026-12-07, store the details and contact by phone or Zalo). */
+export const CONSENT_VERSION = "fde-2026-12-10";
 export const SOURCE = "runlumi.app/fde";
 /** The form asks for no personal name; the booking and lead carry this until the team learns it. */
 export const NO_NAME = "—";
