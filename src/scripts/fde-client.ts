@@ -6,6 +6,7 @@
 import { FDE_FUNNEL_EVENTS, type FdeFormPage, type FdeFunnelField, errorFieldsParam, formPageOf, isFunnelField, reportFdeFunnel, reportFdeLead } from "../lib/fde/analytics";
 import type { FdeLocale } from "../data/fde";
 import { type FieldValues, fieldErrors } from "../lib/fde/form-rules";
+import { type Attribution, ATTRIBUTION_STORAGE_KEY, captureAttribution, chooseAttribution } from "../lib/fde/attribution";
 import { fieldMessage } from "../lib/fde/messages";
 
 interface BookJson { ok: boolean; email?: string; errors?: Record<string, string>; copy?: Record<string, string> }
@@ -120,11 +121,25 @@ function readValues(form: HTMLFormElement): FieldValues {
   };
 }
 
+/** Notes where this visit came from (ad click, utm tags, referring site) and keeps it 30 days; see src/lib/fde/attribution.ts. */
+function noteAttribution(): Attribution | null {
+  const now = new Date();
+  let stored: Attribution | null = null;
+  try { stored = JSON.parse(localStorage.getItem(ATTRIBUTION_STORAGE_KEY) ?? "null") as Attribution | null; } catch { stored = null; }
+  const landed = captureAttribution(location.search, document.referrer, location.pathname, location.hostname, now);
+  const kept = chooseAttribution(stored, landed, now);
+  try { if (kept && kept !== stored) localStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(kept)); } catch { /* storage blocked: the form still sends this visit's source */ }
+  return kept;
+}
+
 export function initBookingForms(): void {
+  const attribution = noteAttribution();
   document.querySelectorAll<HTMLFormElement>("form[data-fde-form]").forEach((form) => {
     const lang: FdeLocale = form.dataset.lang === "vi" ? "vi" : "en";
     const page = formPageOf(form.dataset.formPage);
     const funnel = trackFunnel(form, lang, page);
+    const source = form.querySelector<HTMLInputElement>("[data-attribution]");
+    if (source && attribution) source.value = JSON.stringify(attribution);
     const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
     const idle = submit.textContent ?? "";
     const strings = JSON.parse(form.dataset.errors ?? "{}") as Record<string, string>;
