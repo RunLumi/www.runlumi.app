@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://runlumi.app/sitemap.xml
+Sitemap: https://runlumi.app/mac-apps/sitemap.xml
