@@ -108,3 +108,8 @@ test("Privacy notice cites the Turnstile Privacy Addendum (needed for Invisible 
   assert.match(readFileSync("src/pages/vi/privacy.astro", "utf8"), /<PrivacyPage lang="vi" \/>/);
   assert.match(readFileSync("src/components/CompanyFooter.astro", "utf8"), /href=\{privacyRoutes\[lang\]\}/, "footer links to it");
 });
+
+test("Turnstile: the production site key is set (widget lumi-fde-form-production)", async () => {
+  const { FDE_TURNSTILE_SITE_KEY } = await import("../src/lib/fde/turnstile.ts");
+  assert.match(FDE_TURNSTILE_SITE_KEY, /^0x4[A-Za-z0-9_-]{18,22}$/, "a site key, never the secret");
+});

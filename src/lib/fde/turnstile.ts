@@ -7,7 +7,7 @@
 // runs when the visitor sends a complete form, and the server checks its token.
 
 /** Production site key of the "lumi-fde-form-production" widget (RunLumi account; runlumi.app, www.runlumi.app). */
-export const FDE_TURNSTILE_SITE_KEY = "";
+export const FDE_TURNSTILE_SITE_KEY = "0x4AAAAAAGuid4KYyvns-3BX";
 /** Cloudflare's test key that always passes without a click (local dev); 3x00000000000000000000FF forces the click. */
 export const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000BB";
 /** The form field the token travels in (Turnstile's own default name). */
