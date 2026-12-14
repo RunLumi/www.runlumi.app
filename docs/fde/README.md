@@ -247,6 +247,43 @@ The team assigns the lead from the Leads board like any website enquiry and
 joins the call. Booking does not assign an owner or confirm a commercial
 relationship.
 
+## Bot check: Cloudflare Turnstile (2026-12-14)
+
+The owner asked for Turnstile on the request form after the Dec 2026 funnel
+showed many empty-form presses (those are stopped by the browser-side checks
+before any server call, so Turnstile does not change that number).
+
+- **Widget:** `lumi-fde-form-production` in the RunLumi Cloudflare account,
+  hostnames runlumi.app and www.runlumi.app, mode **Managed**, rendered with
+  `appearance: "interaction-only"`. The owner asked for Invisible, but
+  Cloudflare allows Invisible only when the site's privacy policy cites its
+  Turnstile Privacy Addendum, and runlumi.app has no privacy policy page yet.
+  Most visitors see nothing; a visitor Cloudflare doubts sees a checkbox above
+  the send button and the send waits up to 60 seconds for the click. Changing
+  the widget to Invisible later (after a privacy page exists) needs no code
+  change.
+- **Never lose a real visitor (owner decision):** the check runs only when a
+  complete form is sent. With no answer within 4 seconds (script blocked,
+  in-app browser, slow network) the form is sent without a token and the lead
+  is saved with "chưa xác minh chống bot (Turnstile)" in its source and a
+  "Chống bot" line on the Lark card. Only a token Cloudflare calls invalid
+  (`invalid-input-response`), one over 2048 characters, or one issued for
+  another action is refused (403 with the `verification` message). Timeouts,
+  network errors and other Cloudflare error codes save the lead as unverified.
+- **Code:** `src/lib/fde/turnstile.ts` (server check, site key constant),
+  `src/scripts/fde-client.ts` (widget), `handleBook` in
+  `src/lib/fde/handlers.ts`. The verdict is in the `lead_inbound` event body
+  as `turnstile` and in the Worker log as `fde_turnstile <verdict> <reason>`.
+- **Secret:** `TURNSTILE_SECRET_KEY` Worker secret. Without it the check is
+  off (every request is saved as before), so code and secret can be deployed
+  in any order. Rotate: in Cloudflare, Turnstile, the widget, rotate the
+  secret key, then `wrangler secret put TURNSTILE_SECRET_KEY`. The secret is
+  not backed up anywhere; it is re-created by rotating it.
+- **Local dev:** the form uses Cloudflare's always-pass test site key. Put
+  `TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA` (pass) or
+  `2x0000000000000000000000000000000AA` (fail) in `.dev.vars`; use site key
+  `3x00000000000000000000FF` to see the checkbox.
+
 ## Configuration
 
 | Item | Where | Notes |
@@ -255,7 +292,7 @@ relationship.
 | `FDE_MEETING_URL` | `infra/workspace.manifest.mjs` production vars | The Google Meet room https://meet.google.com/ecr-cqom-fcj, placed in the invitation (calendar location) and reminders. Change it in the manifest and regenerate `wrangler.jsonc`. Without it, emails say the engineer will send the link before the call. |
 | Slot rules | `src/lib/fde/slots.ts` | Mon–Fri 09:00–11:30 and 14:00–16:30 Vietnam time, 30 minutes, from the next working day (never today) up to 14 days ahead, at most 4 calls a day. |
 | Closed days | `CLOSED_DATES` in `slots.ts` | Fixed holidays are built in (1/1, 30/4, 1/5, 1–2/9). **Add Tết, Hùng Kings' day and company days off each year.** |
-| Limits | `src/lib/fde/booking.ts` | Call requests: see above. Bookings before 2026-12-03: 3 bookings per connection per hour and 10 per Vietnam day (IPv6 counted per /64); 8 bookings per hour site-wide; one upcoming booking per email address and per phone number; honeypot field; no links in the company or task; a short spam-topic word list (SEO, backlink, casino, crypto, cá cược, vay tiền) answered with the generic "try again" message. No email verification or CAPTCHA: if the form is abused, add Turnstile or hold bookings until an emailed link is confirmed. |
+| Limits | `src/lib/fde/booking.ts` | Call requests: see above. Bookings before 2026-12-03: 3 bookings per connection per hour and 10 per Vietnam day (IPv6 counted per /64); 8 bookings per hour site-wide; one upcoming booking per email address and per phone number; honeypot field; no links in the company or task; a short spam-topic word list (SEO, backlink, casino, crypto, cá cược, vay tiền) answered with the generic "try again" message. No email verification. Turnstile since 2026-12-14 (see "Bot check"). |
 
 Migrations `0060_fde_bookings.sql`, `0061_crm_lumi_fde.sql` (the `lumi-fde`
 playbook and offer, and the booking's phone, headcount and budget columns),

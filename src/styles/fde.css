@@ -496,6 +496,9 @@ main #how.is-live > .mo-pc__grid { align-content: start; }
 /* Task cards (owner, 2026-12-10): every task visible at once instead of a dropdown that phone visitors skipped. */
 .fde-choice { margin: 0; padding: 0; border: 0; min-width: 0; }
 .fde-choice legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.01em; color: var(--color-civic-navy); }
+/* Turnstile (src/lib/fde/turnstile.ts) takes no room unless Cloudflare asks the visitor to click; then it sits above the send button. */
+.fde-turnstile:not(.is-visible) { position: absolute; width: 0; height: 0; overflow: hidden; }
+.fde-turnstile.is-visible { display: flex; justify-content: center; min-height: 65px; }
 .fde-choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 .fde-choice-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 2px 8px; min-height: 64px; padding: 10px 10px 10px 12px; border: 1px solid var(--color-border-strong); border-radius: 8px; background: var(--color-surface-white); cursor: pointer; transition: border-color var(--motion-fast, 120ms), background-color var(--motion-fast, 120ms), box-shadow var(--motion-fast, 120ms); }
 .fde-choice-card input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }

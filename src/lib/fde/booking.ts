@@ -34,6 +34,7 @@ import { phoneSuppressed } from "../crm/records";
 import { type BookingMail, composeMail, deliver, manageUrl, meetingLink } from "./mail";
 import { BUDGETS, type Budget, HEADCOUNTS, type Headcount, SERVICES, type Service, budgetLabels, emailKind, emailKindLabels, headcountLabels, serviceLabels, vnPhoneE164 } from "./qualify";
 import { type Attribution, ATTRIBUTION_FIELD, attributionLabel, parseAttribution } from "./attribution";
+import { type TurnstileVerdict, verdictNote } from "./turnstile";
 import { fieldErrors } from "./form-rules";
 import { type Slot, candidateSlots, formatSlot, offeredSlot, vnInstant, vnParts } from "./slots";
 
@@ -243,9 +244,11 @@ const needText = (input: BookingInput, kind: ReturnType<typeof emailKind> | null
 /**
  * Stores a call request: the CRM lead (unassigned, next step: call the person
  * to agree the time), the website enquiry, the Lark event and the request row,
- * in one transaction. Sends nothing to the person.
+ * in one transaction. Sends nothing to the person. `verification` is the
+ * Turnstile verdict (src/lib/fde/turnstile.ts): an unverified request is saved
+ * and marked in the source detail, the Lark card and the event.
  */
-export async function requestCall(deps: Pick<BookDeps, "db" | "ip" | "now">, input: BookingInput): Promise<RequestResult> {
+export async function requestCall(deps: Pick<BookDeps, "db" | "ip" | "now">, input: BookingInput, verification?: TurnstileVerdict): Promise<RequestResult> {
   const now = deps.now ?? new Date();
   const hourAgo = new Date(now.getTime() - 3_600_000).toISOString();
   const ipHash = deps.ip ? await sha256Hex(`${ipKey(deps.ip)}|${vnParts(now).date}`) : "";
@@ -284,11 +287,11 @@ export async function requestCall(deps: Pick<BookDeps, "db" | "ip" | "now">, inp
     deps.db.prepare(`INSERT INTO crm_lead_records (id, state, status_id, process_id, name, job_title, company, phone, phone_norm, email, need, playbook_key, source_channel, source_detail, owner_id, consent_status, consent_evidence, suppressed, next_action, next_action_due, created_by, created_at, updated_at)
       VALUES (?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inbound_web', ?, NULL, 'granted', ?, ?, ?, ?, ?, ?, ?)`)
       .bind(leadId, process.def.statuses[0].id, process.id, LEAD_NO_NAME, "", input.company, phoneE164, phoneNorm, input.email, needText(input, kind), FDE_PLAYBOOK_KEY,
-        `Form Lumi FDE (${input.attribution?.landing ?? context.source}) · ${attributionLabel(input.attribution ?? null)}`, consentEvidence, suppressed ? 1 : 0, CALLBACK_ACTION, vnParts(now).date, actor, at, at),
+        [`Form Lumi FDE (${input.attribution?.landing ?? context.source})`, attributionLabel(input.attribution ?? null), verdictNote(verification)].filter(Boolean).join(" · "), consentEvidence, suppressed ? 1 : 0, CALLBACK_ACTION, vnParts(now).date, actor, at, at),
     deps.db.prepare("INSERT INTO crm_inbound (id, idempotency_key, payload_hash, source, payload, opportunity_id, lead_id, suppressed, received_at) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)")
       .bind(inboundId, requestId, await sha256Hex(payloadText), SOURCE, payloadText, leadId, suppressed ? 1 : 0, at),
     deps.db.prepare("INSERT INTO crm_events (id, lead_id, actor_id, actor_name, kind, body, created_at) VALUES (?, ?, ?, ?, 'lead_inbound', ?, ?)")
-      .bind(newId("evt"), leadId, actor, "FDE call request", JSON.stringify({ inbound_id: inboundId, locale: input.locale, context, suppressed, schedule: "callback", service: input.service, task: chosenTask(input).slice(0, 220), headcount, budget, email_kind: kind }), at),
+      .bind(newId("evt"), leadId, actor, "FDE call request", JSON.stringify({ inbound_id: inboundId, locale: input.locale, context, suppressed, schedule: "callback", service: input.service, task: chosenTask(input).slice(0, 220), headcount, budget, email_kind: kind, ...(verification ? { turnstile: verification } : {}) }), at),
     deps.db.prepare("INSERT INTO fde_call_requests (id, lead_id, locale, email_norm, phone_norm, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
       .bind(requestId, leadId, input.locale, emailNorm, phoneE164, ipHash, at),
   ]);

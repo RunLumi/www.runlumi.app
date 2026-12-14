@@ -17,6 +17,7 @@ import type { FdeFormPage } from "../../lib/fde/analytics";
 import type { BookingInput, FieldErrors } from "../../lib/fde/booking";
 import { fieldMessage } from "../../lib/fde/messages";
 import { OTHER_TASK_LENGTH } from "../../lib/fde/form-rules";
+import { FDE_TURNSTILE_SITE_KEY, TURNSTILE_TEST_SITE_KEY } from "../../lib/fde/turnstile";
 
 // `page` names the page in the GA4 events (form_page), see src/lib/fde/analytics.ts.
 interface Props { lang: FdeLocale; values?: Partial<BookingInput>; errors?: FieldErrors; id?: string; page?: FdeFormPage }
@@ -36,8 +37,10 @@ const describe = (field: string) => errors[field as keyof FieldErrors] ? `bk-${f
 const listed = f.serviceOptions.filter(([value]) => value !== "other");
 const other = f.serviceOptions.find(([value]) => value === "other");
 const otherChecked = values.service === "other";
+// Invisible Turnstile (src/lib/fde/turnstile.ts): Cloudflare's always-pass test key in `astro dev`.
+const turnstileKey = import.meta.env.DEV ? TURNSTILE_TEST_SITE_KEY : FDE_TURNSTILE_SITE_KEY;
 ---
-<form class="fde-form sheet" id={id} method="post" action={action} novalidate data-fde-form data-lang={lang} data-form-page={page} data-errors={errorStrings}>
+<form class="fde-form sheet" id={id} method="post" action={action} novalidate data-fde-form data-lang={lang} data-form-page={page} data-errors={errorStrings} data-turnstile-sitekey={turnstileKey || undefined}>
   <header class="fde-form-head">
     <p class="fde-form-eyebrow">{f.eyebrow}</p>
     <h2 class="fde-form-title">{f.title}</h2>
@@ -94,6 +97,7 @@ const otherChecked = values.service === "other";
   </div>
   <p class="fde-error" id="bk-consent-error" data-error-for="consent" hidden={!message("consent")}>{message("consent")}</p>
 
+  <div class="fde-turnstile" data-turnstile></div>
   <div class="fde-submit">
     <button class="button button-lg" type="submit" data-submit data-busy={f.submitting}>{f.submit}</button>
   </div>

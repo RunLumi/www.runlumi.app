@@ -31,6 +31,8 @@ interface Env {
   EMAIL?: SendEmail;
   /** Optional https video-call link (e.g. a permanent Lark or Google Meet room) placed in FDE invitations. Absent = "link to follow". */
   FDE_MEETING_URL?: string;
+  /** Worker secret of the FDE form's Turnstile widget (src/lib/fde/turnstile.ts). Absent (local, staging) = tokens are not checked. */
+  TURNSTILE_SECRET_KEY?: string;
 }
 
 declare namespace App {

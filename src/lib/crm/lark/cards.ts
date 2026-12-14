@@ -164,7 +164,9 @@ export function eventCard(facts: EventFacts): Record<string, unknown> | null {
       if (facts.kind === "lead_inbound" && body.schedule === "callback") {
         const task = typeof body.task === "string" && body.task ? text(body.task, 220)
           : typeof body.service === "string" && body.service in serviceLabels ? serviceLabels[body.service as Service].vi : "—";
-        return card(`Yêu cầu tư vấn FDE: ${lead.company}`, "orange", [["Công ty", text(lead.company)], ["Việc cần cải thiện", task], ...origin,
+        // Saved without a confirmed Turnstile check (owner, 2026-12-14): the team knows it may be a bot.
+        const check: Field[] = body.turnstile === "unverified" ? [["Chống bot", "Chưa xác minh (Turnstile không chạy được ở máy khách)"]] : [];
+        return card(`Yêu cầu tư vấn FDE: ${lead.company}`, "orange", [["Công ty", text(lead.company)], ["Việc cần cải thiện", task], ...origin, ...check,
           ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ["Việc tiếp theo", "Gọi hoặc nhắn Zalo trong 1 ngày làm việc để hẹn giờ tư vấn 30 phút"], ...fdeQualification(body)], footer(facts), leadLink(lead));
       }
       return card(title, facts.kind === "lead_created" ? "blue" : "orange", [["Công ty", text(lead.company)], ["Nguồn", label("vi", "channel", lead.channel)], ["Trạng thái", text(lead.status)], ["Phụ trách", lead.ownerName ? text(lead.ownerName) : "Chờ phân công"], ...origin, ...meeting, ...(body.review === "pending" ? [["Lịch", "Chờ duyệt trong CRM, khách chưa nhận email"] as Field] : []), ...fdeQualification(body)], footer(facts), leadLink(lead));
