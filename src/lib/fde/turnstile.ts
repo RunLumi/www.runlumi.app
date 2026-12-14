@@ -1,16 +1,10 @@
-// Cloudflare Turnstile on the FDE request form (owner, 2026-12-14): a managed
-// widget shown only when Cloudflare needs a click (the owner asked for
-// invisible; Cloudflare's Invisible mode requires our privacy policy to cite
-// its Turnstile Privacy Addendum, and runlumi.app has no privacy policy page
-// yet, so the widget is Managed + interaction-only, which most visitors never
-// see; switching the widget to Invisible later needs no code change). It runs
-// when the visitor sends a complete form, and the server checks its token. A real visitor must never be lost to it (owner decision): a
-// missing token (script blocked, in-app browser, slow network), an expired
-// token or an outage of the check is still saved, marked "chưa xác minh" in
-// the CRM. Only a token Cloudflare rejects as invalid is refused.
-// The site key is public by design (it is in every page, like the Ads tag);
-// the secret is the Worker secret TURNSTILE_SECRET_KEY. Without that secret
-// (local dev, staging) nothing is checked and nothing is marked.
+// Cloudflare Turnstile on the FDE request form (owner, 2026-12-14): the
+// widget is in Cloudflare's Invisible mode (owner's choice). Cloudflare allows
+// that mode only because /privacy (src/data/privacy.ts) cites its Turnstile
+// Privacy Addendum: keep that section. The client also renders with
+// "interaction-only", so if the widget is ever switched to Managed, a visitor
+// Cloudflare doubts sees a checkbox and everyone else still sees nothing. It
+// runs when the visitor sends a complete form, and the server checks its token.
 
 /** Production site key of the "lumi-fde-form-production" widget (RunLumi account; runlumi.app, www.runlumi.app). */
 export const FDE_TURNSTILE_SITE_KEY = "";

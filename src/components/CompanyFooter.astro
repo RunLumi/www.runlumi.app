@@ -1,6 +1,7 @@
 ---
 import { company, companyContent, companyRoutes, type CompanyLocale } from "../data/company";
 import { content } from "../data/content";
+import { privacyRoutes, privacyContent } from "../data/privacy";
 import PublicIcon from "./PublicIcon.astro";
 import { APP_VERSION } from "../lib/version";
 import "../styles/company-footer.css";
@@ -21,7 +22,7 @@ const home = lang === "vi" ? "/vi" : "/";
         <a href={companyRoutes.about[lang]}>{c.aboutLabel}</a><a href={companyRoutes.vision[lang]}>{c.visionLabel}</a>
         <a href={lang === "vi" ? "/vi/fde" : "/fde"}>{lang === "vi" ? "Triển khai AI" : "AI deployment"}</a><a href={lang === "vi" ? "/vi/blog" : "/blog"}>{c.journal}</a><a href={lang === "vi" ? "/vi/jobs" : "/jobs"}>{c.careers}</a>
         {journal && <a href={lang === "vi" ? "/vi/rss.xml" : "/rss.xml"}>RSS</a>}
-        <a href={contact}>{company.email}</a><a href="https://github.com/RunLumi">GitHub</a>
+        <a href={privacyRoutes[lang]}>{privacyContent[lang].crumb}</a><a href={contact}>{company.email}</a><a href="https://github.com/RunLumi">GitHub</a>
       </nav>
     </div>
     <section class="company-details" aria-labelledby="company-info-heading">

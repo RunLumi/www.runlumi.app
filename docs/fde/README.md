@@ -254,14 +254,15 @@ showed many empty-form presses (those are stopped by the browser-side checks
 before any server call, so Turnstile does not change that number).
 
 - **Widget:** `lumi-fde-form-production` in the RunLumi Cloudflare account,
-  hostnames runlumi.app and www.runlumi.app, mode **Managed**, rendered with
-  `appearance: "interaction-only"`. The owner asked for Invisible, but
-  Cloudflare allows Invisible only when the site's privacy policy cites its
-  Turnstile Privacy Addendum, and runlumi.app has no privacy policy page yet.
-  Most visitors see nothing; a visitor Cloudflare doubts sees a checkbox above
-  the send button and the send waits up to 60 seconds for the click. Changing
-  the widget to Invisible later (after a privacy page exists) needs no code
-  change.
+  hostnames runlumi.app and www.runlumi.app, mode **Invisible** (owner's
+  choice): nothing appears on screen. Cloudflare allows Invisible only when
+  the site's privacy policy cites its Turnstile Privacy Addendum; that is the
+  "Bot check" section of `/privacy` and `/vi/privacy` (`src/data/privacy.ts`,
+  linked from the company footer). Keep it while the widget is Invisible. The
+  client renders with `appearance: "interaction-only"`, so switching the
+  widget to Managed needs no code change: a visitor Cloudflare doubts would
+  then see a checkbox above the send button, and the send waits up to 60
+  seconds for the click.
 - **Never lose a real visitor (owner decision):** the check runs only when a
   complete form is sent. With no answer within 4 seconds (script blocked,
   in-app browser, slow network) the form is sent without a token and the lead

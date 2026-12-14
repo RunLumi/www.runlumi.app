@@ -92,3 +92,19 @@ test("Turnstile: refusal copy, form markup and client wiring", () => {
   assert.match(handler, /if \(check\.verdict === "rejected"\)/);
   assert.match(handler, /requestCall\(\{ db: e\.DB, ip \}, parsed\.input, check\.verdict\)/);
 });
+
+test("Privacy notice cites the Turnstile Privacy Addendum (needed for Invisible mode)", async () => {
+  const { privacyContent, privacyRoutes, TURNSTILE_ADDENDUM_URL } = await import("../src/data/privacy.ts");
+  assert.equal(TURNSTILE_ADDENDUM_URL, "https://www.cloudflare.com/turnstile-privacy-policy/");
+  for (const lang of ["en", "vi"] as const) {
+    const turnstile = privacyContent[lang].sections.find((s) => s.id === "turnstile");
+    assert.ok(turnstile, `${lang}: bot check section`);
+    assert.match(privacyContent[lang].addendumLink, /Turnstile/);
+  }
+  const page = readFileSync("src/components/PrivacyPage.astro", "utf8");
+  assert.match(page, /s\.id === "turnstile" && <p><a class="text-link" href=\{TURNSTILE_ADDENDUM_URL\}/);
+  assert.equal(privacyRoutes.vi, "/vi/privacy");
+  assert.match(readFileSync("src/pages/privacy.astro", "utf8"), /<PrivacyPage lang="en" \/>/);
+  assert.match(readFileSync("src/pages/vi/privacy.astro", "utf8"), /<PrivacyPage lang="vi" \/>/);
+  assert.match(readFileSync("src/components/CompanyFooter.astro", "utf8"), /href=\{privacyRoutes\[lang\]\}/, "footer links to it");
+});
