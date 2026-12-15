@@ -7,6 +7,7 @@ import { fdeFormContent } from "../../data/fde-form";
 import { type BookingInput, type FieldErrors, availableSlots, bookingByToken, cancelBooking, type ManagedBooking, parseBooking, requestCall } from "./booking";
 import { fieldMessage } from "./messages";
 import { formatSlot } from "./slots";
+import { TURNSTILE_FIELD, verifyTurnstile } from "./turnstile";
 
 type Lang = "en" | "vi";
 const bindings = () => env as unknown as Env;
@@ -56,10 +57,20 @@ export async function handleBook(request: Request, lang: Lang): Promise<BookOutc
       : { kind: "form", status: 422, values: parsed.values, errors: parsed.errors };
   }
   const e = bindings();
+  const ip = request.headers.get("cf-connecting-ip") ?? undefined;
+  // Turnstile (owner, 2026-12-14): only a token Cloudflare calls invalid is refused; anything else is saved, unverified if need be.
+  const check = await verifyTurnstile({ secret: e.TURNSTILE_SECRET_KEY, token: String(form.get(TURNSTILE_FIELD) ?? ""), ip });
+  console.info("fde_turnstile", check.verdict, check.reason); // !# policy: console
+  if (check.verdict === "rejected") {
+    const errors: FieldErrors = { form: "verification" };
+    logRefusal(errors);
+    return asJson ? { kind: "response", response: json(403, { ok: false, errors, copy: errorCopy(formLang, errors) }) }
+      : { kind: "form", status: 403, values: parsed.input, errors };
+  }
   let result;
   try {
     // A call request: the CRM team agrees the time with the person (owner, 2026-12-03).
-    result = await requestCall({ db: e.DB, ip: request.headers.get("cf-connecting-ip") ?? undefined }, parsed.input);
+    result = await requestCall({ db: e.DB, ip }, parsed.input, check.verdict);
   } catch (error) {
     console.error("fde_booking_failed", error instanceof Error ? error.name : "unknown"); // !# policy: console
     const errors: FieldErrors = { form: "server" };

@@ -8,6 +8,7 @@ import type { FdeLocale } from "../data/fde";
 import { type FieldValues, fieldErrors } from "../lib/fde/form-rules";
 import { type Attribution, ATTRIBUTION_STORAGE_KEY, captureAttribution, chooseAttribution } from "../lib/fde/attribution";
 import { fieldMessage } from "../lib/fde/messages";
+import { TURNSTILE_ACTION, TURNSTILE_FIELD } from "../lib/fde/turnstile";
 
 interface BookJson { ok: boolean; email?: string; errors?: Record<string, string>; copy?: Record<string, string> }
 
@@ -137,12 +138,99 @@ function noteAttribution(): Attribution | null {
   return kept;
 }
 
+// ------------------------------------------------------------- Turnstile
+//
+// Cloudflare Turnstile (owner, 2026-12-14; src/lib/fde/turnstile.ts), managed
+// widget shown only when Cloudflare needs a click ("interaction-only"): the
+// script loads on the first touch of the form and the check runs when a
+// complete form is sent. Most visitors see nothing. If Cloudflare asks for a
+// click, the box appears above the send button and the send waits for it.
+// If there is no answer in time (script blocked, in-app browser, slow
+// network), the form is sent without a token and the server saves the
+// request as unverified: a real visitor is never stopped here.
+
+interface TurnstileApi {
+  render(container: HTMLElement, options: Record<string, unknown>): string | null | undefined;
+  execute(widget: string): void;
+  reset(widget: string): void;
+}
+const TURNSTILE_SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+/** How long a send waits for the silent check before going without it. */
+const TURNSTILE_WAIT_MS = 4000;
+/** How long it waits once Cloudflare has asked the visitor to click. */
+const TURNSTILE_CLICK_WAIT_MS = 60_000;
+const turnstileApi = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile ?? null;
+let turnstileScript: Promise<TurnstileApi | null> | null = null;
+
+function loadTurnstile(): Promise<TurnstileApi | null> {
+  turnstileScript ??= new Promise((resolve) => {
+    if (turnstileApi()) { resolve(turnstileApi()); return; }
+    const script = document.createElement("script");
+    script.src = TURNSTILE_SCRIPT;
+    script.onload = () => resolve(turnstileApi());
+    script.onerror = () => resolve(null);
+    document.head.appendChild(script);
+  });
+  return turnstileScript;
+}
+
+/** One form's widget: `warm` loads it, `token` runs the check and gives "" when there is no answer in time. */
+function formTurnstile(form: HTMLFormElement): { warm: () => void; token: () => Promise<string> } {
+  const sitekey = form.dataset.turnstileSitekey ?? "";
+  const box = form.querySelector<HTMLElement>("[data-turnstile]");
+  if (!sitekey || !box) return { warm: () => {}, token: async () => "" };
+  let pending: ((token: string) => void) | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const wait = (ms: number) => { clearTimeout(timer); timer = setTimeout(() => settle(""), ms); };
+  const settle = (token: string) => { clearTimeout(timer); const done = pending; pending = null; done?.(token); };
+  let used = false;
+  let widget: Promise<{ api: TurnstileApi; id: string } | null> | null = null;
+  const mount = () => widget ??= loadTurnstile().then((api) => {
+    if (!api) return null;
+    try {
+      const id = api.render(box, {
+        sitekey, action: TURNSTILE_ACTION, execution: "execute", appearance: "interaction-only", "response-field": false,
+        language: form.dataset.lang === "vi" ? "vi" : "en",
+        callback: (token: string) => settle(token),
+        "error-callback": () => { settle(""); return true; },
+        "timeout-callback": () => settle(""),
+        // Cloudflare wants a click: show the box and give the visitor time.
+        "before-interactive-callback": () => { box.classList.add("is-visible"); if (pending) wait(TURNSTILE_CLICK_WAIT_MS); },
+        "after-interactive-callback": () => box.classList.remove("is-visible"),
+      });
+      return id ? { api, id } : null;
+    } catch {
+      return null;
+    }
+  });
+  return {
+    warm: () => { void mount(); },
+    token: () => new Promise<string>((resolve) => {
+      pending = resolve;
+      wait(box.classList.contains("is-visible") ? TURNSTILE_CLICK_WAIT_MS : TURNSTILE_WAIT_MS);
+      void mount().then((ready) => {
+        if (!ready) { settle(""); return; }
+        try {
+          // A token is good for one send: a second attempt needs a fresh check.
+          if (used) ready.api.reset(ready.id);
+          used = true;
+          ready.api.execute(ready.id);
+        } catch {
+          settle("");
+        }
+      });
+    }),
+  };
+}
+
 export function initBookingForms(): void {
   const attribution = noteAttribution();
   document.querySelectorAll<HTMLFormElement>("form[data-fde-form]").forEach((form) => {
     const lang: FdeLocale = form.dataset.lang === "vi" ? "vi" : "en";
     const page = formPageOf(form.dataset.formPage);
     const funnel = trackFunnel(form, lang, page);
+    const turnstile = formTurnstile(form);
+    form.addEventListener("focusin", () => turnstile.warm(), { once: true });
     const source = form.querySelector<HTMLInputElement>("[data-attribution]");
     if (source && attribution) source.value = JSON.stringify(attribution);
     // "Việc khác": its field opens inside the card, is required while chosen, and is not sent otherwise.
@@ -206,9 +294,12 @@ export function initBookingForms(): void {
       submit.disabled = true;
       submit.textContent = submit.dataset.busy ?? idle;
       try {
+        const body = new FormData(form);
+        const token = await turnstile.token();
+        if (token) body.set(TURNSTILE_FIELD, token);
         let response: Response;
         try {
-          response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" }, credentials: "same-origin" });
+          response = await fetch(form.action, { method: "POST", body, headers: { Accept: "application/json" }, credentials: "same-origin" });
         } catch {
           funnel.refused({ form: "network" }, "network");
           showErrors(form, {}, { form: strings.server ?? "" });

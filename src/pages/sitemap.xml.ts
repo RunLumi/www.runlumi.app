@@ -1,11 +1,12 @@
 import { loadBlogPosts } from "../lib/blog-source";
 import { companyRoutes } from "../data/company";
 import { fdeRoutes, fdeUpdated } from "../data/fde";
+import { privacyRoutes } from "../data/privacy";
 
 export const prerender = false;
 
 const site = "https://runlumi.app";
-const fixed = ["/", "/vi", "/blog", "/vi/blog", "/rss.xml", "/vi/rss.xml", "/jobs", "/vi/jobs", ...Object.values(companyRoutes).flatMap(route => [route.en, route.vi]), ...Object.values(fdeRoutes).flatMap(route => [route.en, route.vi])];
+const fixed = ["/", "/vi", "/blog", "/vi/blog", "/rss.xml", "/vi/rss.xml", "/jobs", "/vi/jobs", ...Object.values(companyRoutes).flatMap(route => [route.en, route.vi]), ...Object.values(fdeRoutes).flatMap(route => [route.en, route.vi]), privacyRoutes.en, privacyRoutes.vi];
 const escapeXml = (value: string) => value
   .replace(/&/g, "&amp;")
   .replace(/</g, "&lt;")
