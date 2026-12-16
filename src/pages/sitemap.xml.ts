@@ -13,8 +13,24 @@ const escapeXml = (value: string) => value
   .replace(/"/g, "&quot;")
   .replace(/'/g, "&apos;");
 
+// Tini Apps is a separate Worker mounted at /apps; merge its sitemap so one file covers the whole domain.
+async function loadAppsEntries(): Promise<string[]> {
+  try {
+    const res = await fetch(site + "/apps/sitemap.xml", { headers: { "User-Agent": "runlumi-sitemap-merge" } });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    return [...xml.matchAll(/<url>[\s\S]*?<\/url>/g)]
+      .map((m) => m[0])
+      .filter((entry) => /<loc>https:\/\/runlumi\.app\/apps\/[^<]*<\/loc>/.test(entry))
+      .map((entry) => "  " + entry);
+  } catch {
+    return [];
+  }
+}
+
 export async function GET() {
   try {
+    const appsEntries = await loadAppsEntries();
     const [en, vi] = await Promise.all([loadBlogPosts("en"), loadBlogPosts("vi")]);
     const urls = [
       ...fixed.map((path) => ({ path, updated: (Object.values(fdeRoutes) as { en: string; vi: string }[]).some((route) => route.en === path || route.vi === path) ? fdeUpdated : "", image: "" })),
@@ -31,7 +47,7 @@ export async function GET() {
         const lastmod = item.updated ? "<lastmod>" + escapeXml(item.updated) + "</lastmod>" : "";
         const image = item.image ? "<image:image><image:loc>" + escapeXml(new URL(item.image, site).href) + "</image:loc></image:image>" : "";
         return "  <url><loc>" + escapeXml(loc) + "</loc>" + lastmod + image + "</url>";
-      }).join("\n") + "\n</urlset>";
+      }).concat(appsEntries).join("\n") + "\n</urlset>";
     return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300" } });
   } catch {
     return new Response("Sitemap temporarily unavailable", { status: 503 });
