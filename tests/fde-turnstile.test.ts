@@ -31,7 +31,14 @@ test("Turnstile: a real visitor is never lost (owner, 2026-12-14)", async () => 
   assert.deepEqual(await check(reply({}, 500)), { verdict: "unverified", reason: "http_500" });
   assert.deepEqual(await check((async () => { throw new TypeError("fetch failed"); }) as typeof fetch), { verdict: "unverified", reason: "network" });
   const slow: typeof fetch = ((_url: unknown, init?: RequestInit) => new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal?.reason)))) as typeof fetch;
-  assert.deepEqual(await verifyTurnstile({ secret: "s", token: "t", fetcher: slow, timeoutMs: 20 }), { verdict: "unverified", reason: "timeout" });
+  // AbortSignal.timeout() uses an unref'd timer in Node, so without a ref'd timer the test
+  // runner can see an idle event loop and cancel this test before the abort fires.
+  const keepAlive = setTimeout(() => {}, 5_000);
+  try {
+    assert.deepEqual(await verifyTurnstile({ secret: "s", token: "t", fetcher: slow, timeoutMs: 20 }), { verdict: "unverified", reason: "timeout" });
+  } finally {
+    clearTimeout(keepAlive);
+  }
 });
 
 test("Turnstile: the secret, token and address go to siteverify as a form", async () => {
