@@ -27,6 +27,10 @@
 - How to start: a free 30-minute call booked on the page; then an AI assessment (1–2 weeks, ending in a go or no-go report with the numbers), a deployment sprint (4 weeks: measure, build, run on real cases with a person approving anything risky, decide) and monthly run-and-scale, each with a fixed scope and price agreed in writing. If a step does not show enough business value, Lumi says so and stops.
 - [Clients](https://runlumi.app/fde/clients): organisations that have worked with Cloudjet Solutions, the company behind Lumi.
 
+## Also on runlumi.app
+
+- [Streamentry Puzzles](https://runlumi.app/games/): free, offline puzzle, card, board and word games for iPhone, iPad and Android, with no ads and no data collection, published by Cloudjet Solutions Pte. Ltd. Rules and facts for every game: [games llms.txt](https://runlumi.app/games/llms.txt).
+
 ## Editorial principles
 
 Lumi distinguishes evidence from inference, labels direction as direction, and does not claim capabilities, benchmarks or customers it cannot show.
