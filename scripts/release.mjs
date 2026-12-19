@@ -7,7 +7,9 @@
 //   2. preflight: the Worker's required secrets exist;
 //   3. if D1 migrations are pending: print a Time Travel bookmark first (the
 //      restore point), then apply them;
-//   4. wrangler deploy, tagged with the commit.
+//   4. wrangler deploy, tagged with the commit;
+//   5. ping IndexNow with the domain's sitemap URLs (scripts/indexnow.mjs).
+//      A failure here only warns: the deploy has already succeeded.
 //
 // RELEASE_DRY_RUN=1 checks everything without migrating or uploading.
 import { execFileSync } from "node:child_process";
@@ -43,4 +45,11 @@ if (/No migrations to apply/i.test(pending)) {
 
 const message = commit ? `main ${commit}` : "manual release";
 execFileSync(wrangler, ["deploy", "--message", message, ...(commit ? ["--tag", commit] : []), ...(dryRun ? ["--dry-run"] : [])], { stdio: "inherit", env: { ...process.env, CI: "1" } });
+if (!dryRun) {
+  try {
+    execFileSync("node", ["scripts/indexnow.mjs"], { stdio: "inherit" });
+  } catch {
+    console.warn("release: IndexNow ping failed; the deploy itself succeeded. Retry with `npm run indexnow`.");
+  }
+}
 console.log(dryRun ? `release: dry run complete (${message}); nothing was migrated or uploaded` : `release: deployed (${message})`);
