@@ -31,6 +31,18 @@
 
 - [Streamentry Puzzles](https://runlumi.app/games/): free, offline puzzle, card, board and word games for iPhone, iPad and Android, with no ads and no data collection, published by Cloudjet Solutions Pte. Ltd. Rules and facts for every game: [games llms.txt](https://runlumi.app/games/llms.txt).
 
+## Open projects
+
+Free, open-source projects. Each page states its own evidence limits.
+
+- [Bridge](https://runlumi.app/bridge/): practical AI lessons and tools for community groups.
+- [EveryHumanCan](https://runlumi.app/everyhumancan/): offline maths practice, in draft and not yet tested with learners.
+- [LitMundi](https://runlumi.app/litmundi/): public-domain literature with translations beside the original.
+- [Open Problem Lab](https://runlumi.app/open-problem-lab/): neglected global problems with sources, stated limits and open tasks.
+- [OpenAMP Foundry](https://runlumi.app/openamp-foundry/): computer ranking of antimicrobial peptide candidates, which is not biological proof.
+- [OpenHypothesis](https://runlumi.app/openhypothesis/): testable biology and aging hypotheses, checked against public data.
+- [ProjectLongtail](https://runlumi.app/projectlongtail/): open research and offline tools for neglected problems.
+
 ## Editorial principles
 
 Lumi distinguishes evidence from inference, labels direction as direction, and does not claim capabilities, benchmarks or customers it cannot show.

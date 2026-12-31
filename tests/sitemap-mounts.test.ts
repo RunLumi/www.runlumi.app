@@ -20,3 +20,19 @@ test("llms.txt points AI readers at the games catalog", () => {
   const llms = readFileSync("public/llms.txt", "utf8");
   assert.match(llms, /https:\/\/runlumi\.app\/games\/llms\.txt/);
 });
+
+// Each open project is its own Worker, deployed from its own repository. rerun and EveryHumanCan
+// publish no sitemap yet.
+test("robots.txt lists the sitemaps of the open projects", () => {
+  const robots = readFileSync("public/robots.txt", "utf8");
+  for (const path of [
+    "bridge/sitemap-index.xml",
+    "litmundi/sitemap-index.xml",
+    "open-problem-lab/sitemap.xml",
+    "openamp-foundry/sitemap.xml",
+    "openhypothesis/sitemap.xml",
+    "projectlongtail/sitemap-index.xml",
+  ]) {
+    assert.ok(robots.includes(`\nSitemap: https://runlumi.app/${path}\n`), path);
+  }
+});

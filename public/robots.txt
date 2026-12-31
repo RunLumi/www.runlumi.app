@@ -5,3 +5,9 @@ Sitemap: https://runlumi.app/sitemap.xml
 Sitemap: https://runlumi.app/mac-apps/sitemap.xml
 Sitemap: https://runlumi.app/apps/sitemap.xml
 Sitemap: https://runlumi.app/games/sitemap.xml
+Sitemap: https://runlumi.app/bridge/sitemap-index.xml
+Sitemap: https://runlumi.app/litmundi/sitemap-index.xml
+Sitemap: https://runlumi.app/open-problem-lab/sitemap.xml
+Sitemap: https://runlumi.app/openamp-foundry/sitemap.xml
+Sitemap: https://runlumi.app/openhypothesis/sitemap.xml
+Sitemap: https://runlumi.app/projectlongtail/sitemap-index.xml
