@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 // host root, so the root robots.txt and sitemap must point at both.
 test("robots.txt lists the sitemap of every Worker mounted on the domain", () => {
   const robots = readFileSync("public/robots.txt", "utf8");
-  for (const mount of ["", "/mac-apps", "/apps", "/games"]) {
+  for (const mount of ["", "/mac-apps", "/apps", "/games", "/opc/linepaycheck", "/daily-life/whats-this-mail"]) {
     assert.match(robots, new RegExp(`^Sitemap: https://runlumi\\.app${mount}/sitemap\\.xml$`, "m"));
   }
 });
