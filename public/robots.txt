@@ -5,6 +5,8 @@ Sitemap: https://runlumi.app/sitemap.xml
 Sitemap: https://runlumi.app/mac-apps/sitemap.xml
 Sitemap: https://runlumi.app/apps/sitemap.xml
 Sitemap: https://runlumi.app/games/sitemap.xml
+Sitemap: https://runlumi.app/opc/linepaycheck/sitemap.xml
+Sitemap: https://runlumi.app/daily-life/whats-this-mail/sitemap.xml
 Sitemap: https://runlumi.app/bridge/sitemap-index.xml
 Sitemap: https://runlumi.app/litmundi/sitemap-index.xml
 Sitemap: https://runlumi.app/open-problem-lab/sitemap.xml
