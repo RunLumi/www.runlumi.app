@@ -16,11 +16,11 @@ Core principles:
 ## Live Surfaces on runlumi.app (verified 2027-01-01)
 
 - **Mac Apps (`https://runlumi.app/mac-apps/`):** 4 native Swift apps live on the Mac App Store (Redline, FormMerge, LegalBinder, Typecase), 12 awaiting App Review, 1 under 4.3(a) appeal (Billable).
-- **Windows Apps (`https://runlumi.app/windows`):** 16 WinUI 3 offline utilities live on the Microsoft Store under Cloudjet Solutions Pte. Ltd., 1 in certification.
+- **Windows Apps (`https://runlumi.app/windows/`):** 16 WinUI 3 offline utilities live on the Microsoft Store under Cloudjet Solutions Pte. Ltd., 1 in certification.
 - **Web Apps (`https://runlumi.app/webapps`):** 500 zero-backend client-side browser utilities live across 51 active locales.
 - **Dev Tools (`https://runlumi.app/dev-tools/`):** 62 browser developer utilities (OpenAPI diff, 100 MB HAR viewer, SQLite+WAL viewer, Local LLM hardware calculator, Docker Compose validator, RFC 7515 JWT verifier, etc.), 55 local deterministic MCP tools and 7 workflow skills.
 - **Agent Skills (`https://runlumi.app/skills/`):** 10 open AI-agent review skills and the SkillGuard lockfile/diff review CLI.
-- **Lumi Verify (`https://runlumi.app/verify`):** Zero-dependency local Node/Git CLI (`0.1.0-alpha.9`) catching PR test regressions and mutation gaps.
+- **Lumi Verify (`https://runlumi.app/verify/`):** Zero-dependency local Node/Git CLI (`0.1.0-alpha.9`) catching PR test regressions and mutation gaps.
 - **Mobile Games (`https://runlumi.app/games/`):** Streamentry Puzzles — ad-free offline puzzle, card, board and word games in Godot; 42 live on iOS App Store, 56 live on Google Play, 45+ awaiting review. English and global languages (games do not include Vietnamese). See `https://runlumi.app/games/llms.txt`.
 - **Web Games (`https://runlumi.app/webgames`):** 30 instant browser games across 122 locale routes (121 locales without Vietnamese for new games from 2027-01-01), 11 daily puzzles at `/webgames/category/daily`, and a public MCP server at `/webgames/mcp`.
 - **Mobile Utilities (`https://runlumi.app/apps/`):** Everyday and field-trade offline apps; 27 live on iOS App Store, 4 live on Google Play, 18 awaiting App Review.

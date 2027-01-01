@@ -12,11 +12,11 @@
 ## Live product surfaces on runlumi.app (verified 2027-01-01)
 
 - [Mac Apps](https://runlumi.app/mac-apps/): lead commercial bet — native Swift offline Mac tools for independent professionals (one-time Core purchase). 4 live on the Mac App Store (Redline, FormMerge, LegalBinder, Typecase); 12 awaiting App Review.
-- [Windows Apps](https://runlumi.app/windows): native WinUI 3 offline Windows utilities. 16 live on the Microsoft Store; 1 in certification.
+- [Windows Apps](https://runlumi.app/windows/): native WinUI 3 offline Windows utilities. 16 live on the Microsoft Store; 1 in certification.
 - [Web Apps](https://runlumi.app/webapps): 500 zero-backend client-side browser utilities across 51 active locales (PDF, media, calculators, converters, text & data).
 - [Dev Tools](https://runlumi.app/dev-tools/): 62 local-first browser developer tools, 55 deterministic local MCP tools and 7 workflow skills.
 - [Agent Skills](https://runlumi.app/skills/): 10 open AI-agent review skills plus the standalone SkillGuard CLI.
-- [Lumi Verify](https://runlumi.app/verify): local-first CLI for catching PR test regressions and mutation gaps.
+- [Lumi Verify](https://runlumi.app/verify/): local-first CLI for catching PR test regressions and mutation gaps.
 - [Streamentry Puzzles (Mobile Games)](https://runlumi.app/games/): ad-free, offline-first puzzle, card, board and word games for iPhone, iPad and Android (42 live on iOS App Store, 56 live on Google Play; English & global languages, no Vietnamese). Rules and facts for every game: [games llms.txt](https://runlumi.app/games/llms.txt).
 - [Web Games](https://runlumi.app/webgames): 30 instant multilingual browser games with 11 daily puzzles and a public Streamable HTTP MCP server (`https://runlumi.app/webgames/mcp`).
 - [Mobile Apps](https://runlumi.app/apps/): offline-first iOS and Android everyday and field-trade utilities (27 live on iOS App Store, 4 live on Google Play, 18 in App Review).
