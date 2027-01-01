@@ -1,35 +1,31 @@
-# Lumi
+# Lumi (RunLumi)
 
-> Lumi FDE is an AI engineering service for established, owner-led Vietnamese businesses that need an engineering partner to deploy and operate AI on existing systems. Existing IT and ERP teams are welcome. It starts with a measurable business workflow on existing software. Separately, RunLumi is a local-first memory of the work on your computer, built in Vietnam and in early development. It helps a person recall what they saw, resume interrupted work and draft timesheets they approve, with capture that is opt-in and data that stays on their device. Lumi AI Workspace, Lumi BI and Lumi Agents are separate products for companies.
+> RunLumi is an offline-first software, developer-tools and games studio developed by Cloudjet Solutions Pte. Ltd. (Singapore & Ho Chi Minh City). We build focused, single-job native apps for Mac, Windows, iOS and Android alongside zero-backend browser utilities, local developer tools, open AI-agent skills and ad-free puzzle games — distributed globally through app stores, multilingual search on `runlumi.app` and local MCP servers.
 
 ## Start here
 
-- [Lumi FDE: AI for businesses](https://runlumi.app/fde) · [Tiếng Việt](https://runlumi.app/vi/fde): the canonical enterprise service and booking page.
+- [RunLumi home](https://runlumi.app/) · [Tiếng Việt](https://runlumi.app/vi): 2027 offline-first software foundry direction and live product catalog.
+- [About Lumi](https://runlumi.app/about) · [Vision](https://runlumi.app/vision): company background, Singapore/Vietnam legal entity details and 2027 principles.
+- [Lumi Journal](https://runlumi.app/blog) · [Tiếng Việt](https://runlumi.app/vi/blog) · [RSS](https://runlumi.app/rss.xml): practical writing on local-first software, evidence and AI verification.
+- [Lumi jobs](https://runlumi.app/jobs): current roles and candidate-first applications.
 
-- [Lumi home](https://runlumi.app/): what RunLumi does, how capture and privacy work, and the design-partner pilot.
-- [Lumi vision](https://runlumi.app/vision): the direction behind RunLumi.
-- [Lumi Journal](https://runlumi.app/blog): practical writing about evidence, bounded AI and people in control.
-- [Lumi Journal in Vietnamese](https://runlumi.app/vi/blog): Vietnamese articles.
-- [Lumi Journal RSS](https://runlumi.app/rss.xml): machine-readable updates from the editorial archive.
-- [Lumi jobs](https://runlumi.app/jobs): current roles and the candidate-first application flow.
+## Live product surfaces on runlumi.app (verified 2027-01-01)
 
-## Products
+- [Mac Apps](https://runlumi.app/mac-apps/): lead commercial bet — native Swift offline Mac tools for independent professionals (one-time Core purchase). 4 live on the Mac App Store (Redline, FormMerge, LegalBinder, Typecase); 12 awaiting App Review.
+- [Windows Apps](https://runlumi.app/windows): native WinUI 3 offline Windows utilities. 16 live on the Microsoft Store; 1 in certification.
+- [Web Apps](https://runlumi.app/webapps): 500 zero-backend client-side browser utilities across 51 active locales (PDF, media, calculators, converters, text & data).
+- [Dev Tools](https://runlumi.app/dev-tools/): 62 local-first browser developer tools, 55 deterministic local MCP tools and 7 workflow skills.
+- [Agent Skills](https://runlumi.app/skills/): 10 open AI-agent review skills plus the standalone SkillGuard CLI.
+- [Lumi Verify](https://runlumi.app/verify): local-first CLI for catching PR test regressions and mutation gaps.
+- [Streamentry Puzzles (Mobile Games)](https://runlumi.app/games/): ad-free, offline-first puzzle, card, board and word games for iPhone, iPad and Android (42 live on iOS App Store, 56 live on Google Play; English & global languages, no Vietnamese). Rules and facts for every game: [games llms.txt](https://runlumi.app/games/llms.txt).
+- [Web Games](https://runlumi.app/webgames): 30 instant multilingual browser games with 11 daily puzzles and a public Streamable HTTP MCP server (`https://runlumi.app/webgames/mcp`).
+- [Mobile Apps](https://runlumi.app/apps/): offline-first iOS and Android everyday and field-trade utilities (27 live on iOS App Store, 4 live on Google Play, 18 in App Review).
 
-- RunLumi (early development, design-partner pilot on macOS): local work memory with recall, a day/week timeline and reviewed billable-time drafts.
-- [Lumi AI Workspace](https://workspace.runlumi.app): coordinate decisions, commitments, risks and operating work.
-- [Lumi BI](https://about.bi.runlumi.app): understand what changed and trace conclusions to evidence.
-- [Lumi Agents](https://agents.runlumi.app): carry out bounded digital jobs with tools, worklogs, approvals and verification.
+## Research prototypes & separate products
 
-## Lumi FDE (forward-deployed AI engineering)
-
-- [Lumi FDE](https://runlumi.app/fde) · [Vietnamese](https://runlumi.app/vi/fde): Lumi engineers work inside a business's operations, beside the people who do one costly repetitive task (for example quotation and product matching, request intake into an ERP or CRM, recurring reports, chasing exceptions), build AI into that task on the software already in use, and measure business value before anything scales, including quotation speed, errors, margin and cost where applicable. People approve exceptions; AI is tested on real past cases before launch.
-- Where: established businesses in Vietnam needing an AI deployment partner, served from Ho Chi Minh City (legal entity: Cloudjet Solutions Pte. Ltd., Singapore).
-- How to start: a free 30-minute call booked on the page; then an AI assessment (1–2 weeks, ending in a go or no-go report with the numbers), a deployment sprint (4 weeks: measure, build, run on real cases with a person approving anything risky, decide) and monthly run-and-scale, each with a fixed scope and price agreed in writing. If a step does not show enough business value, Lumi says so and stops.
-- [Clients](https://runlumi.app/fde/clients): organisations that have worked with Cloudjet Solutions, the company behind Lumi.
-
-## Also on runlumi.app
-
-- [Streamentry Puzzles](https://runlumi.app/games/): free, offline puzzle, card, board and word games for iPhone, iPad and Android, with no ads and no data collection, published by Cloudjet Solutions Pte. Ltd. Rules and facts for every game: [games llms.txt](https://runlumi.app/games/llms.txt).
+- RunLumi Desktop (`runlumi-core`): early macOS local work-memory prototype (opt-in capture, billable-time recovery exploration). Not released.
+- Standalone web utilities: [Lumi Sign](https://sign.runlumi.app) (PDF e-signing) and [Phiếu lương](https://phieuluong.runlumi.app) (browser-local Vietnamese payslips).
+- Separate company products: [Lumi AI Workspace](https://workspace.runlumi.app), [Lumi BI](https://about.bi.runlumi.app), [Lumi Agents](https://agents.runlumi.app). Legacy enterprise services (Lumi FDE at `/fde`, Lumi Local) are sunsetting; no new deals.
 
 ## Open projects
 
@@ -45,7 +41,7 @@ Free, open-source projects. Each page states its own evidence limits.
 
 ## Editorial principles
 
-Lumi distinguishes evidence from inference, labels direction as direction, and does not claim capabilities, benchmarks or customers it cannot show.
+RunLumi separates shipped live releases from apps in review and early prototypes, honours GPC and Do Not Track on web properties, and never claims unverified revenue, benchmarks or customers.
 
 ## Full context
 

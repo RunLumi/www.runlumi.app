@@ -1,22 +1,23 @@
 # Lumi Landing Design System
 
 Revision: Civic Editorial Intelligence + restrained liquid glass · September 2026
-Narrative revision: RunLumi as the core product · 2026-11-06
+Narrative revision: RunLumi 2027 offline-first software, dev tools & games foundry · 2027-01-01
 
 > Marketing adaptation of the canonical Lumi design language in
 > `RunLumi/lumi-agents/DESIGN.md`. The shared Lumi identity is authoritative.
 > This file narrows that system for `runlumi.app`; it does not invent a second brand.
-> Product facts come from the `runlumi-core` repository (README.md, vision.md, features.md,
-> DESIGN.md, docs/features). Where this file and that repository disagree on a product claim,
-> the repository wins and this file is corrected.
+> Product counts and live statuses come from verified `origin/main` repositories and
+> `portfolio/store/registry/` snapshots (see `lumi-hq/investor_relation/2027-direction.md`).
+> Keep shipped live releases clearly separated from apps in review and early prototypes.
 
 ## 0. Purpose
 
 The landing page has one job:
 
-> Make a person who does client work on a computer understand, in under a minute, that
-> RunLumi keeps a private memory of that work on their own device, helps them find it,
-> resume it and account for it, and that they stay in control of what it captures.
+> Make a visitor understand, in under a minute, that RunLumi builds focused, offline-first
+> desktop apps (Mac & Windows), zero-backend web & developer tools, mobile utilities and
+> ad-free offline games — and route them straight to the live surface they need on
+> `runlumi.app` without hype, account walls or cloud bloat.
 
 It must communicate **promise + how it works + privacy + a concrete next step (the
 design-partner pilot)** without becoming an AI spectacle, a surveillance product, a feature
