@@ -165,7 +165,7 @@ export const content = {
         body: "Mac Foundry is our lead commercial line: focused native Swift tools for consultants, agencies and independent professionals, sold primarily as a straightforward one-time purchase with no cloud lock-in. Alongside it, 16 offline Windows utilities are live on the Microsoft Store.",
         links: [
           { label: "Browse Mac apps", href: "/mac-apps/" },
-          { label: "Browse Windows apps", href: "/windows" },
+          { label: "Browse Windows apps", href: "/windows/" },
         ],
         examples: [
           "Redline, LegalBinder, FormMerge & Typecase live",
@@ -193,7 +193,7 @@ export const content = {
           { label: "Open Web Apps", href: "/webapps" },
           { label: "Open Dev Tools", href: "/dev-tools/" },
           { label: "Agent Skills", href: "/skills/" },
-          { label: "Lumi Verify", href: "/verify" },
+          { label: "Lumi Verify", href: "/verify/" },
         ],
         examples: [
           "500 client-side web utilities (51 locales)",
@@ -527,7 +527,7 @@ export const content = {
         body: "Mac Foundry là mũi nhọn thương mại chính: các ứng dụng Swift gọn gàng cho chuyên gia độc lập, agency và nhóm nhỏ — mua một lần rõ ràng, không khóa dữ liệu lên đám mây. Song song đó, 16 tiện ích Windows ngoại tuyến đã có mặt trên Microsoft Store.",
         links: [
           { label: "Xem ứng dụng Mac", href: "/mac-apps/" },
-          { label: "Xem ứng dụng Windows", href: "/windows" },
+          { label: "Xem ứng dụng Windows", href: "/windows/" },
         ],
         examples: [
           "Redline, LegalBinder, FormMerge & Typecase đã phát hành",
@@ -555,7 +555,7 @@ export const content = {
           { label: "Mở Tiện ích Web", href: "/webapps" },
           { label: "Mở Công cụ Dev", href: "/dev-tools/" },
           { label: "Kỹ năng Agent", href: "/skills/" },
-          { label: "Lumi Verify", href: "/verify" },
+          { label: "Lumi Verify", href: "/verify/" },
         ],
         examples: [
           "500 tiện ích chạy trên trình duyệt (51 ngôn ngữ)",
