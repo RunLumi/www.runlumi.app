@@ -16,9 +16,9 @@ const contact = `mailto:${company.email}?subject=${encodeURIComponent(copy.mail.
         <img class="brand-mark" src="/brand/lumi-fulltext.svg" alt="Lumi" width="196" height="100" />
       </a>
       <nav class="main-nav" aria-label={vi ? "Điều hướng chính" : "Main navigation"}>
-        <a href={vi ? "/vi/fde" : "/fde"}>{vi ? "Triển khai AI" : "AI for businesses"}</a>
-        <a href="#products">{copy.nav.products}</a>
+        <a href="#catalog">{copy.nav.catalog}</a>
         <a href="#how">{copy.nav.how}</a>
+        <a href="#stack">{copy.nav.stack}</a>
         <a href="#trust">{copy.nav.trust}</a>
         <a href={vi ? "/vi/blog" : "/blog"}>{copy.nav.blog}</a>
       </nav>
@@ -30,9 +30,9 @@ const contact = `mailto:${company.email}?subject=${encodeURIComponent(copy.mail.
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
           </summary>
           <nav class="mobile-nav" aria-label={vi ? "Điều hướng trên di động" : "Mobile navigation"}>
-            <a href={vi ? "/vi/fde" : "/fde"}>{vi ? "Triển khai AI" : "AI for businesses"}</a>
-            <a href="#products">{copy.nav.products}</a>
+            <a href="#catalog">{copy.nav.catalog}</a>
             <a href="#how">{copy.nav.how}</a>
+            <a href="#stack">{copy.nav.stack}</a>
             <a href="#trust">{copy.nav.trust}</a>
             <a href={vi ? "/vi/blog" : "/blog"}>{copy.nav.blog}</a>
             <a href={contact}>{copy.nav.contact}</a>
@@ -69,26 +69,31 @@ const contact = `mailto:${company.email}?subject=${encodeURIComponent(copy.mail.
         </h1>
         <p class="hero-body">{copy.hero.body}</p>
         <div class="hero-actions">
-          <a class="button button-lg" href="#how">{copy.hero.primary}</a>
-          <a class="text-link" href={contact}>{copy.hero.secondary} <span aria-hidden="true">↗</span></a>
+          <a class="button button-lg" href="#catalog">{copy.hero.primary}</a>
+          <a class="text-link" href={copy.hero.secondaryHref}>{copy.hero.secondary} <span aria-hidden="true">↗</span></a>
         </div>
         <p class="hero-note">{copy.hero.note}</p>
-        <p class="hero-note"><a class="text-link" href={vi ? "/vi/fde" : "/fde"}>{vi ? "Muốn đưa AI vào vận hành doanh nghiệp? Gặp đội ngũ kỹ sư Lumi." : "Ready to put AI to work in your business? Meet Lumi’s engineers."} <span aria-hidden="true">↗</span></a></p>
       </div>
       <aside class="hero-system" aria-label={copy.hero.systemLabel}>
-        <div class="hero-system-head"><span>{copy.hero.example.label}</span><span aria-hidden="true">L / 01</span></div>
+        <div class="hero-system-head"><span>{copy.hero.example.label}</span><span aria-hidden="true">{copy.hero.example.code}</span></div>
         <div class="request-sheet sheet">
-          <div class="request-heading"><img src="/brand/lumi-logo.svg" alt="" width="28" height="28" /><span>RunLumi</span><span class="example-label">{copy.hero.example.tag}</span></div>
+          <div class="request-heading"><img src="/brand/lumi-logo.svg" alt="" width="28" height="28" /><span>{copy.hero.example.brand}</span><span class="example-label">{copy.hero.example.tag}</span></div>
           <p class="request-question">{copy.hero.example.query}</p>
           <div class="request-divider"><span>{copy.hero.example.divider}</span></div>
           <ol class="hero-system-list">
             {copy.hero.systemItems.map((item) => (
-              <li><span class="system-n">{item.n}</span><div><strong>{item.name}</strong><span class="system-detail">{item.detail}</span></div><span class="system-role">{item.role}</span></li>
+              <li>
+                <a class="hero-system-link" href={item.href}>
+                  <span class="system-n">{item.n}</span>
+                  <div><strong>{item.name}</strong><span class="system-detail">{item.detail}</span></div>
+                  <span class="system-role">{item.role}</span>
+                </a>
+              </li>
             ))}
           </ol>
           <div class="hero-system-foot"><span class="corner-mark" aria-hidden="true"></span><span>{copy.hero.systemFoot}</span></div>
         </div>
-        <a class="workflow-dock glass" href="#how"><span class="dock-mark" aria-hidden="true">↳</span><span>{copy.hero.example.dock}</span><span aria-hidden="true">↗</span></a>
+        <a class="workflow-dock glass" href="#catalog"><span class="dock-mark" aria-hidden="true">↳</span><span>{copy.hero.example.dock}</span><span aria-hidden="true">↗</span></a>
         <div class="system-caption">{copy.hero.example.caption}</div>
       </aside>
     </section>
@@ -181,7 +186,7 @@ const contact = `mailto:${company.email}?subject=${encodeURIComponent(copy.mail.
       </div>
     </section>
 
-    <section class="products-section section-rule" id="products">
+    <section class="products-section section-rule" id="catalog">
       <div class="shell">
         <div class="section-heading products-heading">
           <div class="section-label">{copy.productsLabel}</div>
@@ -194,6 +199,14 @@ const contact = `mailto:${company.email}?subject=${encodeURIComponent(copy.mail.
               <div class="product-heading">
                 <div class="eyebrow">{product.kicker}</div>
                 <div class="product-name">{product.name}</div>
+                <div class="product-links">
+                  {product.links.map((link) => (
+                    <a class="product-link" href={link.href}>
+                      <span>{link.label}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                </div>
               </div>
               <div class="product-story">
                 <h3>{product.title}</h3>
@@ -202,7 +215,7 @@ const contact = `mailto:${company.email}?subject=${encodeURIComponent(copy.mail.
               <div class="product-artifact sheet" aria-label={product.demo.label}>
                 <div class="artifact-head">
                   <span>{product.demo.label}</span>
-                  <span class="artifact-source"><i></i> {copy.lang === "vi" ? "MINH HỌA" : "ILLUSTRATIVE"}</span>
+                  <span class="artifact-source"><i></i> {product.demo.status}</span>
                 </div>
                 <div class="artifact-rows">
                   {product.demo.rows.map((row) => (
@@ -216,7 +229,7 @@ const contact = `mailto:${company.email}?subject=${encodeURIComponent(copy.mail.
                   ))}
                 </div>
               </div>
-              <ul class="product-examples" aria-label={product.name + (vi ? " — năng lực" : " capabilities")}>
+              <ul class="product-examples" aria-label={product.name + (vi ? " — điểm nổi bật" : " highlights")}>
                 {product.examples.map((item) => <li>{item}</li>)}
               </ul>
             </article>
@@ -276,7 +289,7 @@ const contact = `mailto:${company.email}?subject=${encodeURIComponent(copy.mail.
       </div>
     </section>
 
-    <section class="teams-section section-rule" id="teams">
+    <section class="teams-section section-rule" id="more">
       <div class="shell">
         <div class="section-heading">
           <div class="section-label">{copy.teams.label}</div>
@@ -290,7 +303,7 @@ const contact = `mailto:${company.email}?subject=${encodeURIComponent(copy.mail.
               <h3>{product.name}</h3>
               <p>{product.desc}</p>
               <a class="stack-product-link" href={product.href}>
-                <span>{vi ? `Mở ${product.name}` : `Visit ${product.name}`}</span>
+                <span>{product.cta}</span>
                 <span aria-hidden="true">↗</span>
               </a>
             </article>
@@ -310,7 +323,7 @@ const contact = `mailto:${company.email}?subject=${encodeURIComponent(copy.mail.
       </div>
     </section>
 
-    <section class="existing-section" id="pilot">
+    <section class="existing-section" id="directory">
       <div class="shell two-col-section">
         <div>
           <div class="section-label">{copy.existing.label}</div>
@@ -337,7 +350,7 @@ const contact = `mailto:${company.email}?subject=${encodeURIComponent(copy.mail.
           <a class="button button-lg" href={contact}>{copy.cta.primary} <span aria-hidden="true">↗</span></a>
           <a class="text-link" href={contact}>{copy.cta.secondary}</a>
         </div>
-        <p class="contact-note">{vi ? "Mở bản nháp email với vài câu hỏi ngắn để bắt đầu." : "Opens an email draft with a few questions to get started."}</p>
+        <p class="contact-note">{vi ? "Mở bản nháp email ngắn để gửi trực tiếp cho đội ngũ Lumi." : "Opens a short email draft straight to the Lumi team."}</p>
       </div>
     </section>
   </main>

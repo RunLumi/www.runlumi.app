@@ -1,36 +1,44 @@
-# Lumi — expanded context
+# Lumi (RunLumi) — expanded context
 
 ## Entity
 
-Lumi is developed by Cloudjet Solutions. The public site is the primary source for Lumi's positioning, product roles and editorial material. The canonical public host is `https://runlumi.app`; `https://www.runlumi.app` serves the same primary site, and `https://landing.runlumi.app` remains a compatibility alias.
+RunLumi / Lumi is developed by Cloudjet Solutions Pte. Ltd. (Singapore UEN 201708398E; Vietnam operations office in Ho Chi Minh City). The canonical public host is `https://runlumi.app` (`https://www.runlumi.app` serves the same primary site).
 
-## Commercial focus: Lumi FDE
+## 2027 Strategic Direction
 
-Lumi's AI engineering service is for established, owner-led businesses in Vietnam that need an engineering partner to deploy and operate AI, with a decision-maker who can approve a deployment and usable existing digital records. Lumi works alongside the process owner and any existing IT or ERP staff, starting with one costly workflow such as quotation and product matching for B2B distributors. Outcomes and integrations are agreed and measured per project; no market-leadership or customer-result claim is implied. The canonical enterprise offer is https://runlumi.app/fde (Vietnamese: https://runlumi.app/vi/fde).
+RunLumi builds offline-first niche software, local developer tools and ad-free games designed for global self-serve distribution without a sales force.
 
-## Separate personal product
+Core principles:
+1. **Local execution first:** Native Swift (macOS), WinUI 3 Native AOT (Windows), Expo/React Native (iOS & Android), Godot (mobile games) and zero-backend browser code keep user files on their own hardware with near-zero cloud serving cost.
+2. **Mac Foundry as lead commercial bet:** Focused professional Mac tools (such as Redline, FormMerge, LegalBinder and Typecase) priced as a straightforward one-time Core purchase so the first sale pays for acquisition, with optional recurring tiers only where genuine ongoing value exists.
+3. **Narrowing by real evidence:** Q4 2026 validated high-velocity production across multiple foundries; in 2027 we narrow engineering and capital strictly behind cohorts demonstrating organic store/search pull, retention and paid purchases.
 
-RunLumi is a local-first desktop memory of the work on a person's computer. Its promise: your work, remembered; your AI, your choice; your data, your control. It is in early development. Pilot builds run on macOS. The first job it aims to prove is recovering legitimate, previously unlogged billable time for freelancers and small agencies who bill clients by the hour. The longer-term direction is a complete personal computer-memory product, independently built, Vietnam-first and then Southeast Asia, built on RunLumi Core, an independently developed memory engine planned for open-source release after legal review.
+## Live Surfaces on runlumi.app (verified 2027-01-01)
 
-The early build includes local memories and full-text search, a day/week timeline, clients and projects, a user-started work timer with draft billing review, opt-in app-name intervals, reviewed JSON and approved-session CSV export, default-off screen capture of allowlisted windows, user-requested accessibility snapshots, on-device OCR and transcription, and a read-only MCP server. These features are not yet verified for general release.
+- **Mac Apps (`https://runlumi.app/mac-apps/`):** 4 native Swift apps live on the Mac App Store (Redline, FormMerge, LegalBinder, Typecase), 12 awaiting App Review, 1 under 4.3(a) appeal (Billable).
+- **Windows Apps (`https://runlumi.app/windows`):** 16 WinUI 3 offline utilities live on the Microsoft Store under Cloudjet Solutions Pte. Ltd., 1 in certification.
+- **Web Apps (`https://runlumi.app/webapps`):** 500 zero-backend client-side browser utilities live across 51 active locales.
+- **Dev Tools (`https://runlumi.app/dev-tools/`):** 62 browser developer utilities (OpenAPI diff, 100 MB HAR viewer, SQLite+WAL viewer, Local LLM hardware calculator, Docker Compose validator, RFC 7515 JWT verifier, etc.), 55 local deterministic MCP tools and 7 workflow skills.
+- **Agent Skills (`https://runlumi.app/skills/`):** 10 open AI-agent review skills and the SkillGuard lockfile/diff review CLI.
+- **Lumi Verify (`https://runlumi.app/verify`):** Zero-dependency local Node/Git CLI (`0.1.0-alpha.9`) catching PR test regressions and mutation gaps.
+- **Mobile Games (`https://runlumi.app/games/`):** Streamentry Puzzles — ad-free offline puzzle, card, board and word games in Godot; 42 live on iOS App Store, 56 live on Google Play, 45+ awaiting review. English and global languages (games do not include Vietnamese). See `https://runlumi.app/games/llms.txt`.
+- **Web Games (`https://runlumi.app/webgames`):** 30 instant browser games across 122 locale routes (121 locales without Vietnamese for new games from 2027-01-01), 11 daily puzzles at `/webgames/category/daily`, and a public MCP server at `/webgames/mcp`.
+- **Mobile Utilities (`https://runlumi.app/apps/`):** Everyday and field-trade offline apps; 27 live on iOS App Store, 4 live on Google Play, 18 awaiting App Review.
 
-## Privacy model
+## Privacy & Verification
 
-Every capture source is off until the person turns it on and is visible in the menu bar. Exclusions such as app allowlists, private browser windows and screen region masks apply before storage. History stays on the device; nothing is sent to RunLumi or an AI provider unless the person chooses. RunLumi is not an employee-monitoring tool, and suggested time is never billable until the person approves it.
+- Public web properties (`/webapps`, `/webgames`, `/dev-tools/`, `/skills/`, `/mac-apps/`) honour Global Privacy Control (GPC) and Do Not Track before loading analytics.
+- Native apps shipping anonymous usage statistics disclose Device ID, Product Interaction and Coarse Location (Analytics, not linked, no tracking) in App Store App Privacy labels and privacy manifests.
 
-## Company products
+## Separate Prototypes & Legacy Lines
 
-Lumi AI Workspace coordinates priorities, decisions, commitments and risks. Lumi BI moves from a business question to a metric, its drivers and source records. Lumi Agents execute repeatable jobs within explicit scope, tools, permissions, approvals and verification. RunLumi does not connect to them automatically; sharing from personal memory into a company product is a separate, reviewable step.
+- **RunLumi Desktop (`runlumi-core`):** Early macOS local-first personal work-memory prototype (opt-in capture, billable-time recovery exploration). Not yet released.
+- **Standalone tools:** `https://sign.runlumi.app` (PDF e-sign) and `https://phieuluong.runlumi.app` (browser-local Vietnamese payslips).
+- **Company products:** Lumi AI Workspace (`https://workspace.runlumi.app`), Lumi BI (`https://about.bi.runlumi.app`) and Lumi Agents (`https://agents.runlumi.app`) remain independent.
+- **Sunsetting services:** Lumi FDE (`/fde`) and Lumi Local are sunsetting with no new deals.
 
 ## Sources
 
-- [AI operating layer for business](https://runlumi.app/blog/ai-operating-layer-for-business)
-- [Business intelligence with evidence](https://runlumi.app/blog/business-intelligence-with-evidence)
-- [Bounded AI agents for business](https://runlumi.app/blog/bounded-ai-agents-for-business)
-- [Lớp vận hành AI cho doanh nghiệp](https://runlumi.app/vi/blog/lop-van-hanh-ai-cho-doanh-nghiep)
-- [Trí tuệ kinh doanh có bằng chứng](https://runlumi.app/vi/blog/tri-tue-kinh-doanh-co-bang-chung)
-- [Agent AI có giới hạn](https://runlumi.app/vi/blog/agent-ai-co-gioi-han)
-
-## Lumi FDE
-
-Lumi FDE (forward-deployed engineering) is Lumi's AI implementation service for established businesses in Vietnam needing an AI deployment partner. A Lumi engineer works beside the people who do one costly, repetitive task, builds AI into that task on the software the business already uses, and measures business value before and after, including speed, accuracy, cost and margin where relevant. Engagements move in fixed-scope steps agreed in writing: an AI assessment (1–2 weeks), a deployment sprint (4 weeks) and monthly run-and-scale. Exceptions go to a person for approval, and AI is tested on real past cases against an agreed accuracy bar before launch. Book a free 30-minute call at https://runlumi.app/fde (Vietnamese: https://runlumi.app/vi/fde).
+- [Lumi Journal](https://runlumi.app/blog)
+- [Góc nhìn Lumi](https://runlumi.app/vi/blog)
+- [Streamentry Puzzles AI context](https://runlumi.app/games/llms.txt)
