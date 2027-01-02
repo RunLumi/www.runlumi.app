@@ -13,6 +13,7 @@ Sitemap: https://runlumi.app/windows/sitemap.xml
 Sitemap: https://runlumi.app/opc/linepaycheck/sitemap.xml
 Sitemap: https://runlumi.app/daily-life/whats-this-mail/sitemap.xml
 Sitemap: https://runlumi.app/bridge/sitemap-index.xml
+Sitemap: https://runlumi.app/everyhumancan/sitemap.xml
 Sitemap: https://runlumi.app/litmundi/sitemap-index.xml
 Sitemap: https://runlumi.app/open-problem-lab/sitemap.xml
 Sitemap: https://runlumi.app/openamp-foundry/sitemap.xml
