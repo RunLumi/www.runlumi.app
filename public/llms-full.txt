@@ -42,3 +42,4 @@ Core principles:
 - [Lumi Journal](https://runlumi.app/blog)
 - [Góc nhìn Lumi](https://runlumi.app/vi/blog)
 - [Streamentry Puzzles AI context](https://runlumi.app/games/llms.txt)
+- [PolyStd AI context](https://runlumi.app/polystd/llms.txt)

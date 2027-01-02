@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 // Each product section is its own Worker and answers at one form of its address only: /webgames and
 // /webapps without a final slash, the others with one. The other form is a redirect (measured on
 // 2027-01-01), so a link to it costs every visitor and every crawler a second request.
-const redirecting = ["/apps", "/mac-apps", "/games", "/dev-tools", "/skills", "/windows", "/verify", "/webgames/", "/webapps/"];
+const redirecting = ["/apps", "/mac-apps", "/games", "/dev-tools", "/skills", "/windows", "/verify", "/polystd", "/webgames/", "/webapps/"];
 const files = ["src/components/CompanyFooter.astro", "src/data/content.ts", "src/data/company.ts", "public/llms.txt", "public/llms-full.txt"];
 
 test("links to a product section use the address that answers without a redirect", () => {
