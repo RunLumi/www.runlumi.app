@@ -18,3 +18,4 @@ Sitemap: https://runlumi.app/open-problem-lab/sitemap.xml
 Sitemap: https://runlumi.app/openamp-foundry/sitemap.xml
 Sitemap: https://runlumi.app/openhypothesis/sitemap.xml
 Sitemap: https://runlumi.app/projectlongtail/sitemap-index.xml
+Sitemap: https://runlumi.app/polystd/sitemap.xml

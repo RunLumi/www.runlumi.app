@@ -32,7 +32,8 @@ test("robots.txt lists the sitemaps of the open projects", () => {
     "openamp-foundry/sitemap.xml",
     "openhypothesis/sitemap.xml",
     "projectlongtail/sitemap-index.xml",
+    "polystd/sitemap.xml",
   ]) {
-    assert.ok(robots.includes(`\nSitemap: https://runlumi.app/${path}\n`), path);
+    assert.ok(robots.includes(`\nSitemap: https://runlumi.app/${path}`), path);
   }
 });

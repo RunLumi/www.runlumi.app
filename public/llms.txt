@@ -37,6 +37,7 @@ Free, open-source projects. Each page states its own evidence limits.
 - [Open Problem Lab](https://runlumi.app/open-problem-lab/): neglected global problems with sources, stated limits and open tasks.
 - [OpenAMP Foundry](https://runlumi.app/openamp-foundry/): computer ranking of antimicrobial peptide candidates, which is not biological proof.
 - [OpenHypothesis](https://runlumi.app/openhypothesis/): testable biology and aging hypotheses, checked against public data.
+- [PolyStd](https://runlumi.app/polystd/): spec-driven, zero-dependency standard library for TypeScript, Rust, Python, and Go with shared JSON conformance test vectors ([polystd llms.txt](https://runlumi.app/polystd/llms.txt)).
 - [ProjectLongtail](https://runlumi.app/projectlongtail/): open research and offline tools for neglected problems.
 
 ## Editorial principles
